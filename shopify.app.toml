@@ -3,7 +3,7 @@
 client_id = "75dd1f5ffc1759c43be876735fa3eae9"
 name = "booking-app"
 handle = "booking-app-37"
-application_url = "https://unlikely-dance-ou-affordable.trycloudflare.com"
+application_url = "https://represent-pursue-movement-clinics.trycloudflare.com"
 embedded = true
 
 [build]
@@ -18,7 +18,7 @@ api_version = "2025-07"
 scopes = "write_products"
 
 [auth]
-redirect_urls = ["https://unlikely-dance-ou-affordable.trycloudflare.com/auth/callback", "https://unlikely-dance-ou-affordable.trycloudflare.com/auth/shopify/callback", "https://unlikely-dance-ou-affordable.trycloudflare.com/api/auth/callback"]
+redirect_urls = ["https://represent-pursue-movement-clinics.trycloudflare.com/auth/callback", "https://represent-pursue-movement-clinics.trycloudflare.com/auth/shopify/callback", "https://represent-pursue-movement-clinics.trycloudflare.com/api/auth/callback"]
 
 [pos]
 embedded = false
