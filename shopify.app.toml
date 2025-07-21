@@ -1,0 +1,24 @@
+# Learn more about configuring your app at https://shopify.dev/docs/apps/tools/cli/configuration
+
+client_id = "75dd1f5ffc1759c43be876735fa3eae9"
+name = "booking-app"
+handle = "booking-app-37"
+application_url = "https://unlikely-dance-ou-affordable.trycloudflare.com"
+embedded = true
+
+[build]
+include_config_on_deploy = true
+automatically_update_urls_on_dev = true
+
+[webhooks]
+api_version = "2025-07"
+
+[access_scopes]
+# Learn more at https://shopify.dev/docs/apps/tools/cli/configuration#access_scopes
+scopes = "write_products"
+
+[auth]
+redirect_urls = ["https://unlikely-dance-ou-affordable.trycloudflare.com/auth/callback", "https://unlikely-dance-ou-affordable.trycloudflare.com/auth/shopify/callback", "https://unlikely-dance-ou-affordable.trycloudflare.com/api/auth/callback"]
+
+[pos]
+embedded = false
