@@ -3,84 +3,130 @@ import { join } from "path";
 import { readFileSync } from "fs";
 import express from "express";
 import serveStatic from "serve-static";
-
+import cors from "cors";
+// import Store from "./models/Store.js";
+// Route imports
+import slotsmanager from "./routes/slotsmanager.js";
+import bookifyRouter from "./routes/Extension_Apis/bookifyen.js";
+import servicesRouter from "./routes/services.js";
+import  officemanager from "./routes/officemanager.js"
+// Shopify and service imports
 import shopify from "./shopify.js";
 import productCreator from "./product-creator.js";
 import PrivacyWebhookHandlers from "./privacy.js";
-
-const PORT = parseInt(
-  process.env.BACKEND_PORT || process.env.PORT || "3000",
-  10
-);
-
-const STATIC_PATH =
-  process.env.NODE_ENV === "production"
-    ? `${process.cwd()}/frontend/dist`
-    : `${process.cwd()}/frontend/`;
+import db from "./models/index.js";
 
 const app = express();
 
-// Set up Shopify authentication and webhook handling
+// Middleware setup
+app.use(cors());
+app.use(express.json());
+app.use(express.urlencoded({ extended: true }));
+
+// Static files configuration
+const STATIC_PATH = process.env.NODE_ENV === "production"
+  ? `${process.cwd()}/frontend/dist`
+  : `${process.cwd()}/frontend/`;
+
+// API Routes
+app.use("/api/officetiming",officemanager)
+app.use("/api/slotsmanager",slotsmanager)
+app.use("/api/services", servicesRouter);
+app.use("/apps/customBookify", bookifyRouter);
+
+// Shopify authentication routes
 app.get(shopify.config.auth.path, shopify.auth.begin());
-app.get(
+
+ app.get(
   shopify.config.auth.callbackPath,
-  shopify.auth.callback(),
+  shopify.auth.callback(), 
   shopify.redirectToShopifyOrAppRoot()
+
 );
+
+
+// Shopify webhook handling
 app.post(
   shopify.config.webhooks.path,
   shopify.processWebhooks({ webhookHandlers: PrivacyWebhookHandlers })
 );
 
-// If you are adding routes outside of the /api path, remember to
-// also add a proxy rule for them in web/frontend/vite.config.js
-
+// Protected API routes (require Shopify authentication)
 app.use("/api/*", shopify.validateAuthenticatedSession());
 
-app.use(express.json());
-
+// Product count endpoint
 app.get("/api/products/count", async (_req, res) => {
-  const client = new shopify.api.clients.Graphql({
-    session: res.locals.shopify.session,
-  });
+  try {
+    const client = new shopify.api.clients.Graphql({
+      session: res.locals.shopify.session,
+    });
 
-  const countData = await client.request(`
-    query shopifyProductCount {
-      productsCount {
-        count
+    const countData = await client.request(`
+      query shopifyProductCount {
+        productsCount {
+          count
+        }
       }
-    }
-  `);
+    `);
 
-  res.status(200).send({ count: countData.data.productsCount.count });
+    res.status(200).send({ count: countData.data.productsCount.count });
+  } catch (error) {
+    console.error("Failed to fetch product count:", error.message);
+    res.status(500).send({ error: "Failed to fetch product count" });
+  }
 });
 
+// Product creation endpoint
 app.post("/api/products", async (_req, res) => {
-  let status = 200;
-  let error = null;
-
   try {
     await productCreator(res.locals.shopify.session);
-  } catch (e) {
-    console.log(`Failed to process products/create: ${e.message}`);
-    status = 500;
-    error = e.message;
+    res.status(200).send({ success: true });
+  } catch (error) {
+    console.error(`Failed to create products: ${error.message}`);
+    res.status(500).send({ 
+      success: false, 
+      error: error.message 
+    });
   }
-  res.status(status).send({ success: status === 200, error });
 });
 
+// Static file serving and CSP headers
 app.use(shopify.cspHeaders());
 app.use(serveStatic(STATIC_PATH, { index: false }));
 
-app.use("/*", shopify.ensureInstalledOnShop(), async (_req, res, _next) => {
-  return res
-    .status(200)
-    .set("Content-Type", "text/html")
-    .send(
-      readFileSync(join(STATIC_PATH, "index.html"))
-        .toString()
-        .replace("%VITE_SHOPIFY_API_KEY%", process.env.SHOPIFY_API_KEY || "")
-    );
+// Catch-all route for SPA
+app.use("/*", shopify.ensureInstalledOnShop(), async (_req, res) => {
+  try {
+    const indexHtml = readFileSync(join(STATIC_PATH, "index.html"))
+      .toString()
+      .replace("%VITE_SHOPIFY_API_KEY%", process.env.SHOPIFY_API_KEY || "");
+    
+    res.status(200)
+       .set("Content-Type", "text/html")
+       .send(indexHtml);
+  } catch (error) {
+    console.error("Failed to serve index.html:", error.message);
+    res.status(500).send("Server Error");
+  }
 });
 
-app.listen(PORT);
+async function startServer() {
+  try {
+  
+    await db.sequelize.authenticate();
+    await db.sequelize.sync({ alter: true });
+    console.log("PPostgres + Sequelize connected and synced");
+    console.log('PORT:', process.env.PORT);
+    console.log('BACKEND_PORT:', process.env.BACKEND_PORT);
+    // Start server
+    const PORT = process.env.BACKEND_PORT || process.env.PORT || 3000;
+    app.listen(PORT, () => {
+      console.log(`Backend server running on http://localhost:${PORT}`);
+    });
+  } catch (error) {
+    console.error("Failed to start server:", error);
+    process.exit(1);
+  }
+}
+
+startServer();

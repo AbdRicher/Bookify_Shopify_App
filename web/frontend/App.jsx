@@ -5,6 +5,7 @@ import Routes from "./Routes"
 import { QueryProvider, PolarisProvider } from "./components"
 
 export default function App() {
+  console.log("app min file clled")
   // Any .tsx or .jsx files in /pages will become a route
   // See documentation for <Routes /> for more info
   const pages = import.meta.glob("./pages/**/!(*.test.[jt]sx)*.([jt]sx)", {

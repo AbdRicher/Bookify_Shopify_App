@@ -4,7 +4,7 @@ import { useState, useEffect, useCallback } from "react"
 import {
   Page,
   Layout,
-  Card,
+  LegacyCard,
   Button,
   DataTable,
   Badge,
@@ -16,7 +16,7 @@ import {
   Select,
   Checkbox,
   Toast,
-  Stack,
+  VerticalStack,
   Divider,
   List,
   Frame,
@@ -25,16 +25,17 @@ import {
   Portal, // Import the Portal component
 } from "@shopify/polaris"
 import {
-  CalendarIcon,
-  PlusIcon,
-  EditIcon,
-  DeleteIcon,
-  ViewIcon,
-  NotificationIcon,
-  ChevronRightIcon,
+  CalendarMajor,
+  PagePlusMajor,
+  EditMajor,
+  DeleteMajor,
+  ViewMajor,
+  NotificationMajor,
+  ChevronRightMinor,
 } from "@shopify/polaris-icons"
-
+import OfficeHoursManager from "../components/officetimings"
 // Helper to convert "HH:MM" to minutes from midnight
+
 const timeToMinutes = (timeString) => {
   if (!timeString) return 0
   const [hours, minutes] = timeString.split(":").map(Number)
@@ -428,6 +429,8 @@ const dummyBookings = [
 ]
 
 export default function HomePage() {
+ // Array of date strings
+
   const [activeTab, setActiveTab] = useState(0)
   const [services, setServices] = useState(dummyServices)
   const [bookings, setBookings] = useState(dummyBookings)
@@ -692,8 +695,9 @@ export default function HomePage() {
   const renderDashboard = () => (
     <Layout>
       <Layout.Section variant="oneThird">
-        <Card>
-          <div style={{ padding: "20px", textAlign: "center" }}>
+        <OfficeHoursManager/>
+        <LegacyCard>
+          <div style={{ padding: "20px", textAlign: "center", marginTop:"20px" }}>
             <Text variant="headingLg" as="h3">
               Total Services
             </Text>
@@ -701,10 +705,10 @@ export default function HomePage() {
               {services.length}
             </Text>
           </div>
-        </Card>
+        </LegacyCard>
       </Layout.Section>
       <Layout.Section variant="oneThird">
-        <Card>
+        <LegacyCard>
           <div style={{ padding: "20px", textAlign: "center" }}>
             <Text variant="headingLg" as="h3">
               Pending Bookings
@@ -713,10 +717,10 @@ export default function HomePage() {
               {bookings.filter((b) => b.status === "pending").length}
             </Text>
           </div>
-        </Card>
+        </LegacyCard>
       </Layout.Section>
       <Layout.Section variant="oneThird">
-        <Card>
+        <LegacyCard>
           <div style={{ padding: "20px", textAlign: "center" }}>
             <Text variant="headingLg" as="h3">
               Total Revenue
@@ -725,10 +729,10 @@ export default function HomePage() {
               ${services.reduce((sum, service) => sum + service.totalRevenue, 0).toFixed(2)}
             </Text>
           </div>
-        </Card>
+        </LegacyCard>
       </Layout.Section>
       <Layout.Section>
-        <Card>
+        <LegacyCard>
           <div style={{ padding: "20px" }}>
             <Text variant="headingMd" as="h3">
               Recent Bookings
@@ -774,7 +778,7 @@ export default function HomePage() {
               ))}
             </div>
           </div>
-        </Card>
+        </LegacyCard>
       </Layout.Section>
     </Layout>
   )
@@ -787,14 +791,14 @@ export default function HomePage() {
             <Text variant="headingMd" as="h2">
               Services Management
             </Text>
-            <Button variant="primary" onClick={() => setShowServiceModal(true)} icon={PlusIcon}>
+            <Button variant="primary" onClick={() => setShowServiceModal(true)} icon={PagePlusMajor}>
               Create Service
             </Button>
           </div>
 
           <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(400px, 1fr))", gap: "20px" }}>
             {services.map((service) => (
-              <Card key={service.id}>
+              <LegacyCard key={service.id}>
                 <div style={{ padding: "20px" }}>
                   {/* Service Header */}
                   <div
@@ -832,7 +836,7 @@ export default function HomePage() {
                           Price
                         </Text>
                         <Text variant="bodyMd" as="p">
-                          ${service.price.toFixed(2)}
+                          ${service.price?.toFixed(2)}
                         </Text>
                       </div>
                       <div>
@@ -866,7 +870,7 @@ export default function HomePage() {
                     >
                       <div style={{ padding: "12px", backgroundColor: "#f6f6f7", borderRadius: "8px" }}>
                         <Text variant="headingMd" as="p" color="success">
-                          ${service.totalRevenue.toFixed(2)}
+                          ${service.totalRevenue?.toFixed(2)}
                         </Text>
                         <Text variant="bodySm" as="p" color="subdued">
                           Total Revenue
@@ -912,17 +916,17 @@ export default function HomePage() {
                               }
                               disabled={!schedule.enabled || schedule.slots.length === 0}
                             >
-                              <Stack alignment="center" distribution="between">
+                              <VerticalStack  alignment="center" distribution="between">
                                 <Text variant="bodyMd" as="p" fontWeight="semibold">
                                   {dayName}
                                 </Text>
-                                {schedule.enabled && schedule.slots.length > 0 && <Icon source={ChevronRightIcon} />}
+                                {schedule.enabled && schedule.slots.length > 0 && <Icon source={ChevronRightMinor} />}
                                 {!schedule.enabled && (
                                   <Text variant="bodySm" as="p" color="subdued">
                                     Disabled
                                   </Text>
                                 )}
-                              </Stack>
+                              </VerticalStack>
                             </Button>
                           </div>
                         )
@@ -996,24 +1000,24 @@ export default function HomePage() {
                   {/* Action Buttons */}
                   <div style={{ marginTop: "16px" }}>
                     <ButtonGroup>
-                      <Button onClick={() => handleViewServiceDetails(service)} icon={ViewIcon}>
+                      <Button onClick={() => handleViewServiceDetails(service)} icon={ViewMajor}>
                         View All Bookings
                       </Button>
                       <Button onClick={() => handleEditService(service)} icon={EditIcon}>
                         Edit Service
                       </Button>
-                      <Button tone="critical" onClick={() => handleDeleteService(service.id)} icon={DeleteIcon}>
+                      <Button tone="critical" onClick={() => handleDeleteService(service.id)} icon={DeleteMajor}>
                         Delete
                       </Button>
                     </ButtonGroup>
                   </div>
                 </div>
-              </Card>
+              </LegacyCard>
             ))}
           </div>
 
           {services.length === 0 && (
-            <Card>
+            <LegacyCard>
               <div style={{ padding: "40px", textAlign: "center" }}>
                 <Text variant="headingMd" as="h3" color="subdued">
                   No Services Created Yet
@@ -1022,12 +1026,12 @@ export default function HomePage() {
                   Create your first service to start accepting bookings
                 </Text>
                 <div style={{ marginTop: "16px" }}>
-                  <Button variant="primary" onClick={() => setShowServiceModal(true)} icon={PlusIcon}>
+                  <Button variant="primary" onClick={() => setShowServiceModal(true)} icon={PlusMajor}>
                     Create Your First Service
                   </Button>
                 </div>
               </div>
-            </Card>
+            </LegacyCard>
           )}
         </div>
       </Layout.Section>
@@ -1068,7 +1072,7 @@ export default function HomePage() {
     return (
       <Layout>
         <Layout.Section>
-          <Card>
+          <LegacyCard>
             <div style={{ padding: "20px" }}>
               <div
                 style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "20px" }}
@@ -1087,7 +1091,7 @@ export default function HomePage() {
                 rows={bookingRows}
               />
             </div>
-          </Card>
+          </LegacyCard>
         </Layout.Section>
       </Layout>
     )
@@ -1096,19 +1100,21 @@ export default function HomePage() {
   const renderCalendar = () => (
     <Layout>
       <Layout.Section>
-        <Card>
+        <LegacyCard>
           <div style={{ padding: "20px", textAlign: "center", minHeight: "400px" }}>
             <Text variant="headingMd" as="h2">
               Calendar View
             </Text>
             <div style={{ marginTop: "40px" }}>
-              <CalendarIcon />
-              <Text variant="bodyMd" as="p" color="subdued">
+<Icon
+  source={CalendarMajor}
+  tone="base"
+/>              <Text variant="bodyMd" as="p" color="subdued">
                 Calendar integration coming soon...
               </Text>
             </div>
           </div>
-        </Card>
+        </LegacyCard>
       </Layout.Section>
     </Layout>
   )
@@ -1116,7 +1122,7 @@ export default function HomePage() {
   const renderSettings = () => (
     <Layout>
       <Layout.Section variant="oneHalf">
-        <Card>
+        <LegacyCard>
           <div style={{ padding: "20px" }}>
             <Text variant="headingMd" as="h3">
               Business Hours
@@ -1127,7 +1133,7 @@ export default function HomePage() {
               </Text>
             </div>
           </div>
-        </Card>
+        </LegacyCard>
       </Layout.Section>
     </Layout>
   )
@@ -1274,13 +1280,13 @@ export default function HomePage() {
       }}
     >
       <Modal.Section>
-        <Stack vertical>
-          <Card sectioned>
+        <VerticalStack >
+          <LegacyCard sectioned>
             <Text variant="headingMd" as="h3">
               Revenue Analytics
             </Text>
             <div style={{ marginTop: "16px" }}>
-              <Stack distribution="equalSpacing">
+              <VerticalStack  distribution="equalSpacing">
                 <div>
                   <Text variant="bodyMd" as="p" color="subdued">
                     Total Revenue
@@ -1308,16 +1314,16 @@ export default function HomePage() {
                       : "0.00"}
                   </Text>
                 </div>
-              </Stack>
+              </VerticalStack >
             </div>
-          </Card>
+          </LegacyCard>
 
-          <Card sectioned>
+          <LegacyCard sectioned>
             <Text variant="headingMd" as="h3">
               Booking Status
             </Text>
             <div style={{ marginTop: "16px" }}>
-              <Stack distribution="equalSpacing">
+              <VerticalStack  distribution="equalSpacing">
                 <div>
                   <Text variant="bodyMd" as="p" color="subdued">
                     Confirmed
@@ -1334,11 +1340,11 @@ export default function HomePage() {
                     {selectedService.pendingBookings}
                   </Text>
                 </div>
-              </Stack>
+              </VerticalStack >
             </div>
-          </Card>
+          </LegacyCard>
 
-          <Card sectioned>
+          <LegacyCard sectioned>
             <Text variant="headingMd" as="h3">
               Availability Schedule
             </Text>
@@ -1357,7 +1363,7 @@ export default function HomePage() {
                         }
                         disabled={!schedule.enabled || schedule.slots.length === 0}
                       >
-                        <Stack alignment="center" distribution="between">
+                        <VerticalStack  alignment="center" distribution="between">
                           <Text variant="bodyMd" as="p" fontWeight="semibold">
                             {dayName}
                           </Text>
@@ -1367,16 +1373,16 @@ export default function HomePage() {
                               Disabled
                             </Text>
                           )}
-                        </Stack>
+                        </VerticalStack >
                       </Button>
                     </List.Item>
                   )
                 })}
               </List>
             </div>
-          </Card>
+          </LegacyCard>
 
-          <Card sectioned>
+          <LegacyCard sectioned>
             <Text variant="headingMd" as="h3">
               Service Bookings
             </Text>
@@ -1386,7 +1392,7 @@ export default function HomePage() {
                   .filter((booking) => booking.serviceId === selectedService.id)
                   .map((booking) => (
                     <List.Item key={booking.id}>
-                      <Stack distribution="equalSpacing">
+                      <VerticalStack  distribution="equalSpacing">
                         <div>
                           <Text variant="bodyMd" as="p">
                             {booking.customerName}
@@ -1416,13 +1422,13 @@ export default function HomePage() {
                             </ButtonGroup>
                           )}
                         </div>
-                      </Stack>
+                      </VerticalStack >
                     </List.Item>
                   ))}
               </List>
             </div>
-          </Card>
-        </Stack>
+          </LegacyCard>
+        </VerticalStack >
       </Modal.Section>
     </Modal>
   )
@@ -1438,8 +1444,8 @@ export default function HomePage() {
       }}
     >
       <Modal.Section>
-        <Stack vertical>
-          <Card sectioned>
+        <VerticalStack  vertical>
+          <LegacyCard sectioned>
             <Text variant="headingMd" as="h3">
               Customer Information
             </Text>
@@ -1451,9 +1457,9 @@ export default function HomePage() {
                 <strong>Email:</strong> {selectedBooking.customerEmail}
               </Text>
             </div>
-          </Card>
+          </LegacyCard>
 
-          <Card sectioned>
+          <LegacyCard sectioned>
             <Text variant="headingMd" as="h3">
               Booking Details
             </Text>
@@ -1485,10 +1491,10 @@ export default function HomePage() {
                 </Text>
               )}
             </div>
-          </Card>
+          </LegacyCard>
 
           {selectedBooking.status === "pending" && (
-            <Card sectioned>
+            <LegacyCard sectioned>
               <Text variant="headingMd" as="h3">
                 Actions
               </Text>
@@ -1514,9 +1520,9 @@ export default function HomePage() {
                   </Button>
                 </ButtonGroup>
               </div>
-            </Card>
+            </LegacyCard>
           )}
-        </Stack>
+        </VerticalStack>
       </Modal.Section>
     </Modal>
   )
@@ -1558,7 +1564,7 @@ export default function HomePage() {
   const activator = (
     <Button
       onClick={() => setShowNotificationsPopover(!showNotificationsPopover)}
-      icon={NotificationIcon}
+      icon={NotificationMajor}
       accessibilityLabel="Notifications"
       badge={notifications.length > 0 ? notifications.length : undefined} // Show badge if notifications exist
     />
@@ -1574,18 +1580,18 @@ export default function HomePage() {
   }, [])
 
   const notificationContent = (
-    <Card>
-      <Card.Section>
+    <LegacyCard>
+      <LegacyCard.Section>
         <Text variant="headingMd" as="h3">
           Notifications ({notifications.length})
         </Text>
-      </Card.Section>
-      <Card.Section>
+      </LegacyCard.Section>
+      <LegacyCard.Section>
         {notifications.length > 0 ? (
           <List>
             {notifications.map((notification) => (
               <List.Item key={notification.id}>
-                <Stack alignment="center" distribution="equalSpacing">
+                <VerticalStack  alignment="center" distribution="equalSpacing">
                   <div>
                     <Text variant="bodyMd" as="p">
                       {notification.message}
@@ -1597,7 +1603,7 @@ export default function HomePage() {
                   <Button size="slim" onClick={() => handleAcknowledgeNotification(notification.id)}>
                     Acknowledge
                   </Button>
-                </Stack>
+                </VerticalStack>
               </List.Item>
             ))}
           </List>
@@ -1606,15 +1612,15 @@ export default function HomePage() {
             No new notifications.
           </Text>
         )}
-      </Card.Section>
+      </LegacyCard.Section>
       {notifications.length > 0 && (
-        <Card.Section>
+        <LegacyCard.Section>
           <Button fullWidth onClick={handleClearAllNotifications}>
             Clear All
           </Button>
-        </Card.Section>
+        </LegacyCard.Section>
       )}
-    </Card>
+    </LegacyCard>
   )
 
   return (
@@ -1645,3 +1651,6 @@ export default function HomePage() {
     </Frame>
   )
 }
+
+
+

@@ -2,3 +2,9 @@ roles = ["backend"]
 
 [commands]
 dev = "npm run dev"
+
+[app_proxy]
+url = "/apps/customBookify"
+subpath = "customBookify"
+prefix = "apps"
+

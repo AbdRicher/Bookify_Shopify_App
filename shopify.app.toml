@@ -22,3 +22,8 @@ redirect_urls = ["https://represent-pursue-movement-clinics.trycloudflare.com/au
 
 [pos]
 embedded = false
+
+[app_proxy]
+url = "/apps/customBookify"
+subpath = "customBookify"
+prefix = "apps"

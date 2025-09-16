@@ -16,32 +16,32 @@ export default function PageName() {
       </TitleBar>
       <Layout>
         <Layout.Section>
-          <Card sectioned>
+          <LegacyCard sectioned>
             <Text variant="headingMd" as="h2">
               {t("PageName.heading")}
             </Text>
             <TextContainer>
               <p>{t("PageName.body")}</p>
             </TextContainer>
-          </Card>
-          <Card sectioned>
+          </LegacyCard>
+          <LegacyCard sectioned>
             <Text variant="headingMd" as="h2">
               {t("PageName.heading")}
             </Text>
             <TextContainer>
               <p>{t("PageName.body")}</p>
             </TextContainer>
-          </Card>
+          </LegacyCard>
         </Layout.Section>
         <Layout.Section secondary>
-          <Card sectioned>
+          <LegacyCard sectioned>
             <Text variant="headingMd" as="h2">
               {t("PageName.heading")}
             </Text>
             <TextContainer>
               <p>{t("PageName.body")}</p>
             </TextContainer>
-          </Card>
+          </LegacyCard>
         </Layout.Section>
       </Layout>
     </Page>

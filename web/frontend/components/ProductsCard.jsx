@@ -1,4 +1,4 @@
-import { useState } from "react";
+ import { useState } from "react";
 import { Card, TextContainer, Text } from "@shopify/polaris";
 import { useAppBridge } from "@shopify/app-bridge-react";
 import { useTranslation } from "react-i18next";
@@ -18,6 +18,7 @@ export function ProductsCard() {
     queryKey: ["productCount"],
     queryFn: async () => {
       const response = await fetch("/api/products/count");
+      console.log("Response " ,response)
       return await response.json();
     },
     refetchOnWindowFocus: false,
@@ -48,7 +49,7 @@ export function ProductsCard() {
   };
 
   return (
-    <Card
+    <LegacyCard
       title={t("ProductsCard.title")}
       sectioned
       primaryFooterAction={{
@@ -68,6 +69,6 @@ export function ProductsCard() {
           </Text>
         </Text>
       </TextContainer>
-    </Card>
+    </LegacyCard>
   );
 }

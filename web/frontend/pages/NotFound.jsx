@@ -6,13 +6,13 @@ export default function NotFound() {
   const { t } = useTranslation();
   return (
     <Page>
-      <Card>
-        <Card.Section>
+      <LegacyCard>
+        <LegacyCard.Section>
           <EmptyState heading={t("NotFound.heading")} image={notFoundImage}>
             <p>{t("NotFound.description")}</p>
           </EmptyState>
-        </Card.Section>
-      </Card>
+        </LegacyCard.Section>
+      </LegacyCard>
     </Page>
   );
 }
