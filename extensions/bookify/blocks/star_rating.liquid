@@ -1,151 +1,684 @@
+<!-- Bookify Widget HTML -->
 <div id="bookify-app">
-  <h2>{{ section.settings.heading }}</h2>
-  <p>{{ section.settings.subheading }}</p>
-
-  <div style="display:flex;gap:10px;justify-content:center;margin-bottom:12px;">
-    <button id="show-services-btn" class="primary-btn">Show All Services</button>
-  </div>
+  <h2>GET OUR SERVICES</h2>
+  <p>Choose from our available services</p>
 
   <div id="services-list" style="max-width:900px;margin:0 auto;"></div>
 
-  <!-- Popup 1: User Info -->
-  <div id="popup-user" class="popup" aria-hidden="true">
-    <div class="popup-content" role="dialog" aria-modal="true">
-      <h3>Enter Your Information</h3>
-      <input type="text" id="user-name" placeholder="Name" required>
-      <input type="number" id="user-age" placeholder="Age" required>
-      <input type="email" id="user-email" placeholder="Email" required>
-      <input type="tel" id="user-phone" placeholder="Phone Number" required>
-      <div class="popup-actions">
-        <button id="user-confirm" class="primary-btn">Continue</button>
-        <button class="close-popup">Close</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Popup 2: Days -->
+  <!-- Popup 1: Days -->
   <div id="popup-days" class="popup" aria-hidden="true">
     <div class="popup-content" role="dialog" aria-modal="true">
-      <h3>Select a Day</h3>
-      <div id="days-container" class="btn-grid"></div>
-      <div class="popup-actions">
-        <button class="close-popup">Close</button>
+      <div class="popup-header">
+        <div class="popup-icon">📅</div>
+        <h3>Select a Day</h3>
+        <p class="popup-subtitle">Choose your preferred appointment date</p>
+        <button class="close-popup" aria-label="Close">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+      <div class="popup-body">
+        <div id="days-container" class="btn-grid"></div>
       </div>
     </div>
   </div>
 
-  <!-- Popup 3: Slots -->
+  <!-- Popup 2: Slots -->
   <div id="popup-slots" class="popup" aria-hidden="true">
     <div class="popup-content" role="dialog" aria-modal="true">
-      <h3 id="slots-heading">Select a Slot</h3>
-
-      <label for="booking-date">Select Date:</label>
-      <input type="date" id="booking-date" class="date-input" />
-
-      <div id="slots-container" class="btn-grid"></div>
-
-      <div class="popup-actions" style="display:flex;gap:8px;justify-content:center;">
-        <button id="confirm-booking" class="primary-btn" disabled>Confirm</button>
-        <button class="close-popup">Close</button>
+      <div class="popup-header">
+        <div class="popup-icon">⏰</div>
+        <h3 id="slots-heading">Select a Slot</h3>
+        <p class="popup-subtitle" id="slots-subtitle">Pick your preferred time slot</p>
+        <button class="close-popup" aria-label="Close">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+      <div class="popup-body">
+        <div id="slots-container" class="btn-grid"></div>
+      </div>
+      <div class="popup-footer">
+        <button id="back-to-days" class="back-btn">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polyline points="15,18 9,12 15,6"></polyline>
+          </svg>
+          Back to Days
+        </button>
+        <button id="confirm-booking" class="primary-btn">Continue</button>
       </div>
     </div>
   </div>
-</div>
 
+  <!-- Popup 3: User Info -->
+  <div id="popup-user" class="popup" aria-hidden="true">
+    <div class="popup-content" role="dialog" aria-modal="true">
+      <div class="popup-header">
+        <div class="popup-icon">👤</div>
+        <h3>Enter Your Information</h3>
+        <p class="popup-subtitle">Please provide your details to complete the booking</p>
+        <button class="close-popup" aria-label="Close">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+      <div class="popup-body">
+        <div class="input-group">
+          <label for="user-name">Full Name *</label>
+          <input type="text" id="user-name" placeholder="Enter your full name" required>
+        </div>
+        <div class="input-group">
+          <label for="user-age">Age *</label>
+          <input type="number" id="user-age" placeholder="Enter your age" required min="1" max="150">
+        </div>
+        <div class="input-group">
+          <label for="user-email">Email Address *</label>
+          <input type="email" id="user-email" placeholder="Enter your email address" required>
+        </div>
+        <div class="input-group">
+          <label for="user-phone">Phone Number *</label>
+          <input type="tel" id="user-phone" placeholder="Enter your phone number" required>
+        </div>
+        <div class="booking-summary">
+          <div class="summary-header">📋 Booking Summary</div>
+          <div id="booking-summary-content"></div>
+        </div>
+      </div>
+      <div class="popup-footer">
+        <button id="back-to-slots" class="back-btn">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polyline points="15,18 9,12 15,6"></polyline>
+          </svg>
+          Back to Slots
+        </button>
+        <button id="user-confirm" class="primary-btn">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-right: 6px;">
+            <polyline points="20,6 9,17 4,12"></polyline>
+          </svg>
+          Confirm Booking
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Success Message -->
+  <div id="success-message" style="display:none;background:#d4edda;color:#155724;padding:15px;border-radius:8px;margin:20px 0;">
+    <h3>Booking Pending you will be notified!</h3>
+    <p>Your booking has been successfully received. You will receive a confirmation email shortly.</p>
+  </div>
+</div>
 <style>
   #bookify-app {
-    font-family: Arial, sans-serif;
+    font-family: 'Arial', sans-serif;
     text-align: center;
     margin: 20px auto;
     padding: 15px;
     max-width: 900px;
   }
 
-  h2 { font-size: 26px; margin-bottom: 6px; color: #222; }
-  p { font-size: 16px; color: #555; margin-bottom: 20px; }
+  h2 { 
+    font-size: 28px; 
+    margin-bottom: 8px; 
+    color: #222; 
+    font-weight: 600;
+  }
+  
+  p { 
+    font-size: 16px; 
+    color: #666; 
+    margin-bottom: 30px; 
+  }
 
   .primary-btn {
-    background-color: #087443;
+    background: linear-gradient(135deg, #087443, #0a8b52);
     color: white;
     border: none;
-    padding: 10px 16px;
+    padding: 12px 20px;
     border-radius: 8px;
     font-size: 14px;
+    font-weight: 500;
     cursor: pointer;
-    transition: 0.2s;
+    transition: all 0.3s ease;
+    box-shadow: 0 2px 8px rgba(8, 116, 67, 0.2);
   }
-  .primary-btn:hover { background-color: #065a32; }
+  
+  .primary-btn:hover { 
+    background: linear-gradient(135deg, #065a32, #087443);
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(8, 116, 67, 0.3);
+  }
 
-  .popup { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
-    background: rgba(0,0,0,0.5); justify-content: center; align-items: center; z-index: 1000; }
-  .popup-content { background:#fff; padding:25px; border-radius:12px; width:380px; text-align:center;
-    box-shadow: 0 4px 15px rgba(0,0,0,0.2); }
-  .popup-content h3 { margin-bottom: 15px; }
-  .popup-content input { display:block; width:100%; margin-bottom:14px; padding:10px; border-radius:6px; border:1px solid #ccc; box-sizing:border-box; }
+  .popup { 
+    display: none; 
+    position: fixed; 
+    top: 0; 
+    left: 0; 
+    width: 100%; 
+    height: 100%;
+    background: rgba(0,0,0,0.7); 
+    justify-content: center; 
+    align-items: center; 
+    z-index: 1000; 
+    backdrop-filter: blur(4px);
+    animation: fadeIn 0.3s ease-out;
+  }
+  
+  .popup-content { 
+    background: linear-gradient(145deg, #ffffff, #f8f9fa);
+    border-radius: 24px; 
+    width: 480px; 
+    max-width: 90vw;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.2);
+    max-height: 90vh;
+    overflow: hidden;
+    border: 1px solid rgba(255,255,255,0.8);
+    animation: slideUp 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.1);
+    position: relative;
+  }
+  
+  .popup-header {
+    background: linear-gradient(135deg, #087443 0%, #0a8b52 100%);
+    color: white;
+    padding: 24px 30px;
+    text-align: center;
+    position: relative;
+    border-radius: 24px 24px 0 0;
+  }
+  
+  .popup-icon {
+    font-size: 32px;
+    margin-bottom: 12px;
+    opacity: 0.9;
+  }
+  
+  .popup-header h3 { 
+    margin: 0 0 8px 0; 
+    color: white;
+    font-size: 22px;
+    font-weight: 700;
+    text-shadow: 0 1px 3px rgba(0,0,0,0.2);
+  }
+  
+  .popup-subtitle {
+    color: rgba(255,255,255,0.9);
+    font-size: 14px;
+    padding-top:10px;
+    margin: 0;
+    opacity: 0.95;
+  }
+  
+  .popup-body {
+    padding: 30px;
+    max-height: 60vh;
+    overflow-y: auto;
+  }
+  
+  .popup-footer {
+    padding: 20px 30px 30px;
+    display: flex;
+    gap: 15px;
+    justify-content: space-between;
+    align-items: center;
+    border-top: 1px solid #e9ecef;
+    background: #fafbfc;
+  }
+  
+  .input-group {
+    margin-bottom: 20px;
+    text-align: left;
+  }
+  
+  .input-group label {
+    display: block;
+    margin-bottom: 6px;
+    font-weight: 600;
+    color: #333;
+    font-size: 14px;
+  }
+  
+  .input-group input { 
+    width: 100%; 
+    padding: 14px 16px; 
+    border-radius: 12px; 
+    border: 2px solid #e1e5e9; 
+    box-sizing: border-box; 
+    font-size: 15px;
+    transition: all 0.3s ease;
+    background: #fafbfc;
+  }
+  
+  .input-group input:focus {
+    outline: none;
+    border-color: #087443;
+    background: white;
+    box-shadow: 0 0 0 3px rgba(8, 116, 67, 0.1);
+    transform: translateY(-1px);
+  }
+  
+  .input-group input:hover:not(:focus) {
+    border-color: #c6cbd1;
+  }
 
-  .popup-actions { margin-top: 15px; }
-  .btn-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px,1fr)); gap:10px; margin:15px 0; }
-  .btn-grid button { background-color:#eee; border:1px solid #ccc; padding:10px; border-radius:6px; cursor:pointer; transition:0.2s; }
-  .btn-grid button:hover { background-color:#ddd; }
-  .btn-grid button.selected { background-color:#087443; color:#fff; border-color:#065a32; }
+  .back-btn {
+    background: linear-gradient(135deg, #6c757d, #5a6268);
+    color: white;
+    border: none;
+    padding: 12px 20px;
+    border-radius: 12px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    box-shadow: 0 2px 8px rgba(108, 117, 125, 0.2);
+  }
 
-  button:disabled { background-color:#ccc !important; cursor:not-allowed !important; }
+  .back-btn:hover {
+    background: linear-gradient(135deg, #5a6268, #495057);
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(108, 117, 125, 0.3);
+  }
+
+  .close-popup {
+    position: absolute;
+    top: 20px;
+    right: 20px;
+    background: rgba(255,255,255,0.2);
+    color: white;
+    border: none;
+    padding: 8px;
+    border-radius: 50%;
+    font-size: 16px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    width: 36px;
+    height: 36px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    backdrop-filter: blur(10px);
+  }
+
+  .close-popup:hover {
+    background: rgba(255,255,255,0.3);
+    transform: rotate(90deg) scale(1.1);
+  }
+
+  .booking-summary {
+    background: linear-gradient(135deg, #e3f2fd, #f0f8ff);
+    border: 2px solid #bbdefb;
+    border-radius: 16px;
+    padding: 20px;
+    margin-top: 20px;
+    text-align: left;
+  }
+
+  .summary-header {
+    font-weight: 700;
+    color: #1565c0;
+    margin-bottom: 15px;
+    font-size: 16px;
+  }
+
+  .summary-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid rgba(187, 222, 251, 0.5);
+  }
+
+  .summary-item:last-child {
+    border-bottom: none;
+    margin-bottom: 0;
+    padding-bottom: 0;
+  }
+
+  .summary-label {
+    color: #666;
+    font-size: 14px;
+  }
+
+  .summary-value {
+    font-weight: 600;
+    color: #333;
+    font-size: 14px;
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+
+  @keyframes slideUp {
+    from { 
+      opacity: 0;
+      transform: translateY(50px) scale(0.95);
+    }
+    to { 
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+  }
+  
+  .btn-grid { 
+    display: grid; 
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); 
+    gap: 15px; 
+    margin: 0;
+  }
+  
+  .btn-grid button { 
+    background: linear-gradient(135deg, #f8f9fa, #e9ecef); 
+    border: 2px solid #dee2e6; 
+    padding: 16px 12px; 
+    border-radius: 12px; 
+    cursor: pointer; 
+    transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    min-height: 56px;
+    font-size: 14px;
+    font-weight: 600;
+    color: #495057;
+    position: relative;
+    overflow: hidden;
+  }
+  
+  .btn-grid button::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.4), transparent);
+    transition: left 0.5s;
+  }
+  
+  .btn-grid button:hover:not(:disabled) { 
+    background: linear-gradient(135deg, #e9ecef, #dee2e6); 
+    border-color: #087443;
+    transform: translateY(-2px) scale(1.02);
+    box-shadow: 0 8px 25px rgba(8, 116, 67, 0.15);
+  }
+  
+  .btn-grid button:hover:not(:disabled)::before {
+    left: 100%;
+  }
+  
+  .btn-grid button.selected { 
+    background: linear-gradient(135deg, #087443, #0a8b52) !important; 
+    color: #fff !important; 
+    border-color: #065a32 !important; 
+    box-shadow: 0 8px 30px rgba(8, 116, 67, 0.4) !important;
+    transform: translateY(-3px) scale(1.05) !important;
+  }
+  
+  .btn-grid button.selected::after {
+    content: '✓';
+    position: absolute;
+    top: -5px;
+    right: -5px;
+    background: #fff;
+    color: #087443;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    font-weight: bold;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+  }
+
+  button:disabled { 
+    background: #f1f3f4 !important; 
+    color: #9aa0a6 !important;
+    cursor: not-allowed !important; 
+    opacity: 0.6;
+    transform: none !important;
+  }
 
   .service-card {
-    display:flex;
-    justify-content:space-between;
-    align-items:center;
-    padding:15px;
-    margin:8px 0;
-    border-radius:8px;
-    border:1px solid #e6e6e6;
-    background:#fafafa;
+    background: linear-gradient(135deg, #fff 0%, #f8f9fa 100%);
+    border: 1px solid #e9ecef;
+    border-radius: 16px;
+    padding: 24px;
+    margin: 16px 0;
     cursor: pointer;
-    transition: 0.2s;
+    transition: all 0.3s ease;
+    box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
+    position: relative;
+    overflow: hidden;
   }
+  
+  .service-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 4px;
+    background: linear-gradient(90deg, #087443, #0a8b52);
+    transform: scaleX(0);
+    transition: transform 0.3s ease;
+  }
+  
   .service-card:hover {
-    background-color: #f0f0f0;
+    transform: translateY(-4px);
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.12);
     border-color: #087443;
   }
-  .service-left { text-align:left; }
-  .service-title { font-weight:700; margin-bottom:4px; }
-  .service-sub { color:#666; font-size:13px; }
+  
+  .service-card:hover::before {
+    transform: scaleX(1);
+  }
+
+  .service-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 16px;
+  }
+
+  .service-title-section {
+    flex: 1;
+    text-align: left;
+  }
+
+  .service-title {
+    font-size: 20px;
+    font-weight: 700;
+    color: #333;
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .service-id {
+    background: linear-gradient(135deg, #087443, #0a8b52);
+    color: white;
+    padding: 4px 8px;
+    border-radius: 12px;
+    font-size: 11px;
+    font-weight: 600;
+  }
+
+  .service-description {
+    color: #666;
+    font-size: 14px;
+    line-height: 1.5;
+    margin-bottom: 16px;
+  }
+
+  .service-price-section {
+    text-align: right;
+  }
+
+  .service-price {
+    font-size: 24px;
+    font-weight: 700;
+    color: #087443;
+    margin-bottom: 4px;
+  }
+
+  .service-price.free {
+    color: #28a745;
+  }
+
+  .advance-payment {
+    background: linear-gradient(135deg, #fff3cd, #ffeaa7);
+    border: 1px solid #ffeaa7;
+    color: #856404;
+    padding: 8px 12px;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 600;
+    display: inline-block;
+    margin-top: 8px;
+  }
+
+  .service-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 16px;
+    padding-top: 16px;
+    border-top: 1px solid #e9ecef;
+  }
+
+  .book-now-btn {
+    background: linear-gradient(135deg, #087443, #0a8b52);
+    color: white;
+    border: none;
+    padding: 10px 20px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    box-shadow: 0 2px 8px rgba(8, 116, 67, 0.2);
+  }
+
+  .book-now-btn:hover {
+    background: linear-gradient(135deg, #065a32, #087443);
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(8, 116, 67, 0.3);
+  }
+
+  .loading {
+    color: #087443;
+    font-style: italic;
+    padding: 40px 20px;
+    font-size: 16px;
+  }
+
+  .error {
+    color: #dc3545;
+    background: linear-gradient(135deg, #f8d7da, #f5c2c7);
+    padding: 20px;
+    border-radius: 12px;
+    margin: 20px 0;
+    border: 1px solid #f5c2c7;
+  }
+
+  .close-popup {
+    position: absolute;
+    top: 20px;
+    right: 20px;
+    background: rgba(255,255,255,0.2);
+    color: white;
+    border: none;
+    padding: 8px;
+    border-radius: 50%;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    width: 36px;
+    height: 36px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .close-popup:hover {
+    background: rgba(255,255,255,0.3);
+    transform: rotate(90deg) scale(1.1);
+  }
+
+  @media (max-width: 768px) {
+    .service-header {
+      flex-direction: column;
+      align-items: flex-start;
+    }
+    
+    .service-price-section {
+      text-align: left;
+      margin-top: 12px;
+    }
+    
+    .service-footer {
+      flex-direction: column;
+      gap: 12px;
+      align-items: stretch;
+    }
+    
+    .popup-content {
+      width: 90%;
+      margin: 20px;
+    }
+  }
 </style>
 
-
 <script>
+// Bookify Widget JS — REPLACE YOUR ORIGINAL <script> WITH THIS BLOCK
 document.addEventListener("DOMContentLoaded", function () {
-  // ----- Configure endpoints here -----
-  // Keep these as your server's endpoints (update host/ports for production)
-  const SERVICES_LIST_URL = "http://localhost:59366/apps/customBookify/names"; // your POST endpoint for names
-  const SERVICE_DETAIL_BASE = "http://localhost:59366/apps/customBookify";     // GET /:id
-  const BOOKING_URL = "http://localhost:59366/apps/customBookify/booking";     // POST booking
-  // ------------------------------------
+  // API Configuration - Update these URLs to match your backend
+  const SERVICES_LIST_URL = "http://localhost:55652/apps/customBookify/names";
+  const SERVICE_DETAIL_BASE = "http://localhost:55652/apps/customBookify";
+  const BOOKING_URL = "http://localhost:55652/apps/customBookify/booking";
 
-  // DOM references
-  const showServicesBtn = document.getElementById("show-services-btn");
+  // DOM Elements
   const servicesList = document.getElementById("services-list");
   const popupUser = document.getElementById("popup-user");
   const popupDays = document.getElementById("popup-days");
   const popupSlots = document.getElementById("popup-slots");
-  const closeButtons = document.querySelectorAll(".close-popup");
   const daysContainer = document.getElementById("days-container");
   const slotsContainer = document.getElementById("slots-container");
-  const confirmBtn = document.getElementById("confirm-booking");
-  const userConfirmBtn = document.getElementById("user-confirm");
+  const confirmBtn = document.getElementById("confirm-booking"); // Continue from slots -> user form
+  const userConfirmBtn = document.getElementById("user-confirm"); // Final confirm to submit booking
   const userNameInput = document.getElementById("user-name");
   const userAgeInput = document.getElementById("user-age");
   const userEmailInput = document.getElementById("user-email");
   const userPhoneInput = document.getElementById("user-phone");
+  const successMessage = document.getElementById("success-message");
+  const backToDaysBtn = document.getElementById("back-to-days");
+  const backToSlotsBtn = document.getElementById("back-to-slots");
 
-  // state
+  // close buttons inside popups
+  Array.from(document.querySelectorAll(".popup .close-popup")).forEach(btn => {
+    btn.addEventListener("click", (e) => {
+      const popup = e.target.closest(".popup");
+      if (popup) hidePopup(popup);
+    });
+  });
+
+  // Application State
   let services = [];
-  let selectedService = null;  // object (from list or GET /:id)
-  let selectedDay = null;      // e.g. "monday"
-  let selectedSlot = null;     // slot object from backend
-  let bookingdata = {};        // user info + booking details
+  let selectedService = null;
+  let selectedDay = null;
+  let selectedSlot = null;
 
-  // helper
+  // Helpers
   function escapeHtml(text) {
     if (!text) return "";
     return String(text)
@@ -154,16 +687,23 @@ document.addEventListener("DOMContentLoaded", function () {
       .replaceAll(">", "&gt;")
       .replaceAll('"', "&quot;");
   }
+  function showError(container, message) {
+    container.innerHTML = `<div class="error">${escapeHtml(message)}</div>`;
+  }
+  function showLoading(container, message = "Loading services...") {
+    container.innerHTML = `<div class="loading">${escapeHtml(message)}</div>`;
+  }
+  function formatPrice(price) {
+    if (price === null || price === undefined || price === 0) return 'Free';
+    return `$${price}`;
+  }
 
-  function capitalize(s) { return s ? s.charAt(0).toUpperCase() + s.slice(1) : s; }
-
-  // Validate user inputs
+  // Validation
   function validateUserInputFields() {
     const name = userNameInput.value.trim();
     const age = userAgeInput.value.trim();
     const email = userEmailInput.value.trim();
     const phone = userPhoneInput.value.trim();
-
     if (!name || !age || !email || !phone) {
       alert("Please fill in all fields");
       return false;
@@ -173,267 +713,402 @@ document.addEventListener("DOMContentLoaded", function () {
       alert("Please enter a valid email address");
       return false;
     }
+    const ageNum = parseInt(age, 10);
+    if (isNaN(ageNum) || ageNum < 1 || ageNum > 150) {
+      alert("Please enter a valid age");
+      return false;
+    }
     return true;
   }
 
-  // Fetch services list (your backend uses POST for names)
+  // API Functions
   async function fetchServicesList() {
-    servicesList.innerHTML = "<p>Loading services...</p>";
+    showLoading(servicesList, "Loading our amazing services...");
     try {
       const res = await fetch(SERVICES_LIST_URL, { method: "POST" });
       if (!res.ok) {
-        const t = await res.text();
-        throw new Error("Failed to fetch services list: " + res.status + " " + t);
+        const errorText = await res.text().catch(() => "");
+        throw new Error(`Failed to fetch services: ${res.status} ${errorText}`);
       }
       services = await res.json();
-      console.log("Fetched services:", services);
       renderServices();
     } catch (err) {
-      console.error(err);
-      servicesList.innerHTML = `<p style="color:red">Failed to load services. Check console & endpoint.</p>`;
+      console.error("fetchServicesList error:", err);
+      showError(servicesList, "Failed to load services. Please try again later.");
     }
   }
 
-  // Render service cards
+  async function fetchServiceDetails(serviceId) {
+    const res = await fetch(`${SERVICE_DETAIL_BASE}/${serviceId}`, { method: "GET" });
+    if (!res.ok) {
+      const errorText = await res.text().catch(() => "");
+      throw new Error(`Failed to fetch service details: ${res.status} ${errorText}`);
+    }
+    return await res.json();
+  }
+
+  // improved submitBooking with detailed logging
+  async function submitBooking(payload) {
+    console.log("Submitting booking payload:", payload);
+    const res = await fetch(BOOKING_URL, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "Accept": "application/json"
+      },
+      body: JSON.stringify(payload)
+    });
+
+    // Try to parse response body safely (JSON or text)
+    const contentType = res.headers.get("content-type") || "";
+    let body = null;
+    try {
+      if (contentType.includes("application/json")) {
+        body = await res.json();
+      } else {
+        body = await res.text();
+      }
+    } catch (parseErr) {
+      body = await res.text().catch(() => null);
+    }
+
+    if (!res.ok) {
+      console.error("Booking API returned error:", res.status, body);
+      // surface actual backend message if present
+      const backendMsg = (body && typeof body === "string") ? body : JSON.stringify(body);
+      throw new Error(`Booking failed: ${res.status} ${backendMsg}`);
+    }
+    console.log("Booking API response:", body);
+    return body;
+  }
+
+  // Render functions
   function renderServices() {
     if (!services || services.length === 0) {
-      servicesList.innerHTML = "<p>No services available.</p>";
+      servicesList.innerHTML = "<div class='error'>No services available at the moment.</div>";
       return;
     }
     servicesList.innerHTML = "";
-    services.forEach(s => {
+    services.forEach(service => {
       const card = document.createElement("div");
       card.className = "service-card";
       card.tabIndex = 0;
-
-      const left = document.createElement("div");
-      left.className = "service-left";
-      left.innerHTML = `
-        <div class="service-title">${escapeHtml(s.name)} <span style="font-weight:400;color:#777">(#${s.id})</span></div>
-        <div class="service-sub">${escapeHtml(s.description || "Click to book this service")}</div>
+      const priceClass = (!service.price || service.price === 0) ? 'free' : '';
+      const formattedPrice = formatPrice(service.price);
+      let advancePaymentHtml = '';
+      if (service.advancePayment && service.advancePaymentPrice) {
+        advancePaymentHtml = `
+          <div class="advance-payment">
+            ⚡ Advance Payment: $${service.advancePaymentPrice}
+          </div>
+        `;
+      }
+      card.innerHTML = `
+        <div class="service-header">
+          <div class="service-title-section">
+            <div class="service-title">
+              ${escapeHtml(service.name)}
+            </div>
+          </div>
+          <div class="service-price-section">
+            <div class="service-price ${priceClass}">${formattedPrice}</div>
+            ${advancePaymentHtml}
+          </div>
+        </div>
+        <div class="service-description">
+          ${escapeHtml(service.description || "Professional service with expert care and attention to detail.")}
+        </div>
+        <div class="service-footer">
+          <div style="color: #666; font-size: 13px;">
+            📅 Click to check availability
+          </div>
+          <button class="book-now-btn">Book Now</button>
+        </div>
       `;
-      card.appendChild(left);
+      const bookBtn = card.querySelector('.book-now-btn');
 
-      card.addEventListener("click", () => {
-        selectedService = s;
-        clearUserForm();
-        showPopup(popupUser);
+      const handleBooking = async () => {
+        selectedService = service;
+        try {
+          bookBtn.disabled = true;
+          bookBtn.textContent = "Loading...";
+          const serviceDetail = await fetchServiceDetails(service.id);
+          selectedService = serviceDetail;
+          renderDaysForService(serviceDetail);
+          showPopup(popupDays);
+        } catch (err) {
+          console.error("handleBooking error:", err);
+          alert("Failed to fetch service details. Please try again.");
+        } finally {
+          bookBtn.disabled = false;
+          bookBtn.textContent = "Book Now";
+        }
+      };
+
+      card.addEventListener("click", handleBooking);
+      bookBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        handleBooking();
       });
-
+      card.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          handleBooking();
+        }
+      });
       servicesList.appendChild(card);
     });
   }
 
+  function renderDaysForService(service) {
+    daysContainer.innerHTML = "";
+    selectedDay = null;
+    selectedSlot = null;
+    if (confirmBtn) confirmBtn.disabled = true;
+
+    const availabilityArr = service.availability || [];
+    if (!Array.isArray(availabilityArr) || availabilityArr.length === 0) {
+      daysContainer.innerHTML = "<p>No availability found for this service.</p>";
+      return;
+    }
+
+    availabilityArr.forEach((dayObj, idx) => {
+      const btn = document.createElement("button");
+      btn.className = "day-btn";
+      btn.setAttribute("data-idx", idx);
+      const hasSlots = dayObj.enabled && Array.isArray(dayObj.slots) && dayObj.slots.length > 0;
+      const label = dayObj.day || "Unknown";
+      const datelabel = dayObj.date || "";
+      btn.textContent = `${label} - ${datelabel}` + (hasSlots ? "" : " (No slots)");
+      btn.title = hasSlots ? `View available slots for ${label} ${datelabel}` : `No slots available for ${label} ${datelabel}`;
+      if (!hasSlots) {
+        btn.disabled = true;
+      } else {
+        btn.addEventListener("click", () => {
+          selectedDay = dayObj;
+          selectedSlot = null;
+          hidePopup(popupDays);
+          renderSlotsForServiceDay(dayObj);
+          showPopup(popupSlots);
+        });
+      }
+      daysContainer.appendChild(btn);
+    });
+    const firstEnabled = daysContainer.querySelector("button:not(:disabled)");
+    if (firstEnabled) firstEnabled.focus();
+  }
+
+  function renderSlotsForServiceDay(dayObj) {
+    slotsContainer.innerHTML = "";
+    selectedSlot = null;
+    if (confirmBtn) confirmBtn.disabled = true;
+    document.getElementById("slots-heading").textContent =
+      `Select a Slot — ${dayObj.day || ""} ${dayObj.date || ""}`;
+
+    if (!Array.isArray(dayObj.slots) || dayObj.slots.length === 0) {
+      slotsContainer.innerHTML = "<p>No slots available for this day.</p>";
+      return;
+    }
+
+    dayObj.slots.forEach((slot, idx) => {
+      const btn = document.createElement("button");
+      btn.className = "slot-btn";
+      btn.setAttribute("data-idx", idx);
+      const label = `${slot.start} - ${slot.end}`;
+      btn.textContent = label;
+      btn.title = `Select slot ${label}`;
+      const isAvailable = slot.hasOwnProperty("isAvailable") ? !!slot.isAvailable : (slot.booked ? false : true);
+
+      if (!isAvailable) {
+        btn.disabled = true;
+        btn.textContent = `${label} (Booked)`;
+        btn.title = `Slot ${label} is already booked`;
+      } else {
+        btn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          slotsContainer.querySelectorAll("button").forEach(b => b.classList.remove("selected"));
+          btn.classList.add("selected");
+          selectedSlot = slot;
+          if (confirmBtn) confirmBtn.disabled = false;
+          if (confirmBtn) confirmBtn.focus();
+        });
+      }
+      slotsContainer.appendChild(btn);
+    });
+
+    const firstAvailable = slotsContainer.querySelector("button:not(:disabled)");
+    if (firstAvailable) firstAvailable.focus();
+  }
+
+  // Booking Summary
+  function updateBookingSummary() {
+    const summaryContent = document.getElementById("booking-summary-content");
+    if (!summaryContent) return;
+    if (!selectedService || !selectedDay || !selectedSlot) {
+      summaryContent.innerHTML = "<p class='loading'>Select a service, date and slot first.</p>";
+      return;
+    }
+    summaryContent.innerHTML = `
+      <div class="summary-item">
+        <span class="summary-label">Service:</span>
+        <span class="summary-value">${escapeHtml(selectedService.name)}</span>
+      </div>
+      <div class="summary-item">
+        <span class="summary-label">Date:</span>
+        <span class="summary-value">${escapeHtml(selectedDay.day)} ${escapeHtml(selectedDay.date)}</span>
+      </div>
+      <div class="summary-item">
+        <span class="summary-label">Time:</span>
+        <span class="summary-value">${escapeHtml(selectedSlot.start)} - ${escapeHtml(selectedSlot.end)}</span>
+      </div>
+      <div class="summary-item">
+        <span class="summary-label">Price:</span>
+        <span class="summary-value">${formatPrice(selectedService.price)}</span>
+      </div>
+    `;
+  }
+
+  // Popup helpers
+  function showPopup(popup) {
+    if (!popup) return;
+    popup.style.display = "flex";
+    popup.setAttribute("aria-hidden", "false");
+    // if showing user popup ensure summary updated and confirm button enabled
+    if (popup === popupUser) {
+      updateBookingSummary();
+      if (userConfirmBtn) {
+        userConfirmBtn.disabled = false;
+        userConfirmBtn.focus();
+      }
+    } else {
+      // small focus management for other popups
+      const firstFocusable = popup.querySelector('input:not([disabled]), button:not(.close-popup):not([disabled])');
+      if (firstFocusable) setTimeout(() => firstFocusable.focus(), 120);
+    }
+  }
+  function hidePopup(popup) {
+    if (!popup) return;
+    popup.style.display = "none";
+    popup.setAttribute("aria-hidden", "true");
+  }
   function clearUserForm() {
     userNameInput.value = "";
     userAgeInput.value = "";
     userEmailInput.value = "";
     userPhoneInput.value = "";
   }
-
-  function showPopup(popup) {
-    popup.style.display = "flex";
-    popup.setAttribute("aria-hidden", "false");
-  }
-  function hidePopup(popup) {
-    popup.style.display = "none";
-    popup.setAttribute("aria-hidden", "true");
-  }
-
-  // After user enters info -> fetch service details (GET /:id)
-  async function submitUserDataAndFetchService() {
-    if (!validateUserInputFields()) return;
-
-    bookingdata = {
-      name: userNameInput.value.trim(),
-      age: parseInt(userAgeInput.value, 10) || null,
-      email: userEmailInput.value.trim(),
-      phone: userPhoneInput.value.trim(),
-      service_id: selectedService.id
-    };
-
-    try {
-      const serviceDetailRes = await fetch(`${SERVICE_DETAIL_BASE}/${selectedService.id}`, { method: "GET" });
-      if (!serviceDetailRes.ok) {
-        const t = await serviceDetailRes.text();
-        throw new Error("Failed to fetch service details: " + serviceDetailRes.status + " " + t);
-      }
-
-      const serviceDetail = await serviceDetailRes.json();
-      console.log("Fetched service details:", serviceDetail);
-      selectedService = serviceDetail;
-
-      hidePopup(popupUser);
-      renderDaysForService(serviceDetail);
-      showPopup(popupDays);
-    } catch (err) {
-      console.error("Error fetching service details:", err);
-      alert("Failed to fetch service details. See console.");
-    }
-  }
-
-  // Render weekdays buttons using the service.availability object (weekday keys)
-  function renderDaysForService(service) {
-    daysContainer.innerHTML = "";
+  function resetBookingState() {
+    selectedService = null;
     selectedDay = null;
     selectedSlot = null;
-    confirmBtn.disabled = true;
-
-    // availability expected to be an object keyed by weekdays
-    const availability = service.availability || {};
-    const daysOfWeek = ["monday","tuesday","wednesday","thursday","friday","saturday","sunday"];
-
-    daysOfWeek.forEach(day => {
-      const dayObj = availability[day] || { enabled: false, slots: [] };
-      const btn = document.createElement("button");
-      btn.textContent = capitalize(day) + (dayObj.enabled && dayObj.slots && dayObj.slots.length ? "" : " (No slots)");
-
-      if (!dayObj.enabled || !dayObj.slots || dayObj.slots.length === 0) {
-        btn.disabled = true;
-      } else {
-        btn.addEventListener("click", () => {
-          selectedDay = day;
-          hidePopup(popupDays);
-          renderSlotsForServiceDay(service, day);
-          showPopup(popupSlots);
-        });
-      }
-      daysContainer.appendChild(btn);
-    });
+    if (confirmBtn) confirmBtn.disabled = true;
+  }
+  function showSuccessMessage() {
+    successMessage.style.display = "block";
+    successMessage.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    setTimeout(() => {
+      successMessage.style.display = "none";
+    }, 5000);
   }
 
-  // Render slots for selected day
-  function renderSlotsForServiceDay(service, day) {
-    slotsContainer.innerHTML = "";
-    selectedSlot = null;
-    confirmBtn.disabled = true;
-
-    const dayObj = (service.availability && service.availability[day]) || { slots: [] };
-    const slots = dayObj.slots || [];
-
-    document.getElementById("slots-heading").textContent = `Select a Slot — ${capitalize(day)}`;
-
-    if (slots.length === 0) {
-      slotsContainer.innerHTML = "<p>No slots for this day.</p>";
-      return;
-    }
-
-    // Optionally set booking-date default to today
-    const bookingDateInput = document.getElementById("booking-date");
-    if (!bookingDateInput.value) {
-      const today = new Date();
-      // format yyyy-mm-dd
-      const iso = today.toISOString().slice(0,10);
-      bookingDateInput.value = iso;
-    }
-
-    slots.forEach((slot) => {
-      const label = (slot.start && slot.end) ? `${slot.start} - ${slot.end}` : (slot.start || slot.end || "Unknown");
-      const btn = document.createElement("button");
-      btn.textContent = label;
-
-      if (slot.hasOwnProperty("isAvailable") && !slot.isAvailable) {
-        btn.disabled = true;
-        btn.style.opacity = "0.6";
-        btn.style.cursor = "not-allowed";
-      } else {
-        btn.addEventListener("click", () => {
-          // clear previous
-          document.querySelectorAll("#slots-container button").forEach(b => b.classList.remove("selected"));
-          btn.classList.add("selected");
-          // store full slot object (expecting backend to send slot.id, start, end, isAvailable)
-          selectedSlot = slot;
-          confirmBtn.disabled = false;
-        });
-      }
-      slotsContainer.appendChild(btn);
-    });
-  }
-
-  // Confirm booking (POST /booking)
-  async function confirmBooking() {
+  // Event Handlers
+  async function handleUserConfirm() {
+    if (!validateUserInputFields()) return;
     if (!selectedService || !selectedDay || !selectedSlot) {
-      alert("Please select a service, day and slot first.");
-      return;
-    }
-
-    const bookingDate = document.getElementById("booking-date").value;
-    if (!bookingDate) {
-      alert("Please select a booking date");
+      alert("Booking is missing selected service, date, or slot.");
       return;
     }
 
     const payload = {
-      name: bookingdata.name,
-      age: bookingdata.age,
-      email: bookingdata.email,
-      phone: bookingdata.phone,
+      name: userNameInput.value.trim(),
+      age: parseInt(userAgeInput.value, 10),
+      email: userEmailInput.value.trim(),
+      phone: userPhoneInput.value.trim(),
       service_id: selectedService.id,
-      day: selectedDay,
-      date: bookingDate,
+      day: selectedDay.day,
+      date: selectedDay.date,
+      slot_id: selectedSlot.id || null,
       slot_start: selectedSlot.start,
       slot_end: selectedSlot.end
     };
 
     try {
-      const res = await fetch(BOOKING_URL, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload)
-      });
-
-      if (!res.ok) {
-        const t = await res.text();
-        throw new Error("Booking failed: " + res.status + " " + t);
+      userConfirmBtn.disabled = true;
+      userConfirmBtn.textContent = "Booking...";
+      const result = await submitBooking(payload);
+      // success -> mark booked locally and re-render slots for the shown day
+      if (selectedSlot) {
+        selectedSlot.isAvailable = false;
+        // also mark possible `booked` property for defensive compatibility
+        selectedSlot.booked = true;
       }
-
-      const result = await res.json();
-      console.log("Booking result:", result);
-      alert("Booking confirmed ✅");
-
-      // update local UI: mark booked slot as unavailable (best-effort)
-      if (selectedSlot) selectedSlot.isAvailable = false;
-
-      hidePopup(popupSlots);
-      selectedService = null;
-      selectedDay = null;
-      selectedSlot = null;
-      bookingdata = {};
+      hidePopup(popupUser);
+      if (selectedDay) renderSlotsForServiceDay(selectedDay);
+      showSuccessMessage();
+      resetBookingState();
     } catch (err) {
-      console.error("Booking error:", err);
-      alert("Failed to confirm booking. See console.");
+      console.error("handleUserConfirm error:", err);
+      alert("Failed to confirm booking. See console for details.");
+    } finally {
+      if (userConfirmBtn) {
+        userConfirmBtn.disabled = false;
+        userConfirmBtn.textContent = "Confirm Booking";
+      }
     }
   }
 
-  // Attach listeners
-  showServicesBtn.addEventListener("click", fetchServicesList);
+  function handleConfirmBooking() {
+    if (!selectedService || !selectedDay || !selectedSlot) {
+      alert("Please select a service, date, and slot first.");
+      return;
+    }
+    updateBookingSummary();
+    hidePopup(popupSlots);
+    clearUserForm();
+    showPopup(popupUser);
+  }
 
-  userConfirmBtn.addEventListener("click", async () => {
-    await submitUserDataAndFetchService();
+  if (confirmBtn) confirmBtn.addEventListener("click", handleConfirmBooking);
+  if (userConfirmBtn) userConfirmBtn.addEventListener("click", handleUserConfirm);
+
+  if (backToDaysBtn) backToDaysBtn.addEventListener("click", function() {
+    hidePopup(popupSlots);
+    showPopup(popupDays);
+  });
+  if (backToSlotsBtn) backToSlotsBtn.addEventListener("click", function() {
+    hidePopup(popupUser);
+    showPopup(popupSlots);
   });
 
-  confirmBtn.addEventListener("click", confirmBooking);
-
-  closeButtons.forEach(btn => {
-    btn.addEventListener("click", (e) => {
-      const popup = e.target.closest(".popup");
-      if (popup) hidePopup(popup);
-    });
-  });
-
-  // Clicking outside popup closes it
+  // Backdrop click closes popup
   window.addEventListener("click", (e) => {
-    if (e.target.classList && e.target.classList.contains("popup")) {
+    if (e.target && e.target.classList && e.target.classList.contains("popup")) {
       hidePopup(e.target);
     }
   });
 
-  // keyboard: ESC closes visible popup
+  // Escape closes popup
   window.addEventListener("keydown", (e) => {
     if (e.key === "Escape") {
-      [popupUser, popupDays, popupSlots].forEach(p => hidePopup(p));
+      [popupUser, popupDays, popupSlots].forEach(p => {
+        if (p && p.style.display === "flex") hidePopup(p);
+      });
     }
   });
+
+  // Enter submits user form
+  [userNameInput, userAgeInput, userEmailInput, userPhoneInput].forEach(input => {
+    if (!input) return;
+    input.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        handleUserConfirm();
+      }
+    });
+  });
+
+  // load services
+  fetchServicesList();
 });
 </script>
 

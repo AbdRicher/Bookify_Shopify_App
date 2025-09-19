@@ -10,6 +10,8 @@ import slotsmanager from "./routes/slotsmanager.js";
 import bookifyRouter from "./routes/Extension_Apis/bookifyen.js";
 import servicesRouter from "./routes/services.js";
 import  officemanager from "./routes/officemanager.js"
+// import bookingstatus from "./routes/bookingstatus.js"
+
 // Shopify and service imports
 import shopify from "./shopify.js";
 import productCreator from "./product-creator.js";
@@ -33,6 +35,7 @@ app.use("/api/officetiming",officemanager)
 app.use("/api/slotsmanager",slotsmanager)
 app.use("/api/services", servicesRouter);
 app.use("/apps/customBookify", bookifyRouter);
+// app.use("/api/bookingstatus",bookingstatus);
 
 // Shopify authentication routes
 app.get(shopify.config.auth.path, shopify.auth.begin());
@@ -115,11 +118,14 @@ async function startServer() {
   
     await db.sequelize.authenticate();
     await db.sequelize.sync({ alter: true });
-    console.log("PPostgres + Sequelize connected and synced");
+    console.log("Postgres + Sequelize connected and synced");
+    console.log('BACKEND_SERVER_PORT:', process.env.BACKEND_SERVER_PORT);
     console.log('PORT:', process.env.PORT);
-    console.log('BACKEND_PORT:', process.env.BACKEND_PORT);
+
+
     // Start server
-    const PORT = process.env.BACKEND_PORT || process.env.PORT || 3000;
+    const PORT = process.env.PORT || 3000;
+    
     app.listen(PORT, () => {
       console.log(`Backend server running on http://localhost:${PORT}`);
     });

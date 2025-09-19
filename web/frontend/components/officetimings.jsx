@@ -110,9 +110,6 @@ export default function OfficeHoursManager() {
       setIsSaving(false);
     }
   };
-
-
-
   return (
     <Page title="Weekly Office Hours Manager">
       <Layout>

@@ -17,7 +17,8 @@ const Service = sequelize.define(
     maxParticipants: { type: DataTypes.INTEGER, allowNull: true },
     allowOverbooking: { type: DataTypes.BOOLEAN, defaultValue: false },
     status: { type: DataTypes.STRING, defaultValue: "active" },
-
+    advancePayment: { type: DataTypes.BOOLEAN, defaultValue: false },
+    advancePaymentPrice: { type: DataTypes.STRING, allowNull: true },
     totalBookings: { type: DataTypes.INTEGER, defaultValue: 0 },
     totalRevenue: { type: DataTypes.FLOAT, defaultValue: 0 },
     pendingBookings: { type: DataTypes.INTEGER, defaultValue: 0 },

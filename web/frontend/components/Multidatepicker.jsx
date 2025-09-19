@@ -1,4 +1,4 @@
-import React, { useState, useImperativeHandle, forwardRef } from "react";
+import { useState, useImperativeHandle, forwardRef } from "react";
 import DatePicker from "react-multi-date-picker";
 
 // Forward ref and expose methods via useImperativeHandle
@@ -67,43 +67,43 @@ const MultiDatePicker = forwardRef(({ initialDates = [], onSave = null, onSubmit
     }
   };
 
-  const handleSave = async () => {
-    const formatted = selectedDates.map(date => {
-      const dateStr = formatDate(date);
-      const dayName = new Date(dateStr).toLocaleDateString('en-US', { weekday: 'long' });
-      return `${dayName}, ${dateStr}`;
-    });
+  // const handleSave = async () => {
+  //   const formatted = selectedDates.map(date => {
+  //     const dateStr = formatDate(date);
+  //     const dayName = new Date(dateStr).toLocaleDateString('en-US', { weekday: 'long' });
+  //     return `${dayName}, ${dateStr}`;
+  //   });
 
-    console.log("Saving dates:", formatted);
+  //   console.log("Saving dates:", formatted);
 
-    try {
-      const response = await fetch("/api/slotsmanager", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({ dates: formatted }),
-      });
-      if (!response.ok) {
-        throw new Error(`Error ${response.status}`);
-      }
-      const result = await response.json();
-      setData(result);
-      console.log("Save result:", result);
+  //   try {
+  //     const response = await fetch("/api/slotsmanager", {
+  //       method: "POST",
+  //       headers: {
+  //         "Content-Type": "application/json",
+  //       },
+  //       body: JSON.stringify({ dates: formatted }),
+  //     });
+  //     if (!response.ok) {
+  //       throw new Error(`Error ${response.status}`);
+  //     }
+  //     const result = await response.json();
+  //     setData(result);
+  //     console.log("Save result:", result);
 
-      if (typeof onSave === "function") {
-        onSave(result);
-      }
+  //     if (typeof onSave === "function") {
+  //       onSave(result);
+  //     }
       
-      return result; // Return result for programmatic access
-    } catch (err) {
-      console.error("Error saving dates:", err);
-      if (typeof onSave === "function") {
-        onSave(formatted);
-      }
-      throw err; // Re-throw for error handling in parent
-    }
-  };
+  //     return result; // Return result for programmatic access
+  //   } catch (err) {
+  //     console.error("Error saving dates:", err);
+  //     if (typeof onSave === "function") {
+  //       onSave(formatted);
+  //     }
+  //     throw err; // Re-throw for error handling in parent
+  //   }
+  // };
 
   const handleRemoveDate = (indexToRemove) => {
     const updatedDates = selectedDates.filter((_, index) => index !== indexToRemove);
@@ -162,7 +162,7 @@ const MultiDatePicker = forwardRef(({ initialDates = [], onSave = null, onSubmit
         </div>
 
         {/* Action Button */}
-        <div className="action-section">
+        {/* <div className="action-section">
           <button 
             className="save-button"
             onClick={handleSave}
@@ -170,7 +170,7 @@ const MultiDatePicker = forwardRef(({ initialDates = [], onSave = null, onSubmit
           >
             Save Selected Dates
           </button>
-        </div>
+        </div> */}
 
         {/* Results Display */}
         {Array.isArray(data) && data.length > 0 && (

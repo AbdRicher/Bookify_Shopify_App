@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState, useEffect, useCallback } from "react";
+import { useRef, useState, useEffect } from "react";
 import {
   TextContainer,
   Page,
@@ -9,47 +9,17 @@ import {
   Button,
   Badge,
   Text,
-  ButtonGroup,
-  TextField,
   Modal,
-  FormLayout,
-  Select,
-  Checkbox,
   Toast,
-  Divider,
   Frame,
-  VerticalStack,
-  Stack,
-  List,
-  Icon,
-  DataTable,
   Portal,
 } from "@shopify/polaris";
-import {
-  CalendarMajor,
-  PagePlusMajor,
-  EditMajor,
-  DeleteMajor,
-  ViewMajor,
-  NotificationMajor,
-  ChevronRightMinor,
-} from "@shopify/polaris-icons";
-import MultiDatePicker from "../components/Multidatepicker";
+import { PagePlusMajor } from "@shopify/polaris-icons";
 
-// Helper functions
-const timeToMinutes = (timeString) => {
-  if (!timeString) return 0;
-  const [hours, minutes] = timeString.split(":").map(Number);
-  return hours * 60 + minutes;
-};
-
-const minutesToTime = (totalMinutes) => {
-  const hours = Math.floor(totalMinutes / 60);
-  const minutes = totalMinutes % 60;
-  return `${String(hours).padStart(2, "0")}:${String(minutes).padStart(2, "0")}`;
-};
-
-// Status badge helper
+import ServiceCard from "../components/ServiceCard";
+import ServiceFormModal from "../components/ServiceFormModal";
+import BookingDetailsModal from "../components/BookingDetailsModal";
+import PendingBookingsModal from "../components/PendingBookingsModal";
 const getStatusBadge = (status) => {
   const statusMap = {
     confirmed: { status: "success", children: "Confirmed" },
@@ -64,342 +34,44 @@ const getStatusBadge = (status) => {
 
 // Default availability structure
 const getDefaultAvailability = () => ({
-  monday: { enabled: true, dailyStartTime: "09:00", dailyEndTime: "17:00", slots: [] },
-  tuesday: { enabled: true, dailyStartTime: "09:00", dailyEndTime: "17:00", slots: [] },
-  wednesday: { enabled: true, dailyStartTime: "09:00", dailyEndTime: "17:00", slots: [] },
-  thursday: { enabled: true, dailyStartTime: "09:00", dailyEndTime: "17:00", slots: [] },
-  friday: { enabled: true, dailyStartTime: "09:00", dailyEndTime: "17:00", slots: [] },
+  monday: {
+    enabled: true,
+    dailyStartTime: "09:00",
+    dailyEndTime: "17:00",
+    slots: [],
+  },
+  tuesday: {
+    enabled: true,
+    dailyStartTime: "09:00",
+    dailyEndTime: "17:00",
+    slots: [],
+  },
+  wednesday: {
+    enabled: true,
+    dailyStartTime: "09:00",
+    dailyEndTime: "17:00",
+    slots: [],
+  },
+  thursday: {
+    enabled: true,
+    dailyStartTime: "09:00",
+    dailyEndTime: "17:00",
+    slots: [],
+  },
+  friday: {
+    enabled: true,
+    dailyStartTime: "09:00",
+    dailyEndTime: "17:00",
+    slots: [],
+  },
   saturday: { enabled: false, dailyStartTime: "", dailyEndTime: "", slots: [] },
   sunday: { enabled: false, dailyStartTime: "", dailyEndTime: "", slots: [] },
 });
 
-// Service card component
-// Updated Service card component
-const ServiceCard = ({ 
-  service, 
-  onEdit, 
-  onDelete, 
-  onToggleStatus, 
-  onViewSlots, 
-  getStatusBadge 
-}) => (
-  <LegacyCard>
-    <div style={{ padding: "20px", marginTop: 0 }}>
-      {/* Service Header */}
-      <div style={{
-        display: "flex",
-        justifyContent: "space-between",
-        alignItems: "flex-start",
-        marginBottom: "16px",
-      }}>
-        <div>
-          <div style={{marginBottom:"12px"}} >
-          <Text variant="headingLg" as="h3">{service.name}</Text></div>
-          <Text variant="bodyMd" as="p" color="subdued">{service.description}</Text>
-        </div>
-        
-        {getStatusBadge(service.status)}
-      </div>
-
-      {/* Service Details */}
-      <div style={{ marginBottom: "16px" }}>
-        <div style={{
-          display: "grid",
-          gridTemplateColumns: "1fr 1fr",
-          gap: "12px",
-          marginBottom: "12px",
-        }}>
-          <div>
-            <Text variant="bodySm" as="p" color="subdued">Duration</Text>
-            <Text variant="bodyMd" as="p">{service.duration} minutes</Text>
-          </div>
-          <div>
-            <Text variant="bodySm" as="p" color="subdued">Price</Text>
-            <Text variant="bodyMd" as="p">${service.price?.toFixed(2)}</Text>
-          </div>
-          <div>
-            <Text variant="bodySm" as="p" color="subdued">Max Participants</Text>
-            <Text variant="bodyMd" as="p">{service.maxParticipants}</Text>
-          </div>
-        </div>
-      </div>
-
-      <Divider />
-
-      {/* Performance Metrics */}
-      <div style={{ margin: "16px 0" }}>
-        <div style={{marginBottom:"15px"}} >
-        <Text variant="headingMd" as="h4" style={{ marginBottom: "12px" }}>
-          Performance Metrics
-        </Text>
-        </div>
-        <div style={{
-          display: "grid",
-          gridTemplateColumns: "1fr 1fr 1fr",
-          gap: "12px",
-          textAlign: "center",
-        }}>
-          <div style={{ padding: "12px", backgroundColor: "#f6f6f7", borderRadius: "8px" }}>
-            <Text variant="headingMd" as="p" color="success">
-              ${service.totalRevenue?.toFixed(2)}
-            </Text>
-            <Text variant="bodySm" as="p" color="subdued">Total Revenue</Text>
-          </div>
-          <div style={{ padding: "12px", backgroundColor: "#f6f6f7", borderRadius: "8px" }}>
-            <Text variant="headingMd" as="p">{service.totalBookings}</Text>
-            <Text variant="bodySm" as="p" color="subdued">Total Bookings</Text>
-          </div>
-          <div style={{ padding: "12px", backgroundColor: "#f6f6f7", borderRadius: "8px" }}>
-            <Text variant="headingMd" as="p" color="warning">{service.pendingBookings}</Text>
-            <Text variant="bodySm" as="p" color="subdued">Pending Requests</Text>
-          </div>
-        </div>
-      </div>
-
-      <Divider />
-
-      {/* Updated Availability Section */}
-      
-<div style={{ margin: "16px 0" }}>
-  <div style={{marginBottom:"15px"}} >
-  <Text variant="headingMd" as="h4" style={{ marginBottom: "8px" }}>
-    Available Days
-  </Text>
-  </div>
-  {/* Fixed height container with scrolling */}
-  <div style={{
-    height: "200px", // Fixed height
-    overflow: "auto", // Allow scrolling if content overflows
-    border: "1px solid #e1e3e5",
-    borderRadius: "8px",
-    padding: "12px",
-    backgroundColor: "#fafafa",
-  }}>
-    <div style={{
-      display: "grid",
-      gridTemplateColumns: "repeat(2, 1fr)",
-      gap: "10px",
-    }}>
-      {/* Filter and sort availability array */}
-      {service.availability
-        ?.filter(daySchedule => daySchedule.enabled && daySchedule.slots?.length > 0)
-        .sort((a, b) => new Date(a.date) - new Date(b.date))
-        .map((daySchedule) => (
-          <div
-            key={daySchedule.id || `${daySchedule.day}-${daySchedule.date}`}
-            style={{
-              border: "1px solid #d7d7d7ff",
-              borderRadius: "6px",
-              padding: "12px",
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-              gap: "8px",
-              backgroundColor: "#ffffff",
-              // minHeight: "80px", // Ensure consistent button height
-            }}
-          >
-            <Button
-              plain
-              fullWidth
-              onClick={() => onViewSlots(daySchedule)}
-            >
-              <div style={{
-                display: "flex",
-                flexDirection: "row",
-                alignItems: "center",
-                gap: "4px",
-              }}>
-                <Text variant="bodyMd" as="p" fontWeight="semibold">
-                  {daySchedule.day}
-                </Text>
-                <Text variant="bodySm" as="p" color="subdued">
-                  {new Date(daySchedule.date).toLocaleDateString('en-US', {
-                    month: 'short',
-                    day: 'numeric'
-                  })}
-                </Text>
-                <Text variant="bodySm" as="p" color="success">
-                  {daySchedule.slots.length} slots
-                </Text>
-                <div style={{ paddingTop: "2px" }}>
-                  <Icon source={ChevronRightMinor} />
-                </div>
-              </div>
-            </Button>
-          </div>
-        ))}
-    </div>
-    
-    {/* Show message if no available days */}
-    {(!service.availability || 
-      service.availability.filter(daySchedule => 
-        daySchedule.enabled && daySchedule.slots?.length > 0
-      ).length === 0) && (
-      <div style={{
-        padding: "20px",
-        textAlign: "center",
-        backgroundColor: "#f6f6f7",
-        borderRadius: "8px",
-      }}>
-        <Text variant="bodyMd" as="p" color="subdued">
-          No available time slots configured
-        </Text>
-      </div>
-    )}
-  </div>
-</div>
-
-      <Divider />
-
-      {/* Action Buttons */}
-      <div style={{
-        marginTop: "16px",
-        display: "flex",
-        justifyContent: "center",
-        alignItems: "center",
-      }}>
-        <ButtonGroup>
-          <Button onClick={() => onEdit(service)} icon={EditMajor}>Edit</Button>
-          <Button tone="critical" onClick={() => onDelete(service.id)} icon={DeleteMajor}>
-            Delete
-          </Button>
-          <Button
-            variant={service.status === "active" ? "tertiary" : "primary"}
-            onClick={() => onToggleStatus(service.id)}
-          >
-            {service.status === "active" ? "Close Service" : "Activate Service"}
-          </Button>
-        </ButtonGroup>
-      </div>
-    </div>
-  </LegacyCard>
-);
-
-// Service form modal component
-const ServiceFormModal = ({
-  show,
-  onClose,
-  onSubmit,
-  isEditing,
-  formData,
-  onFormChange,
-  availability,
-  onAvailabilityChange,
-  selectedDates,
-  onDateSelection,
-  datePickerRef, // Add ref prop
-}) => (
-  <Modal
-    open={show}
-    onClose={onClose}
-    title={isEditing ? "Edit Service" : "Create New Service"}
-    primaryAction={{
-      content: isEditing ? "Update Service" : "Create Service",
-      onAction: onSubmit,
-    }}
-    secondaryActions={[{ content: "Cancel", onAction: onClose }]}
-    large
-  >
-    <Modal.Section>
-      <FormLayout>
-        <TextField
-          label="Service Name"
-          value={formData.serviceName}
-          onChange={(value) => onFormChange('serviceName', value)}
-          placeholder="e.g., Hair Cut & Styling"
-        />
-        <TextField
-          label="Description"
-          value={formData.serviceDescription}
-          onChange={(value) => onFormChange('serviceDescription', value)}
-          multiline={3}
-          placeholder="Brief description of your service"
-        />
-        <FormLayout.Group>
-          <TextField
-            label="Duration (minutes)"
-            type="number"
-            value={formData.serviceDuration}
-            onChange={(value) => onFormChange('serviceDuration', value)}
-          />
-          <TextField
-            label="Price ($)"
-            type="number"
-            value={formData.servicePrice}
-            onChange={(value) => onFormChange('servicePrice', value)}
-            prefix="$"
-          />
-        </FormLayout.Group>
-        <Select
-          label="Payment Type"
-          options={[
-            { label: "Full Payment", value: "full" },
-            { label: "Deposit Required", value: "deposit" },
-            { label: "Free Service", value: "free" },
-          ]}
-          value={formData.paymentType}
-          onChange={(value) => onFormChange('paymentType', value)}
-        />
-        {formData.paymentType === "deposit" && (
-          <TextField
-            label="Deposit Percentage"
-            type="number"
-            value={formData.depositPercentage}
-            onChange={(value) => onFormChange('depositPercentage', value)}
-            suffix="%"
-          />
-        )}
-        <FormLayout.Group>
-          {/* <TextField
-            label="Buffer Time (minutes)"
-            type="number"
-            value={formData.bufferTime}
-            onChange={(value) => onFormChange('bufferTime', value)}
-            helpText="Time between bookings"
-          /> */}
-          <TextField
-            label="Max Participants"
-            type="number"
-            value={formData.maxParticipants}
-            onChange={(value) => onFormChange('maxParticipants', value)}
-          />
-        </FormLayout.Group>
-        <Checkbox
-          label="Allow Overbooking"
-          checked={formData.allowOverbooking}
-          onChange={(value) => onFormChange('allowOverbooking', value)}
-          helpText="Allow bookings even when at capacity"
-        />
-        <Select
-          label="Service Status"
-          options={[
-            { label: "Active", value: "active" },
-            { label: "Inactive", value: "inactive" },
-          ]}
-          value={formData.serviceStatus}
-          onChange={(value) => onFormChange('serviceStatus', value)}
-        />
-
-        <Divider />
-        
-        {/* MultiDatePicker Component with ref */}
-        <div style={{ marginTop: "16px" }}>
-          <MultiDatePicker  
-            ref={datePickerRef}
-            onSave={onDateSelection}
-            initialDates={selectedDates}
-          />
-        </div>
-      </FormLayout>
-    </Modal.Section>
-  </Modal>
-);
-
 export default function HomePage() {
   // Add ref for MultiDatePicker
   const datePickerRef = useRef();
-  
+
   const [services, setServices] = useState([]);
   const [bookings, setBookings] = useState([]);
   const [showServiceModal, setShowServiceModal] = useState(false);
@@ -412,7 +84,16 @@ export default function HomePage() {
   const [serviceToDelete, setServiceToDelete] = useState(null);
   const [selectedDates, setSelectedDates] = useState([]);
   const [selectedSlots, setSelectedSlots] = useState([]);
-
+  const [showPendingBookingsModal, setShowPendingBookingsModal] = useState(false);
+  const [selectedServicePendingBookings, setSelectedServicePendingBookings] = useState(null);
+  // For showing the details of bookings
+  const [showBookingDetailsModal, setShowBookingDetailsModal] = useState(false);
+  const [selectedServiceBookings, setSelectedServiceBookings] = useState(null);
+  const [storeinfo, setstoreinfo] = useState({
+    storeid : null,
+    storename: null
+  })
+  const [isRefreshing, setIsRefreshing] = useState(false);
   // Form state
   const [formData, setFormData] = useState({
     serviceName: "",
@@ -422,37 +103,55 @@ export default function HomePage() {
     paymentType: "full",
     depositPercentage: "50",
     // bufferTime: "15",
+
     maxParticipants: "1",
+    advancePayment: false,
+    advancePaymentPrice: null,
     allowOverbooking: false,
     serviceStatus: "active",
   });
-  
+
   const [availability, setAvailability] = useState(getDefaultAvailability());
 
-  // Fetch services on mount
+   const fetchServices = async () => {
+  setIsRefreshing(true);
+  try {
+    const res = await fetch("/api/services", {
+      method: "GET",
+      headers: { "Content-Type": "application/json" },
+    });
+
+    if (!res.ok) {
+      setToastMessage("Failed to fetch services");
+      setShowToast(true);
+      throw new Error("Failed to fetch services");
+    }
+
+    const data = await res.json();
+    console.log("Fetched services:", data);
+    console.log("Fetched storeid:", data.storeid);
+    console.log("Fetched storename:", data.storeName);
+
+    setstoreinfo({
+      storeid: data.storeid,
+      storename: data.storeName,
+    });
+
+    // if structure is { services: ..., bookings: ... } adjust as you already do
+    setBookings(data.services.bookings);
+    setServices(data.services);
+  } catch (err) {
+    setToastMessage("Failed to fetch services");
+    setShowToast(true);
+    console.log("Error fetching services:", err);
+  } finally {
+    setIsRefreshing(false);
+  }
+};
+
+
+  // Fetch services on mount the page
   useEffect(() => {
-    const fetchServices = async () => {
-      try {
-        const res = await fetch("/api/services", {
-          method: "GET",
-          headers: { "Content-Type": "application/json" },
-        });
-
-        if (!res.ok) {
-          setToastMessage("Failed to fetch services");
-          setShowToast(true);
-          throw new Error("Failed to fetch services");
-        }
-
-        const data = await res.json();
-        setServices(data);
-      } catch (err) {
-        setToastMessage("Failed to fetch services");
-        setShowToast(true);
-        console.log("Error fetching services:", err);
-      }
-    };
-
     fetchServices();
   }, []);
 
@@ -466,6 +165,8 @@ export default function HomePage() {
       depositPercentage: "50",
       // bufferTime: "15",
       maxParticipants: "1",
+      advancePayment: false,
+      advancePaymentPrice: null,
       allowOverbooking: false,
       serviceStatus: "active",
     });
@@ -473,146 +174,227 @@ export default function HomePage() {
     setEditingService(null);
     setSelectedDates([]);
     setSelectedSlots([]);
-    
+
     // Clear MultiDatePicker using ref
     if (datePickerRef.current) {
       datePickerRef.current.clearDates();
     }
   };
+  const handleViewPendingBookings = (service) => {
+    console.log("Opening pending bookings for:", service.name);
+    console.log("Service pending count:", service.pendingBookings);
+    console.log("All bookings:", service.bookings);
+    console.log(
+      "Filtered pending bookings:",
+      service.bookings?.filter((booking) => booking.status === "pending")
+    );
+    console.log("Modal state before:", showPendingBookingsModal);
+    setSelectedServicePendingBookings(service);
+    setShowPendingBookingsModal(true);
+  };
+
+  const handleConfirmBooking = async (bookingId, serviceId) => {
+    try {
+      const response = await fetch(`/api/services/booking/confirm`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ serviceId, bookingId }),
+      });
+      console.log("Confirm booking response:", response);
+      console.log("Confirm booking response JSON:", await response.json());
+
+      if (!response.ok) throw new Error("Failed to confirm booking");
+
+      // Update the services state to reflect the change
+      setServices((prev) =>
+        prev.map((service) => {
+          if (service.id === serviceId) {
+            const rejectedCount = service.rejectedBookings || 0;
+            const confirmedCount = service.confirmedBookings || 0;
+            const pendingCount = service.pendingBookings || 0;
+
+            return {
+              ...service,
+              pendingBookings: pendingCount - 1,
+              confirmedBookings: confirmedCount + 1,
+              rejectedBookings: rejectedCount, // Keep rejected count unchanged
+              bookings:
+                service.bookings?.map((booking) =>
+                  booking.id === bookingId
+                    ? { ...booking, status: "confirmed" }
+                    : booking
+                ) || [],
+            };
+          }
+          return service;
+        })
+      );
+
+      setToastMessage("Booking confirmed successfully!");
+      setShowToast(true);
+    } catch (error) {
+      console.error("Error confirming booking:", error);
+      setToastMessage("Failed to confirm booking");
+      setShowToast(true);
+    }
+  };
+
+  const handleRejectBooking = async (bookingId, serviceId) => {
+    try {
+      const response = await fetch(`/api/services/booking/reject`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ serviceId, bookingId }),
+      });
+
+      if (!response.ok) throw new Error("Failed to reject booking");
+
+      // Update the services state
+      setServices((prev) =>
+        prev.map((service) => {
+          if (service.id === serviceId) {
+            const rejectedCount = service.rejectedBookings || 0;
+
+            return {
+              ...service,
+              pendingBookings: service.pendingBookings - 1,
+              rejectedBookings: rejectedCount + 1, // Increment rejected count
+              bookings:
+                service.bookings?.filter((b) => b.id !== bookingId) || [],
+            };
+          }
+          return service;
+        })
+      );
+
+      // Update the selected service for the modal
+      setSelectedServicePendingBookings((prev) =>
+        prev
+          ? {
+              ...prev,
+              pendingBookings: prev.pendingBookings - 1,
+              rejectedBookings: (prev.rejectedBookings || 0) + 1, // Increment rejected count
+              bookings: prev.bookings?.filter((b) => b.id !== bookingId) || [],
+            }
+          : null
+      );
+
+      setToastMessage("Booking rejected successfully!");
+      setShowToast(true);
+    } catch (error) {
+      console.error("Error rejecting booking:", error);
+      setToastMessage("Failed to reject booking");
+      setShowToast(true);
+    }
+  };
 
   const handleFormChange = (field, value) => {
-    setFormData(prev => ({ ...prev, [field]: value }));
+    setFormData((prev) => ({ ...prev, [field]: value }));
   };
 
   const updateAvailability = (day, field, value) => {
-    setAvailability(prev => ({
+    setAvailability((prev) => ({
       ...prev,
       [day]: { ...prev[day], [field]: value },
     }));
   };
 
   const handleDateSelection = (savedData) => {
-    console.log("Selected dates from MultiDatePicker in services.jsx :", savedData);
     setSelectedDates(savedData);
-    setSelectedSlots(savedData);// If savedData contains slots
+    setSelectedSlots(savedData);
   };
 
-  // const generateSlots = (availability, serviceDuration, bufferTime) => {
-  //   const generatedAvailability = {};
-  //   const serviceDurationMinutes = Number.parseInt(serviceDuration);
-  //   const bufferTimeMinutes = Number.parseInt(bufferTime);
-
-  //   Object.entries(availability).forEach(([day, schedule]) => {
-  //     if (schedule.enabled && schedule.dailyStartTime && schedule.dailyEndTime) {
-  //       const dayStartMinutes = timeToMinutes(schedule.dailyStartTime);
-  //       const dayEndMinutes = timeToMinutes(schedule.dailyEndTime);
-  //       const newSlots = [];
-  //       let currentSlotStartMinutes = dayStartMinutes;
-
-  //       while (currentSlotStartMinutes + serviceDurationMinutes <= dayEndMinutes) {
-  //         const currentSlotEndMinutes = currentSlotStartMinutes + serviceDurationMinutes;
-  //         newSlots.push({
-  //           start: minutesToTime(currentSlotStartMinutes),
-  //           end: minutesToTime(currentSlotEndMinutes),
-  //         });
-  //         currentSlotStartMinutes = currentSlotEndMinutes + bufferTimeMinutes;
-  //       }
-  //       generatedAvailability[day] = { ...schedule, slots: newSlots };
-  //     } else {
-  //       generatedAvailability[day] = { ...schedule, slots: [] };
-  //     }
-  //   });
-
-  //   return generatedAvailability;
-  // };
-
   const handleServiceSubmit = async () => {
-  // Get dates from MultiDatePicker using ref
-  let datePickerData = [];
-  if (datePickerRef.current) {
-    try {
-      // Get formatted dates from the picker
-      datePickerData = datePickerRef.current.getFormattedDates();
-      
-      // Or get saved data if you need the API response
-      const savedData = datePickerRef.current.getSavedData();
-      
-      console.log("Dates from picker:", datePickerData);
-      console.log("Saved data from picker:", savedData);
-      
-      // Validate that dates are selected
-      if (!datePickerRef.current.hasDates()) {
-        setToastMessage("Please select at least one date for the service");
+    // Get dates from MultiDatePicker using ref
+    let datePickerData = [];
+    if (datePickerRef.current) {
+      try {
+        // Get formatted dates from the picker
+        datePickerData = datePickerRef.current.getFormattedDates();
+
+        // Or get saved data if you need the API response
+        const savedData = datePickerRef.current.getSavedData();
+
+
+
+        // Validate that dates are selected
+        if (!datePickerRef.current.hasDates()) {
+          setToastMessage("Please select at least one date for the service");
+          setShowToast(true);
+          return;
+        }
+      } catch (error) {
+        console.error("Error getting dates from picker:", error);
+        setToastMessage("Error retrieving selected dates");
         setShowToast(true);
         return;
       }
-      
-    } catch (error) {
-      console.error("Error getting dates from picker:", error);
-      setToastMessage("Error retrieving selected dates");
+    }
+
+    const serviceData = {
+      name: formData.serviceName,
+      description: formData.serviceDescription,
+      duration: Number.parseInt(formData.serviceDuration),
+      price: Number.parseFloat(formData.servicePrice),
+      paymentType: formData.paymentType,
+      depositPercentage:
+        formData.paymentType === "deposit"
+          ? Number.parseInt(formData.depositPercentage)
+          : undefined,
+      // bufferTime: Number.parseInt(formData.bufferTime),
+      maxParticipants: Number.parseInt(formData.maxParticipants),
+      advancePaymentPrice: Number.parseFloat(formData.advancePaymentPrice),
+      advancePayment: formData.advancePayment,
+      allowOverbooking: formData.allowOverbooking,
+      status: formData.serviceStatus,
+      selectedDates: datePickerData, // Use data from ref
+      // selectedSlots: datePickerRef.current?.getSavedData() || [], // Get saved slots data
+    };
+
+    try {
+      let response;
+
+      if (editingService) {
+        response = await fetch(`/api/services/${editingService.id}`, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(serviceData),
+        });
+      } else {
+        // Updated endpoint name from /api/servicecreate to /api/createservice
+        response = await fetch("/api/services/makeservice", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(serviceData),
+        });
+      }
+
+      if (!response.ok) throw new Error("Failed to save service");
+
+      const result = await response.json();
+      setToastMessage(
+        editingService
+          ? "Service updated successfully!"
+          : "Service created successfully!"
+      );
+
+      setServices((prev) =>
+        editingService
+          ? prev.map((s) =>
+              s.id === editingService.id ? { ...s, ...result } : s
+            )
+          : [...prev, result]
+      );
+
+      resetForm();
+      setShowServiceModal(false);
       setShowToast(true);
-      return;
+    } catch (err) {
+      console.log("Error saving service:", err);
+      setToastMessage("Failed to save service");
+      setShowToast(true);
     }
-  }
-
-  // const generatedAvailability = generateSlots(availability, formData.serviceDuration, formData.bufferTime);
-
-  const serviceData = {
-    name: formData.serviceName,
-    description: formData.serviceDescription,
-    duration: Number.parseInt(formData.serviceDuration),
-    price: Number.parseFloat(formData.servicePrice),
-    paymentType: formData.paymentType,
-    depositPercentage: formData.paymentType === "deposit" ? Number.parseInt(formData.depositPercentage) : undefined,
-    // bufferTime: Number.parseInt(formData.bufferTime),
-    maxParticipants: Number.parseInt(formData.maxParticipants),
-    allowOverbooking: formData.allowOverbooking,
-    status: formData.serviceStatus,
-    selectedDates: datePickerData, // Use data from ref
-    // selectedSlots: datePickerRef.current?.getSavedData() || [], // Get saved slots data
   };
-
-  console.log("Complete service data being sent:", serviceData);
-
-  try {
-    let response;
-
-    if (editingService) {
-      response = await fetch(`/api/services/${editingService.id}`, {
-        method: "PUT",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(serviceData),
-      });
-    } else {
-      // Updated endpoint name from /api/servicecreate to /api/createservice
-      response = await fetch("/api/services/makeservice", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(serviceData),
-      });
-    }
-
-    if (!response.ok) throw new Error("Failed to save service");
-
-    const result = await response.json();
-    console.log("Backend response:", result);
-    setToastMessage(editingService ? "Service updated successfully!" : "Service created successfully!");
-
-    setServices(prev =>
-      editingService
-        ? prev.map(s => s.id === editingService.id ? { ...s, ...result } : s)
-        : [...prev, result]
-    );
-
-    resetForm();
-    setShowServiceModal(false);
-    setShowToast(true);
-  } catch (err) {
-    console.log("Error saving service:", err);
-    setToastMessage("Failed to save service");
-    setShowToast(true);
-  }
-};
 
   const handleEditService = (service) => {
     setEditingService(service);
@@ -625,12 +407,14 @@ export default function HomePage() {
       depositPercentage: String(service.depositPercentage || 50),
       // bufferTime: String(service.bufferTime),
       maxParticipants: String(service.maxParticipants),
+      advancePayment: service.advancePayment,
+      advancePaymentPrice: String(service.advancePaymentPrice),
       allowOverbooking: service.allowOverbooking,
       serviceStatus: service.status,
     });
 
     const loadedAvailability = {};
-    Object.keys(availability).forEach(day => {
+    Object.keys(availability).forEach((day) => {
       loadedAvailability[day] = {
         enabled: service.availability?.[day]?.enabled ?? false,
         dailyStartTime: service.availability?.[day]?.dailyStartTime ?? "",
@@ -642,14 +426,14 @@ export default function HomePage() {
     setAvailability(loadedAvailability);
     setSelectedDates(service.selectedDates || []);
     setSelectedSlots(service.selectedSlots || []);
-    
+
     // Set dates in MultiDatePicker using ref when modal opens
     setTimeout(() => {
       if (datePickerRef.current && service.selectedDates?.length > 0) {
         datePickerRef.current.setDates(service.selectedDates);
       }
     }, 100); // Small delay to ensure modal is rendered
-    
+
     setShowServiceModal(true);
   };
 
@@ -660,7 +444,7 @@ export default function HomePage() {
       });
 
       if (res.ok) {
-        setServices(prev => prev.filter(s => s.id !== serviceId));
+        setServices((prev) => prev.filter((s) => s.id !== serviceId));
         setToastMessage("Service deleted successfully!");
       } else {
         const error = await res.json();
@@ -671,30 +455,30 @@ export default function HomePage() {
       setToastMessage("Failed to delete service");
       console.log("Error deleting service:", err);
     }
-    
+
     setShowToast(true);
     setShowDeleteModal(false);
     setServiceToDelete(null);
   };
 
   const handleToggleServiceStatus = async (serviceId) => {
-    setServices(prevServices => {
-      const updated = prevServices.map(s =>
+    setServices((prevServices) => {
+      const updated = prevServices.map((s) =>
         s.id === serviceId
           ? { ...s, status: s.status === "active" ? "inactive" : "active" }
           : s
       );
 
-      const updatedService = updated.find(s => s.id === serviceId);
+      const updatedService = updated.find((s) => s.id === serviceId);
       if (updatedService) {
         fetch(`/api/services/${serviceId}/status`, {
           method: "PUT",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ status: updatedService.status }),
         })
-          .then(res => res.json())
-          .then(data => console.log("Backend updated:", data))
-          .catch(err => console.error("Error updating backend:", err));
+          .then((res) => res.json())
+          .then((data) => console.log("Backend updated:", data))
+          .catch((err) => console.error("Error updating backend:", err));
       }
 
       return updated;
@@ -705,9 +489,14 @@ export default function HomePage() {
   };
 
   const handleViewSlots = (daySchedule) => {
-  setSelectedDaySlots(daySchedule);
-  setShowSlotsModal(true);
-};
+    setSelectedDaySlots(daySchedule);
+    setShowSlotsModal(true);
+  };
+
+  const handleViewBookings = (service) => {
+    setSelectedServiceBookings(service);
+    setShowBookingDetailsModal(true);
+  };
 
   const initiateDelete = (serviceId) => {
     setServiceToDelete(serviceId);
@@ -718,7 +507,10 @@ export default function HomePage() {
   const getPickerData = () => {
     if (datePickerRef.current) {
       console.log("Selected dates:", datePickerRef.current.getSelectedDates());
-      console.log("Formatted dates:", datePickerRef.current.getFormattedDates());
+      console.log(
+        "Formatted dates:",
+        datePickerRef.current.getFormattedDates()
+      );
       console.log("Has dates:", datePickerRef.current.hasDates());
       console.log("Count:", datePickerRef.current.getDatesCount());
     }
@@ -731,16 +523,31 @@ export default function HomePage() {
   return (
     <Frame>
       <Page
-        title="Services"
-        primaryAction={{
-          content: "Create Service",
-          icon: PagePlusMajor,
-          onAction: () => {
-            resetForm();
-            setShowServiceModal(true);
-          },
-        }}
-      >
+  title="Services"
+  primaryAction={{
+    content: "Create Service",
+    icon: PagePlusMajor,
+    onAction: () => {
+      resetForm();
+      setShowServiceModal(true);
+    },
+    disabled: !storeinfo.storeid || !storeinfo.storename,
+    helpText: !storeinfo.storeid || !storeinfo.storename
+      ? "Please set up your store information first"
+      : undefined,
+  }}
+  secondaryActions={[
+    {
+      content: isRefreshing ? "Refreshing..." : "Refresh",
+      // content:"Refresh",
+
+      onAction: () => fetchServices(),
+      disabled: isRefreshing,
+      accessibilityLabel: "Refresh services list",
+    },
+  ]}
+>
+
         <Layout>
           <Layout.Section>
             {services.length === 0 ? (
@@ -749,7 +556,12 @@ export default function HomePage() {
                   <Text variant="headingMd" as="h3" color="subdued">
                     No Services Created Yet
                   </Text>
-                  <Text variant="bodyMd" as="p" color="subdued" style={{ marginTop: "8px" }}>
+                  <Text
+                    variant="bodyMd"
+                    as="p"
+                    color="subdued"
+                    style={{ marginTop: "8px" }}
+                  >
                     Create your first service to start accepting bookings
                   </Text>
                   <div style={{ marginTop: "16px" }}>
@@ -767,13 +579,15 @@ export default function HomePage() {
                 </div>
               </LegacyCard>
             ) : (
-              <div  style={{
-                display: "grid",
-                gridTemplateColumns: "repeat(auto-fill, minmax(400px, 1fr))",
-                gap: "20px",
-                alignItems : "end",
-              }}>
-                {services.map(service => (
+              <div
+                style={{
+                  display: "grid",
+                  gridTemplateColumns: "repeat(auto-fill, minmax(400px, 1fr))",
+                  gap: "20px",
+                  alignItems: "end",
+                }}
+              >
+                {services.map((service) => (
                   <ServiceCard
                     key={service.id}
                     service={service}
@@ -781,6 +595,8 @@ export default function HomePage() {
                     onDelete={initiateDelete}
                     onToggleStatus={handleToggleServiceStatus}
                     onViewSlots={handleViewSlots}
+                    onViewPendingBookings={handleViewPendingBookings}
+                    onViewBookings={handleViewBookings}
                     getStatusBadge={getStatusBadge}
                   />
                 ))}
@@ -816,108 +632,138 @@ export default function HomePage() {
             destructive: true,
             onAction: () => handleDeleteService(serviceToDelete),
           }}
-          secondaryActions={[{
-            content: "Cancel",
-            onAction: () => setShowDeleteModal(false),
-          }]}
+          secondaryActions={[
+            {
+              content: "Cancel",
+              onAction: () => setShowDeleteModal(false),
+            },
+          ]}
         >
           <Modal.Section>
             <TextContainer>
               <p>
-                Are you sure you want to delete this service? This action cannot be undone.
+                Are you sure you want to delete this service? This action cannot
+                be undone.
               </p>
             </TextContainer>
           </Modal.Section>
         </Modal>
 
         {/* Slots Modal */}
-      {selectedDaySlots && (
-  <Portal>
-    <Modal
-      open={showSlotsModal}
-      onClose={() => setShowSlotsModal(false)}
-      title={`Available Slots for ${new Date(selectedDaySlots.date).toLocaleDateString('en-US', {
-        weekday: 'long',
-        year: 'numeric', 
-        month: 'long',
-        day: 'numeric'
-      })}`}
-      primaryAction={{
-        content: "Close",
-        onAction: () => setShowSlotsModal(false),
-      }}
-    >
-      <Modal.Section>
-        <div style={{ marginBottom: "16px" }}>
-          <Text variant="headingSm" as="h4">
-            {selectedDaySlots.slots?.length || 0} Available Time Slots
-          </Text>
-        </div>
-        
-        {selectedDaySlots.slots && selectedDaySlots.slots.length > 0 ? (
-          <div style={{
-            display: "grid",
-            gridTemplateColumns: "repeat(auto-fill, minmax(200px, 1fr))",
-            gap: "12px",
-          }}>
-            {selectedDaySlots.slots.map((slot, idx) => {
-              // Handle different possible property names for slot times
-              const startTime = slot.startTime || slot.start || slot.time || 'N/A';
-              const endTime = slot.endTime || slot.end || '';
-              const displayTime = endTime ? `${startTime} - ${endTime}` : startTime;
-              
-              // Debug: log the slot structure
-              console.log(`Slot ${idx}:`, slot);
-              
-              return (
-                <div
-                  key={slot.id || idx}
-                  style={{
-                    padding: "12px",
-                    border: "1px solid #e1e3e5",
-                    borderRadius: "8px",
-                    backgroundColor: "#f9f9f9",
-                    textAlign: "center",
-                  }}
-                >
-                  <Text variant="bodyMd" as="p" fontWeight="semibold">
-                    {displayTime}
+        {selectedDaySlots && (
+          <Portal>
+            <Modal
+              open={showSlotsModal}
+              onClose={() => setShowSlotsModal(false)}
+              title={`Available Slots for ${new Date(
+                selectedDaySlots.date
+              ).toLocaleDateString("en-US", {
+                weekday: "long",
+                year: "numeric",
+                month: "long",
+                day: "numeric",
+              })}`}
+              primaryAction={{
+                content: "Close",
+                onAction: () => setShowSlotsModal(false),
+              }}
+            >
+              <Modal.Section>
+                <div style={{ marginBottom: "16px" }}>
+                  <Text variant="headingSm" as="h4">
+                    {selectedDaySlots.slots?.length || 0} Available Time Slots
                   </Text>
-                  {slot.isBooked && (
-                    <div style={{ marginTop: "4px" }}>
-                      <Badge status="critical">Booked</Badge>
-                    </div>
-                  )}
-                  {slot.maxCapacity && (
-                    <Text variant="bodySm" as="p" color="subdued" style={{ marginTop: "4px" }}>
-                      Capacity: {slot.currentBookings || 0}/{slot.maxCapacity}
-                    </Text>
-                  )}
-                  {/* Debug info - remove this after testing */}
-                  
                 </div>
-              );
-            })}
-          </div>
-        ) : (
-          <div style={{
-            padding: "40px",
-            textAlign: "center",
-            backgroundColor: "#f6f6f7",
-            borderRadius: "8px",
-          }}>
-            <Text variant="bodyMd" as="p" color="subdued">
-              No time slots available for this day.
-            </Text>
-          </div>
+
+                {selectedDaySlots.slots && selectedDaySlots.slots.length > 0 ? (
+                  <div
+                    style={{
+                      display: "grid",
+                      gridTemplateColumns:
+                        "repeat(auto-fill, minmax(200px, 1fr))",
+                      gap: "12px",
+                    }}
+                  >
+                    {selectedDaySlots.slots.map((slot, idx) => {
+                      // Handle different possible property names for slot times
+                      const startTime =
+                        slot.startTime || slot.start || slot.time || "N/A";
+                      const endTime = slot.endTime || slot.end || "";
+                      const displayTime = endTime
+                        ? `${startTime} - ${endTime}`
+                        : startTime;
+                      const isAvailable = slot.isAvailable;
+                      return (
+                        <div
+                          key={slot.id || idx}
+                          style={{
+                            padding: "12px",
+                            border: "1px solid #e1e3e5",
+                            borderRadius: "8px",
+                            backgroundColor: isAvailable
+                              ? " #f9f9f9"
+                              : "#ffe6e6",
+                            textAlign: "center",
+                          }}
+                        >
+                          <Text variant="bodyMd" as="p" fontWeight="semibold">
+                            {displayTime}
+                          </Text>
+                          {slot.isBooked && (
+                            <div style={{ marginTop: "4px" }}>
+                              <Badge status="critical">Booked</Badge>
+                            </div>
+                          )}
+                          {slot.maxCapacity && (
+                            <Text
+                              variant="bodySm"
+                              as="p"
+                              color="subdued"
+                              style={{ marginTop: "4px" }}
+                            >
+                              Capacity: {slot.currentBookings || 0}/
+                              {slot.maxCapacity}
+                            </Text>
+                          )}
+                          {/* Debug info - remove this after testing */}
+                        </div>
+                      );
+                    })}
+                  </div>
+                ) : (
+                  <div
+                    style={{
+                      padding: "40px",
+                      textAlign: "center",
+                      backgroundColor: isAvailableslot ? "#f6f6f7" : "#e80202",
+                      borderRadius: "8px",
+                    }}
+                  >
+                    <Text variant="bodyMd" as="p" color="subdued">
+                      No time slots available for this day.
+                    </Text>
+                  </div>
+                )}
+              </Modal.Section>
+            </Modal>
+          </Portal>
         )}
-      </Modal.Section>
-    </Modal>
-  </Portal>
-)}
 
         {toastMarkup}
       </Page>
+      <BookingDetailsModal
+        show={showBookingDetailsModal}
+        onClose={() => setShowBookingDetailsModal(false)}
+        service={selectedServiceBookings}
+      />
+
+      <PendingBookingsModal
+        show={showPendingBookingsModal}
+        onClose={() => setShowPendingBookingsModal(false)}
+        service={selectedServicePendingBookings}
+        onConfirmBooking={handleConfirmBooking}
+        onRejectBooking={handleRejectBooking}
+      />
     </Frame>
   );
 }

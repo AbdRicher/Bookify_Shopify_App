@@ -20,7 +20,7 @@ const daysOfWeek = [
 router.get("/:id", async (req, res) => {
   try {
     const { id } = req.params;
-    console.log("GET Service by ID with Availability + Slots")
+
     const service = await Service.findOne({
       where: { id },
       include: [
@@ -29,6 +29,11 @@ router.get("/:id", async (req, res) => {
           as: "availabilities",
           include: [{ model: Slot, as: "slots" }],
         },
+        // {
+        //   model: Store,
+        //   as: "store",
+        //   attributes: ["id", "storeName", "startTime", "endTime"],
+        // },
       ],
     });
 
@@ -36,34 +41,15 @@ router.get("/:id", async (req, res) => {
       return res.status(404).json({ message: "Service not found" });
     }
 
-    // Build availability object per day
-    const availabilityObj = {};
-    for (const day of daysOfWeek) {
-      const dayData = service.availabilities.find((a) => a.day === day);
-
-      availabilityObj[day] = {
-        enabled: !!dayData,
-        dailyStartTime: dayData?.dailyStartTime || null,
-        dailyEndTime: dayData?.dailyEndTime || null,
-        slots: dayData
-          ? dayData.slots.map((s) => ({
-              start: s.startTime,
-              end: s.endTime,
-              isAvailable: s.isAvailable,
-            }))
-          : [],
-      };
-    }
-
+    // 🔹 Format just like your `/` API
     const formatted = {
       id: service.id,
       name: service.name,
       description: service.description,
       duration: service.duration,
-      price: service.price != null ? parseFloat(service.price) : null,
+      price: parseFloat(service.price),
       paymentType: service.paymentType,
       depositPercentage: service.depositPercentage || null,
-      bufferTime: service.bufferTime,
       maxParticipants: service.maxParticipants,
       allowOverbooking: service.allowOverbooking,
       status: service.status,
@@ -71,7 +57,31 @@ router.get("/:id", async (req, res) => {
       totalRevenue: service.totalRevenue || 0,
       pendingBookings: service.pendingBookings || 0,
       confirmedBookings: service.confirmedBookings || 0,
-      availability: availabilityObj,
+
+      // 🔹 store info
+      // store: service.store
+      //   ? {
+      //       id: service.store.id,
+      //       name: service.store.storeName,
+      //       startTime: service.store.startTime,
+      //       endTime: service.store.endTime,
+      //     }
+      //   : null,
+
+      // 🔹 availability & slots
+      availability: service.availabilities.map((a) => ({
+        id: a.id,
+        day: a.day,
+        date: a.date,
+        enabled: a.enabled,
+        slots: a.slots.map((s) => ({
+          id: s.id,
+          start: s.startTime,
+          end: s.endTime,
+          isAvailable: s.isAvailable,
+          shopId: s.shopId,
+        })),
+      })),
     };
 
     return res.json(formatted);
@@ -83,16 +93,17 @@ router.get("/:id", async (req, res) => {
 
 
 
+
 router.post("/names", async (req, res) => {
   try {
     console.log("Getting names from the /names")
     const services = await Service.findAll({
-      attributes: ["id", "name"],
+      attributes: ["id", "name","description","price","advancePayment","advancePaymentPrice"],
       order: [["name", "ASC"]],
-      raw: true, // return plain objects
+      raw: true,
     });
 
-    console.log("Services names ",services);
+    console.log("Services details ",services);
     return res.json(services);
   } catch (err) {
     console.log("Failed to fetch service names:", err);
@@ -138,9 +149,9 @@ function normalizeTime(t) {
  */
 router.post("/booking", async (req, res) => {
   try {
-    console.log("/booking called")
-    const { name, age, email, phone, service_id, day, date, slot_start, slot_end } = req.body;
 
+    const { name, age, email, phone, service_id, day, date, slot_start, slot_end } = req.body;
+   
     // Validate required fields
     if (!name || !email || !phone || !service_id || !day || !date || !slot_start || !slot_end) {
       return res.status(400).json({ message: "Missing required fields" });
@@ -180,13 +191,13 @@ router.post("/booking", async (req, res) => {
       availabilityId: availability.id,
       slotId: slot.id,
       bookingDate: date,
-      status: "confirmed",
+      status: "pending",
     });
 
     // 5️⃣ Update slot to unavailable
     await slot.update({ isAvailable: false });
 
-    return res.json({ message: "Booking confirmed ✅", booking });
+    return res.json({ message: "Booking Pending you will be notified", booking });
   } catch (err) {
     console.error("Booking error:", err);
     return res.status(500).json({ message: "Failed to create booking" });

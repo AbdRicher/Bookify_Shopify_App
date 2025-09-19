@@ -7,7 +7,7 @@ const router = express.Router();
 
 router.post("/", shopify.validateAuthenticatedSession(), async (req, res) => {
   try {
-    console.log("Api hits /api/officetiming/");
+
     const timings = req.body.data; // expect array of objects
     const session = res.locals.shopify.session;
 
@@ -66,7 +66,6 @@ const saved = await OfficeTiming.bulkCreate(records, {
   ],
 });
 
-console.log("Office timings saved:", saved);
 res.json({ success: true, saved });
   } catch (err) {
     console.log("Error saving office timings:", err);
