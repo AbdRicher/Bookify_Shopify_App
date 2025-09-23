@@ -10,6 +10,12 @@ const User = sequelize.define(
     age: { type: DataTypes.INTEGER, allowNull: true },
     email: { type: DataTypes.STRING, allowNull: false, unique: true },
     phone: { type: DataTypes.STRING, allowNull: false },
+    gender: {
+      type: DataTypes.STRING,
+      allowNull: true, // or 'male', 'female', etc.
+    },
+    address: { type: DataTypes.STRING, allowNull: false },
+  
   },
   {
     tableName: "users",

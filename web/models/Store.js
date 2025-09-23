@@ -9,6 +9,11 @@ const Store = sequelize.define(
     storeName: { type: DataTypes.STRING, allowNull: false, unique: true },
     startTime: { type: DataTypes.TIME, allowNull: true, defaultValue: null },
     endTime: { type: DataTypes.TIME, allowNull: true, defaultValue: null },
+    productCreated: {
+      type: DataTypes.BOOLEAN,
+      defaultValue: false,
+    },
+    productId: { type: DataTypes.STRING, allowNull: true }, // 🆕 to store Shopify product ID
   },
   {
     tableName: "stores",

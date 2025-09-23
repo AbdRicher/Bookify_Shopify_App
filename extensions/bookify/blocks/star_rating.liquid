@@ -81,10 +81,34 @@
           <label for="user-email">Email Address *</label>
           <input type="email" id="user-email" placeholder="Enter your email address" required>
         </div>
+         <div class="input-group">
+           <label for="user-gender">Gender *:</label>
+  <select id="user-gender" placeholder="Select your Gender" required>
+    <option value="Male" selected>Male</option>
+    <option value="Female">Female</option>
+    <option value="Other">Other</option>
+  </select>
+
+  <div id="payment-type-container" style="display: none;">
+  <div class="input-group">
+    <label for="user-payment-type">Payment Type *</label>
+    <select id="user-payment-type" required>
+      <option value="full" selected>Full Payment</option>
+      <option value="advance">Advance Payment</option>
+    </select>
+  </div>
+</div>
+        
+        </div>
+         <div class="input-group">
+          <label for="user-address">Address *</label>
+          <input type="text" id="user-address" placeholder="Enter your Address" required>
+        </div>
         <div class="input-group">
           <label for="user-phone">Phone Number *</label>
           <input type="tel" id="user-phone" placeholder="Enter your phone number" required>
         </div>
+        
         <div class="booking-summary">
           <div class="summary-header">📋 Booking Summary</div>
           <div id="booking-summary-content"></div>
@@ -643,9 +667,9 @@
 // Bookify Widget JS — REPLACE YOUR ORIGINAL <script> WITH THIS BLOCK
 document.addEventListener("DOMContentLoaded", function () {
   // API Configuration - Update these URLs to match your backend
-  const SERVICES_LIST_URL = "http://localhost:55652/apps/customBookify/names";
-  const SERVICE_DETAIL_BASE = "http://localhost:55652/apps/customBookify";
-  const BOOKING_URL = "http://localhost:55652/apps/customBookify/booking";
+  const SERVICES_LIST_URL = "http://localhost:52256/apps/customBookify/names";
+  const SERVICE_DETAIL_BASE = "http://localhost:52256/apps/customBookify";
+  const BOOKING_URL = "http://localhost:52256/apps/customBookify/booking";
 
   // DOM Elements
   const servicesList = document.getElementById("services-list");
@@ -660,6 +684,8 @@ document.addEventListener("DOMContentLoaded", function () {
   const userAgeInput = document.getElementById("user-age");
   const userEmailInput = document.getElementById("user-email");
   const userPhoneInput = document.getElementById("user-phone");
+  const userGenderInput = document.getElementById("user-gender");
+  const userAddressInput = document.getElementById("user-address");
   const successMessage = document.getElementById("success-message");
   const backToDaysBtn = document.getElementById("back-to-days");
   const backToSlotsBtn = document.getElementById("back-to-slots");
@@ -704,10 +730,19 @@ document.addEventListener("DOMContentLoaded", function () {
     const age = userAgeInput.value.trim();
     const email = userEmailInput.value.trim();
     const phone = userPhoneInput.value.trim();
-    if (!name || !age || !email || !phone) {
+    const gender = userGenderInput.value;
+    const address = userAddressInput.value.trim();
+    const paymentType = document.getElementById('user-payment-type').value;
+
+    if (!name || !age || !email || !phone || !gender || !address) {
       alert("Please fill in all fields");
       return false;
     }
+     // If advance payment is available, payment type is required
+  if (selectedService && selectedService.advancePayment && !paymentType) {
+    alert("Please select a payment type");
+    return false;
+  }
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     if (!emailRegex.test(email)) {
       alert("Please enter a valid email address");
@@ -731,6 +766,7 @@ document.addEventListener("DOMContentLoaded", function () {
         throw new Error(`Failed to fetch services: ${res.status} ${errorText}`);
       }
       services = await res.json();
+      
       renderServices();
     } catch (err) {
       console.error("fetchServicesList error:", err);
@@ -740,11 +776,15 @@ document.addEventListener("DOMContentLoaded", function () {
 
   async function fetchServiceDetails(serviceId) {
     const res = await fetch(`${SERVICE_DETAIL_BASE}/${serviceId}`, { method: "GET" });
+    const data =  await res.json();
+   
+
     if (!res.ok) {
       const errorText = await res.text().catch(() => "");
       throw new Error(`Failed to fetch service details: ${res.status} ${errorText}`);
     }
-    return await res.json();
+   
+    return data;
   }
 
   // improved submitBooking with detailed logging
@@ -781,6 +821,21 @@ document.addEventListener("DOMContentLoaded", function () {
     console.log("Booking API response:", body);
     return body;
   }
+
+ // show the payemnt type based on advancePayment requirement
+  function updatePaymentTypeVisibility() {
+  const paymentContainer = document.getElementById('payment-type-container');
+  const paymentSelect = document.getElementById('user-payment-type');
+  
+  if (selectedService && selectedService.advancePayment) {
+    paymentContainer.style.display = 'block';
+    paymentSelect.required = true;
+  } else {
+    paymentContainer.style.display = 'none';
+    paymentSelect.required = false;
+    paymentSelect.value = 'full'; // Reset to default
+  }
+}
 
   // Render functions
   function renderServices() {
@@ -834,6 +889,7 @@ document.addEventListener("DOMContentLoaded", function () {
           bookBtn.textContent = "Loading...";
           const serviceDetail = await fetchServiceDetails(service.id);
           selectedService = serviceDetail;
+          updatePaymentTypeVisibility();
           renderDaysForService(serviceDetail);
           showPopup(popupDays);
         } catch (err) {
@@ -996,11 +1052,14 @@ document.addEventListener("DOMContentLoaded", function () {
     userAgeInput.value = "";
     userEmailInput.value = "";
     userPhoneInput.value = "";
+    userGenderInput.value = "";
+    userAddressInput.value = "";
   }
   function resetBookingState() {
     selectedService = null;
     selectedDay = null;
     selectedSlot = null;
+    updatePaymentTypeVisibility(); // Add this line
     if (confirmBtn) confirmBtn.disabled = true;
   }
   function showSuccessMessage() {
@@ -1019,33 +1078,67 @@ document.addEventListener("DOMContentLoaded", function () {
       return;
     }
 
+
     const payload = {
       name: userNameInput.value.trim(),
       age: parseInt(userAgeInput.value, 10),
       email: userEmailInput.value.trim(),
       phone: userPhoneInput.value.trim(),
+      gender: userGenderInput.value,
+      address: userAddressInput.value.trim(),
       service_id: selectedService.id,
       day: selectedDay.day,
       date: selectedDay.date,
       slot_id: selectedSlot.id || null,
       slot_start: selectedSlot.start,
-      slot_end: selectedSlot.end
+      slot_end: selectedSlot.end,
+      servicePrice:selectedService.price,
+      serviceName:selectedService.name,
+      advancePayment:selectedService.advancePayment,
+      advancePaymentPrice:selectedService.advancePaymentPrice,
+      paymentType: document.getElementById('user-payment-type').value // Add this line
+
+
     };
 
+
+    
+
     try {
-      userConfirmBtn.disabled = true;
-      userConfirmBtn.textContent = "Booking...";
-      const result = await submitBooking(payload);
+       userConfirmBtn.disabled = true;
+  userConfirmBtn.textContent = "Booking...";
+
+  // call your existing submitBooking()
+  const result = await submitBooking(payload);
       // success -> mark booked locally and re-render slots for the shown day
-      if (selectedSlot) {
-        selectedSlot.isAvailable = false;
-        // also mark possible `booked` property for defensive compatibility
-        selectedSlot.booked = true;
-      }
-      hidePopup(popupUser);
-      if (selectedDay) renderSlotsForServiceDay(selectedDay);
-      showSuccessMessage();
-      resetBookingState();
+     console.log("Booking API response (frontend):", result);
+
+  // mark the slot locally as booked immediately (defensive)
+  if (selectedSlot) {
+    selectedSlot.isAvailable = false;
+    selectedSlot.booked = true;
+  }
+      if (result && result.checkoutUrl) {
+    // optional: close the popup/UI before redirecting
+    hidePopup(popupUser);
+    if (selectedDay) {
+      renderSlotsForServiceDay(selectedDay);
+    }
+
+    try {
+      // prefer top-level navigation (works from iframes)
+      window.top.location.href = result.checkoutUrl;
+    } catch (e) {
+      // fallback if browser blocks top navigation
+      window.location.href = result.checkoutUrl;
+    }
+
+    return; // stop further UI handling because user is being redirected
+  }
+   hidePopup(popupUser);
+  if (selectedDay) renderSlotsForServiceDay(selectedDay);
+  showSuccessMessage();
+  resetBookingState();
     } catch (err) {
       console.error("handleUserConfirm error:", err);
       alert("Failed to confirm booking. See console for details.");
@@ -1054,6 +1147,10 @@ document.addEventListener("DOMContentLoaded", function () {
         userConfirmBtn.disabled = false;
         userConfirmBtn.textContent = "Confirm Booking";
       }
+
+
+
+
     }
   }
 
@@ -1097,7 +1194,7 @@ document.addEventListener("DOMContentLoaded", function () {
   });
 
   // Enter submits user form
-  [userNameInput, userAgeInput, userEmailInput, userPhoneInput].forEach(input => {
+  [userNameInput, userAgeInput, userEmailInput, userPhoneInput, userGenderInput, userAddressInput].forEach(input => {
     if (!input) return;
     input.addEventListener("keydown", (e) => {
       if (e.key === "Enter") {

@@ -355,7 +355,7 @@ export default function HomePage() {
       
       <Layout.Section oneHalf>
         <LegacyCard>
-          <div style={{ padding: "20px", textAlign: "center" }}>
+          <div style={{ padding: "20px", textAlign: "center", marginBottom: "16px" }}>
             <Text variant="headingLg" as="h3">Total Revenue</Text>
             <Text variant="heading2xl" as="p" color="success">
               ${services.reduce((sum, service) => sum + (service.totalRevenue || 0), 0).toFixed(2)}
@@ -365,7 +365,7 @@ export default function HomePage() {
       </Layout.Section>
 
      
-      <Layout.Section>
+      {/* <Layout.Section>
         <LegacyCard>
           <div style={{ padding: "20px" }}>
             <Text variant="headingMd" as="h3">Recent Bookings</Text>
@@ -407,7 +407,7 @@ export default function HomePage() {
             </div>
           </div>
         </LegacyCard>
-      </Layout.Section>
+      </Layout.Section> */}
     </Layout>
   )
 

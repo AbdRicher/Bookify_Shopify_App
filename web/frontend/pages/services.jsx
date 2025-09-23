@@ -24,6 +24,7 @@ const getStatusBadge = (status) => {
   const statusMap = {
     confirmed: { status: "success", children: "Confirmed" },
     pending: { status: "warning", children: "Pending" },
+    pending_payment: { status: "warning", children: "Payment Pending" },
     rejected: { status: "critical", children: "Rejected" },
     cancelled: { status: "critical", children: "Cancelled" },
     active: { status: "success", children: "Active" },
@@ -129,13 +130,14 @@ export default function HomePage() {
 
     const data = await res.json();
     console.log("Fetched services:", data);
-    console.log("Fetched storeid:", data.storeid);
-    console.log("Fetched storename:", data.storeName);
+    
 
     setstoreinfo({
       storeid: data.storeid,
       storename: data.storeName,
     });
+
+    if (data.services.status)
 
     // if structure is { services: ..., bookings: ... } adjust as you already do
     setBookings(data.services.bookings);
@@ -186,7 +188,7 @@ export default function HomePage() {
     console.log("All bookings:", service.bookings);
     console.log(
       "Filtered pending bookings:",
-      service.bookings?.filter((booking) => booking.status === "pending")
+      service.bookings?.filter((booking) => booking.status === "pending" || booking.status === "pending_payment")
     );
     console.log("Modal state before:", showPendingBookingsModal);
     setSelectedServicePendingBookings(service);
@@ -533,7 +535,7 @@ export default function HomePage() {
     },
     disabled: !storeinfo.storeid || !storeinfo.storename,
     helpText: !storeinfo.storeid || !storeinfo.storename
-      ? "Please set up your store information first"
+      ? "Please set up your Office Timings first"
       : undefined,
   }}
   secondaryActions={[

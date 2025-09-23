@@ -11,7 +11,7 @@ import bookifyRouter from "./routes/Extension_Apis/bookifyen.js";
 import servicesRouter from "./routes/services.js";
 import  officemanager from "./routes/officemanager.js"
 // import bookingstatus from "./routes/bookingstatus.js"
-
+import "./jobs/cleanupBookings.js"; // Booking cleanup job
 // Shopify and service imports
 import shopify from "./shopify.js";
 import productCreator from "./product-creator.js";
@@ -74,7 +74,7 @@ app.get("/api/products/count", async (_req, res) => {
 
     res.status(200).send({ count: countData.data.productsCount.count });
   } catch (error) {
-    console.error("Failed to fetch product count:", error.message);
+    console.error("Failed to fetch product count:", error);
     res.status(500).send({ error: "Failed to fetch product count" });
   }
 });
@@ -85,10 +85,10 @@ app.post("/api/products", async (_req, res) => {
     await productCreator(res.locals.shopify.session);
     res.status(200).send({ success: true });
   } catch (error) {
-    console.error(`Failed to create products: ${error.message}`);
+    console.error(`Failed to create products: ${error}`);
     res.status(500).send({ 
       success: false, 
-      error: error.message 
+      error: error
     });
   }
 });
@@ -108,7 +108,7 @@ app.use("/*", shopify.ensureInstalledOnShop(), async (_req, res) => {
        .set("Content-Type", "text/html")
        .send(indexHtml);
   } catch (error) {
-    console.error("Failed to serve index.html:", error.message);
+    console.error("Failed to serve index.html:", error);
     res.status(500).send("Server Error");
   }
 });

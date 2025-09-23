@@ -38,4 +38,5 @@ const shopify = shopifyApp({
 });
 
 export default shopify;
+export const sessionStorage = sessionDataBase;
 

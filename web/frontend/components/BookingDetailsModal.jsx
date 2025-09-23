@@ -5,8 +5,10 @@ const BookingDetailsModal = ({ show, onClose, service }) => {
   const getStatusBadge = (status) => {
     const statusMap = {
       confirmed: { status: "success", children: "Confirmed" },
-      pending: { status: "warning", children: "Pending" },
-      rejected: { status: "critical", children: "Rejected" },
+      pending: { status: "critical", children: "Pending" },
+      // rejected: { status: "critical", children: "Rejected" },
+      pending_payment: { status: "warning", children: "Pending Payment" },
+      cancelled: { status: "critical", children: "Cancelled" },
     };
     return <Badge {...statusMap[status]} />;
   };
@@ -22,125 +24,170 @@ const BookingDetailsModal = ({ show, onClose, service }) => {
       }}
       large
     >
-      <Modal.Section>
-        {/* Summary Stats - FIXED VERSION */}
-        <div style={{ marginBottom: "24px" }}>
-          <div style={{
-            display: "grid",
-            gridTemplateColumns: "repeat(3, 1fr)",
-            gap: "16px",
+   <Modal.Section>
+  {/* Summary Stats */}
+  <div style={{ marginBottom: "24px" }}>
+    <div
+      style={{
+        display: "grid",
+        gridTemplateColumns: "repeat(4, 1fr)",
+        gap: "16px",
+        padding: "16px",
+        backgroundColor: "#f6f6f7",
+        borderRadius: "8px",
+      }}
+    >
+      <div style={{ textAlign: "center" }}>
+        <Text variant="headingLg" as="p">
+          {service.totalBookings || 0}
+        </Text>
+        <Text variant="bodySm" as="p" color="subdued">
+          Total Bookings
+        </Text>
+      </div>
+      <div style={{ textAlign: "center" }}>
+        <Text variant="headingLg" as="p" color="success">
+          {service.confirmedBookings ||
+            service.bookings?.filter((b) => b.status === "confirmed").length ||
+            0}
+        </Text>
+        <Text variant="bodySm" as="p" color="subdued">
+          Confirmed
+        </Text>
+      </div>
+      <div style={{ textAlign: "center" }}>
+        <Text variant="headingLg" as="p" color="critical">
+          {service.pendingBookings ||
+            service.bookings?.filter((b) => b.status === "pending").length ||
+            0}
+        </Text>
+        <Text variant="bodySm" as="p" color="subdued">
+          Pendings
+        </Text>
+      </div>
+      <div style={{ textAlign: "center" }}>
+        <Text variant="headingLg" as="p" color="warning">
+          {service.payment_pendings ||
+            service.bookings?.filter((b) => b.status === "Payment Pending").length ||
+            0}
+        </Text>
+        <Text variant="bodySm" as="p" color="subdued">
+          Payment Pendings
+        </Text>
+      </div>
+    </div>
+  </div>
+
+  {/* Booking List Header */}
+  <div style={{ marginBottom: "16px" }}>
+    <Text variant="headingMd" as="h4">
+      All Bookings ({service.bookings.length})
+    </Text>
+  </div>
+
+  {/* Booking Cards */}
+  {service.bookings.length > 0 ? (
+    <div style={{ maxHeight: "400px", overflowY: "auto" }}>
+      {service.bookings.map((booking) => (
+        <div
+          key={booking.id}
+          style={{
+            border: "1px solid #e1e3e5",
+            borderRadius: "8px",
             padding: "16px",
-            backgroundColor: "#f6f6f7",
-            borderRadius: "8px",
-          }}>
-            <div style={{ textAlign: "center" }}>
-              <Text variant="headingLg" as="p">{service.totalBookings || 0}</Text>
-              <Text variant="bodySm" as="p" color="subdued">Total Bookings</Text>
-            </div>
-            <div style={{ textAlign: "center" }}>
-              <Text variant="headingLg" as="p" color="success">
-                {service.confirmedBookings || service.bookings?.filter(b => b.status === 'confirmed').length || 0}
+            marginBottom: "12px",
+            backgroundColor: "#ffffff",
+          }}
+        >
+          {/* Booking Header */}
+          <div
+            style={{
+              display: "flex",
+              justifyContent: "space-between",
+              alignItems: "flex-start",
+              marginBottom: "12px",
+            }}
+          >
+            <div>
+              <Text variant="bodyMd" as="p" fontWeight="semibold">
+                Booking #{booking.id}
               </Text>
-              <Text variant="bodySm" as="p" color="subdued">Confirmed</Text>
+              {booking.user && (
+                <div style={{ marginTop: "4px" }}>
+                  <Text variant="bodySm" as="p">
+                    <strong>Name:</strong> {booking.user.name || "N/A"}
+                  </Text>
+                  <Text variant="bodySm" as="p">
+                    <strong>Email:</strong> {booking.user.email || "N/A"}
+                  </Text>
+                  <Text variant="bodySm" as="p">
+                    <strong>Phone:</strong> {booking.user.phone || "N/A"}
+                  </Text>
+                </div>
+              )}
             </div>
-            <div style={{ textAlign: "center" }}>
-              <Text variant="headingLg" as="p" color="critical">
-                {service.rejectedBookings || service.bookings?.filter(b => b.status === 'rejected').length || 0}
+            {getStatusBadge(booking.status)}
+          </div>
+
+          {/* Booking Details Grid */}
+          <div
+            style={{
+              display: "grid",
+              gridTemplateColumns: "repeat(3, 1fr)",
+              gap: "12px",
+              marginTop: "12px",
+            }}
+          >
+            <div>
+              <Text variant="bodySm" as="p" color="subdued">
+                Booking Date
               </Text>
-              <Text variant="bodySm" as="p" color="subdued">Rejected</Text>
+              <Text variant="bodyMd" as="p">
+                {new Date(booking.bookingDate).toLocaleDateString("en-US", {
+                  weekday: "short",
+                  year: "numeric",
+                  month: "short",
+                  day: "numeric",
+                })}
+              </Text>
+            </div>
+
+            <div>
+              <Text variant="bodySm" as="p" color="subdued">
+                Available Day
+              </Text>
+              <Text variant="bodyMd" as="p">{booking.availability.day}</Text>
+            </div>
+
+            <div>
+              <Text variant="bodySm" as="p" color="subdued">
+                Time Slot
+              </Text>
+              <Text variant="bodyMd" as="p" fontWeight="semibold">
+                {booking.slot.startTime.slice(0, 5)} -{" "}
+                {booking.slot.endTime.slice(0, 5)}
+              </Text>
             </div>
           </div>
         </div>
+      ))}
+    </div>
+  ) : (
+    <div
+      style={{
+        padding: "40px",
+        textAlign: "center",
+        backgroundColor: "#f6f6f7",
+        borderRadius: "8px",
+      }}
+    >
+      <Text variant="bodyMd" as="p" color="subdued">
+        No bookings found for this service.
+      </Text>
+    </div>
+  )}
+</Modal.Section>
 
-        {/* Rest of your BookingDetailsModal code remains the same */}
-        {/* Booking List Header */}
-        <div style={{ marginBottom: "16px" }}>
-          <Text variant="headingMd" as="h4">
-            All Bookings ({service.bookings.length})
-          </Text>
-        </div>
-
-        {/* Booking Cards */}
-        {service.bookings.length > 0 ? (
-          <div style={{ maxHeight: "400px", overflowY: "auto" }}>
-            {service.bookings.map((booking) => (
-              <div
-                key={booking.id}
-                style={{
-                  border: "1px solid #e1e3e5",
-                  borderRadius: "8px",
-                  padding: "16px",
-                  marginBottom: "12px",
-                  backgroundColor: "#ffffff",
-                }}
-              >
-                {/* Booking Header */}
-                <div style={{
-                  display: "flex",
-                  justifyContent: "space-between",
-                  alignItems: "flex-start",
-                  marginBottom: "12px",
-                }}>
-                  <div>
-                    <Text variant="bodyMd" as="p" fontWeight="semibold">
-                      Booking #{booking.id}
-                    </Text>
-                    <Text variant="bodySm" as="p" color="subdued">
-                      User ID: {booking.userId}
-                    </Text>
-                  </div>
-                  {getStatusBadge(booking.status)}
-                </div>
-
-                {/* Booking Details Grid */}
-                <div style={{
-                  display: "grid",
-                  gridTemplateColumns: "repeat(3, 1fr)",
-                  gap: "12px",
-                  marginTop: "12px",
-                }}>
-                  <div>
-                    <Text variant="bodySm" as="p" color="subdued">Booking Date</Text>
-                    <Text variant="bodyMd" as="p">
-                      {new Date(booking.bookingDate).toLocaleDateString('en-US', {
-                        weekday: 'short',
-                        year: 'numeric',
-                        month: 'short',
-                        day: 'numeric'
-                      })}
-                    </Text>
-                  </div>
-                  
-                  <div>
-                    <Text variant="bodySm" as="p" color="subdued">Available Day</Text>
-                    <Text variant="bodyMd" as="p">{booking.availability.day}</Text>
-                  </div>
-                  
-                  <div>
-                    <Text variant="bodySm" as="p" color="subdued">Time Slot</Text>
-                    <Text variant="bodyMd" as="p" fontWeight="semibold">
-                      {booking.slot.startTime.slice(0, 5)} - {booking.slot.endTime.slice(0, 5)}
-                    </Text>
-                  </div>
-                  
-                 
-                </div>
-              </div>
-            ))}
-          </div>
-        ) : (
-          <div style={{
-            padding: "40px",
-            textAlign: "center",
-            backgroundColor: "#f6f6f7",
-            borderRadius: "8px",
-          }}>
-            <Text variant="bodyMd" as="p" color="subdued">
-              No bookings found for this service.
-            </Text>
-          </div>
-        )}
-      </Modal.Section>
     </Modal>
   );
 };
