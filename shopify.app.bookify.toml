@@ -14,7 +14,7 @@ api_version = "2025-07"
 
 [access_scopes]
 # Learn more at https://shopify.dev/docs/apps/tools/cli/configuration#access_scopes
-scopes = "write_products"
+scopes = "read_orders,write_fulfillments,write_orders,write_products"
 
 [auth]
 redirect_urls = [
@@ -22,6 +22,11 @@ redirect_urls = [
   "https://analyze-mechanics-bi-consumer.trycloudflare.com/auth/shopify/callback",
   "https://analyze-mechanics-bi-consumer.trycloudflare.com/api/auth/callback"
 ]
+
+[app_proxy]
+url = "/apps/customBookify"
+subpath = "customBookify"
+prefix = "apps"
 
 [pos]
 embedded = false

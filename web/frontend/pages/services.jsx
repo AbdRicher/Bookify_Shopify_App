@@ -20,6 +20,7 @@ import ServiceCard from "../components/ServiceCard";
 import ServiceFormModal from "../components/ServiceFormModal";
 import BookingDetailsModal from "../components/BookingDetailsModal";
 import PendingBookingsModal from "../components/PendingBookingsModal";
+
 const getStatusBadge = (status) => {
   const statusMap = {
     confirmed: { status: "success", children: "Confirmed" },
@@ -95,6 +96,9 @@ export default function HomePage() {
     storename: null
   })
   const [isRefreshing, setIsRefreshing] = useState(false);
+  const [selectedDatesfrombackend, setselectedDatesfrombackend] = useState([])
+  const [bookedDatesfrombackend, setbookedDatesfrombackend] = useState([])
+
   // Form state
   const [formData, setFormData] = useState({
     serviceName: "",
@@ -114,43 +118,43 @@ export default function HomePage() {
 
   const [availability, setAvailability] = useState(getDefaultAvailability());
 
-   const fetchServices = async () => {
-  setIsRefreshing(true);
-  try {
-    const res = await fetch("/api/services", {
-      method: "GET",
-      headers: { "Content-Type": "application/json" },
-    });
+  const fetchServices = async () => {
+    setIsRefreshing(true);
+    try {
+      const res = await fetch("/api/services", {
+        method: "GET",
+        headers: { "Content-Type": "application/json" },
+      });
 
-    if (!res.ok) {
+      if (!res.ok) {
+        setToastMessage("Failed to fetch services");
+        setShowToast(true);
+        throw new Error("Failed to fetch services");
+      }
+
+      const data = await res.json();
+      console.log("Fetched services:", data);
+      
+      setstoreinfo({
+        storeid: data.storeid,
+        storename: data.storeName,
+      });
+
+      // backend sends service-level selectedDates and bookedDates inside each service object
+      setServices(data.services);
+      // if you have global bookings list
+      setBookings(data.services.bookings || []);
+      console.log("Fetched bookings after Fetch :", data.services.bookings || []);
+      console.log("Services after fetch:", data.services);
+
+    } catch (err) {
       setToastMessage("Failed to fetch services");
       setShowToast(true);
-      throw new Error("Failed to fetch services");
+      console.log("Error fetching services:", err);
+    } finally {
+      setIsRefreshing(false);
     }
-
-    const data = await res.json();
-    console.log("Fetched services:", data);
-    
-
-    setstoreinfo({
-      storeid: data.storeid,
-      storename: data.storeName,
-    });
-
-    if (data.services.status)
-
-    // if structure is { services: ..., bookings: ... } adjust as you already do
-    setBookings(data.services.bookings);
-    setServices(data.services);
-  } catch (err) {
-    setToastMessage("Failed to fetch services");
-    setShowToast(true);
-    console.log("Error fetching services:", err);
-  } finally {
-    setIsRefreshing(false);
-  }
-};
-
+  };
 
   // Fetch services on mount the page
   useEffect(() => {
@@ -182,15 +186,9 @@ export default function HomePage() {
       datePickerRef.current.clearDates();
     }
   };
+
   const handleViewPendingBookings = (service) => {
     console.log("Opening pending bookings for:", service.name);
-    console.log("Service pending count:", service.pendingBookings);
-    console.log("All bookings:", service.bookings);
-    console.log(
-      "Filtered pending bookings:",
-      service.bookings?.filter((booking) => booking.status === "pending" || booking.status === "pending_payment")
-    );
-    console.log("Modal state before:", showPendingBookingsModal);
     setSelectedServicePendingBookings(service);
     setShowPendingBookingsModal(true);
   };
@@ -302,6 +300,7 @@ export default function HomePage() {
   };
 
   const handleDateSelection = (savedData) => {
+    console.log("Selected dates:", savedData);
     setSelectedDates(savedData);
     setSelectedSlots(savedData);
   };
@@ -314,10 +313,7 @@ export default function HomePage() {
         // Get formatted dates from the picker
         datePickerData = datePickerRef.current.getFormattedDates();
 
-        // Or get saved data if you need the API response
-        const savedData = datePickerRef.current.getSavedData();
-
-
+        console.log(datePickerData)
 
         // Validate that dates are selected
         if (!datePickerRef.current.hasDates()) {
@@ -350,7 +346,6 @@ export default function HomePage() {
       allowOverbooking: formData.allowOverbooking,
       status: formData.serviceStatus,
       selectedDates: datePickerData, // Use data from ref
-      // selectedSlots: datePickerRef.current?.getSavedData() || [], // Get saved slots data
     };
 
     try {
@@ -399,6 +394,10 @@ export default function HomePage() {
   };
 
   const handleEditService = (service) => {
+    console.log("=== EDITING SERVICE ===");
+    console.log("Service selectedDates:", service.selectedDates);
+    console.log("Service bookedDates:", service.bookedDates);
+    
     setEditingService(service);
     setFormData({
       serviceName: service.name,
@@ -407,10 +406,9 @@ export default function HomePage() {
       servicePrice: String(service.price),
       paymentType: service.paymentType,
       depositPercentage: String(service.depositPercentage || 50),
-      // bufferTime: String(service.bufferTime),
       maxParticipants: String(service.maxParticipants),
       advancePayment: service.advancePayment,
-      advancePaymentPrice: String(service.advancePaymentPrice),
+      advancePaymentPrice: String(service.advancePaymentPrice || ""),
       allowOverbooking: service.allowOverbooking,
       serviceStatus: service.status,
     });
@@ -426,15 +424,15 @@ export default function HomePage() {
     });
 
     setAvailability(loadedAvailability);
+    
+    // Set the selectedDates from backend - this will trigger useEffect in MultiDatePicker
+    // and because we pass editingService's dates into modal, picker will load them.
     setSelectedDates(service.selectedDates || []);
     setSelectedSlots(service.selectedSlots || []);
 
-    // Set dates in MultiDatePicker using ref when modal opens
-    setTimeout(() => {
-      if (datePickerRef.current && service.selectedDates?.length > 0) {
-        datePickerRef.current.setDates(service.selectedDates);
-      }
-    }, 100); // Small delay to ensure modal is rendered
+    // keep debug vars in sync so the modal props computed below have fallback values
+    setselectedDatesfrombackend(service.selectedDates || []);
+    setbookedDatesfrombackend(service.bookedDates || []);
 
     setShowServiceModal(true);
   };
@@ -522,34 +520,37 @@ export default function HomePage() {
     <Toast content={toastMessage} onDismiss={() => setShowToast(false)} />
   ) : null;
 
+  // compute modal-level dates (prefer editingService values when editing)
+  const modalSelectedDates =
+    editingService?.selectedDates ?? selectedDatesfrombackend ?? [];
+  const modalBookedDates =
+    editingService?.bookedDates ?? bookedDatesfrombackend ?? [];
+
   return (
     <Frame>
       <Page
-  title="Services"
-  primaryAction={{
-    content: "Create Service",
-    icon: PagePlusMajor,
-    onAction: () => {
-      resetForm();
-      setShowServiceModal(true);
-    },
-    disabled: !storeinfo.storeid || !storeinfo.storename,
-    helpText: !storeinfo.storeid || !storeinfo.storename
-      ? "Please set up your Office Timings first"
-      : undefined,
-  }}
-  secondaryActions={[
-    {
-      content: isRefreshing ? "Refreshing..." : "Refresh",
-      // content:"Refresh",
-
-      onAction: () => fetchServices(),
-      disabled: isRefreshing,
-      accessibilityLabel: "Refresh services list",
-    },
-  ]}
->
-
+        title="Services"
+        primaryAction={{
+          content: "Create Service",
+          icon: PagePlusMajor,
+          onAction: () => {
+            resetForm();
+            setShowServiceModal(true);
+          },
+          disabled: !storeinfo.storeid || !storeinfo.storename,
+          helpText: !storeinfo.storeid || !storeinfo.storename
+            ? "Please set up your Office Timings first"
+            : undefined,
+        }}
+        secondaryActions={[
+          {
+            content: isRefreshing ? "Refreshing..." : "Refresh",
+            onAction: () => fetchServices(),
+            disabled: isRefreshing,
+            accessibilityLabel: "Refresh services list",
+          },
+        ]}
+      >
         <Layout>
           <Layout.Section>
             {services.length === 0 ? (
@@ -619,9 +620,11 @@ export default function HomePage() {
           onFormChange={handleFormChange}
           availability={availability}
           onAvailabilityChange={updateAvailability}
-          selectedDates={selectedDates}
           onDateSelection={handleDateSelection}
-          datePickerRef={datePickerRef} // Pass ref to modal
+          datePickerRef={datePickerRef}
+          editingService={editingService}
+          selectedDates={modalSelectedDates}         // pass per-service selectedDates
+          bookedDates={modalBookedDates || []}       // pass per-service bookedDates
         />
 
         {/* Delete Confirmation Modal */}
@@ -737,7 +740,7 @@ export default function HomePage() {
                     style={{
                       padding: "40px",
                       textAlign: "center",
-                      backgroundColor: isAvailableslot ? "#f6f6f7" : "#e80202",
+                      backgroundColor: "#f6f6f7",
                       borderRadius: "8px",
                     }}
                   >

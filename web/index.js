@@ -11,26 +11,41 @@ import bookifyRouter from "./routes/Extension_Apis/bookifyen.js";
 import servicesRouter from "./routes/services.js";
 import  officemanager from "./routes/officemanager.js"
 // import bookingstatus from "./routes/bookingstatus.js"
-import "./jobs/cleanupBookings.js"; // Booking cleanup job
+
 // Shopify and service imports
 import shopify from "./shopify.js";
+import bodyParser from "body-parser";
 import productCreator from "./product-creator.js";
 import PrivacyWebhookHandlers from "./privacy.js";
 import db from "./models/index.js";
+import webhooksRouter from "./routes/webhooks/webhooks.js";
+
+
 
 const app = express();
 
 // Middleware setup
+
+  
 app.use(cors());
+
+app.use(
+  "/api/webhooks",
+  bodyParser.raw({ type: "application/json" }),
+  webhooksRouter
+);
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
-
+// ✅ Raw body only for webhooks
 // Static files configuration
 const STATIC_PATH = process.env.NODE_ENV === "production"
-  ? `${process.cwd()}/frontend/dist`
-  : `${process.cwd()}/frontend/`;
+? `${process.cwd()}/frontend/dist`
+: `${process.cwd()}/frontend/`;
 
 // API Routes
+// ⚡ Use raw body for Shopify webhooks only
+
+// app.use("/api/webhooks", webhooksRouter);
 app.use("/api/officetiming",officemanager)
 app.use("/api/slotsmanager",slotsmanager)
 app.use("/api/services", servicesRouter);

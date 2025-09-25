@@ -112,7 +112,7 @@ router.post("/names", async (req, res) => {
 
     services = services.filter(s => s.status === 'active');
 
-    console.log("Services details ",services);
+ 
     return res.json(services);
   } catch (err) {
     console.log("Failed to fetch service names:", err);
@@ -120,50 +120,145 @@ router.post("/names", async (req, res) => {
   }
 });
 
-// shopify.validateAuthenticatedSession(),
-
-/**
- * ✅ POST Booking
- */
-
-
-// router POST /booking
 router.post("/booking", async (req, res) => {
-  console.log("booking api called");
   try {
+    console.log("Booking request body:", req.body);
+
     let {
-      name, age, email, phone,
-      service_id, day, date, slot_start, slot_end,
-      gender, address, servicePrice, serviceName,
-      advancePayment, advancePaymentPrice, paymentType
+      firstName,
+      lastName,
+      age,
+      email,
+      phone,
+      service_id,
+      day,
+      date,
+      slot_start,
+      slot_end,
+      gender,
+      address,
+      servicePrice,
+      serviceName,
+      advancePayment,
+      advancePaymentPrice,
+      paymentType,
     } = req.body;
+
+    // 🛠 Fix: map frontend "postal" → "postalCode"
+    const { street, apartment, city, state, postal } = address || {};
+    const postalCode = postal;
+
+    console.log(
+      "Services Details: ",
+      firstName,
+      lastName,
+      age,
+      email,
+      phone,
+      service_id,
+      day,
+      date,
+      slot_start,
+      slot_end,
+      gender,
+      street,
+      apartment,
+      city,
+      state,
+      postalCode,
+      servicePrice,
+      serviceName,
+      advancePayment,
+      advancePaymentPrice,
+      paymentType
+    );
 
     let shopname = res.req.headers.origin;
     shopname = shopname.replace("https://", "");
     console.log("Store name from headers:", shopname);
 
-    // 0) find store by name
     const store = await Store.findOne({ where: { storeName: shopname } });
+    if (!store) {
+      return res.status(404).json({ message: "Store not found" });
+    }
 
     // basic validation
-    if (!name || !email || !phone || !service_id || !day || !date || !slot_start || !slot_end || !gender || !address) {
+    if (
+      !firstName ||
+      !lastName ||
+      !email ||
+      !phone ||
+      !service_id ||
+      !day ||
+      !date ||
+      !slot_start ||
+      !slot_end ||
+      !gender ||
+      !street ||
+      !city ||
+      !postalCode
+    ) {
       return res.status(400).json({ message: "Missing required fields" });
     }
 
-    // 1) availability & slot
-    const availability = await Availability.findOne({ where: { serviceId: service_id, day } });
-    if (!availability) return res.status(404).json({ message: "Availability not found for this service/day" });
+    // Combine first and last name for backward compatibility
+    const name = `${firstName} ${lastName}`;
 
-    const slot = await Slot.findOne({
-      where: { availabilityId: availability.id, startTime: slot_start, endTime: slot_end, isAvailable: true }
+    // 1) Find availability
+    const availability = await Availability.findOne({
+      where: { serviceId: service_id, day },
     });
-    if (!slot) return res.status(404).json({ message: "Slot not available" });
+    if (!availability)
+      return res
+        .status(404)
+        .json({ message: "Availability not found for this service/day" });
 
-    // 2) find or create user
+    // 2) Find slot
+    const slot = await Slot.findOne({
+      where: {
+        availabilityId: availability.id,
+        startTime: slot_start,
+        endTime: slot_end,
+        isAvailable: true,
+      },
+    });
+    if (!slot)
+      return res.status(404).json({ message: "Slot not available" });
+
+    // 3) Find or create user
     let user = await User.findOne({ where: { email } });
-    if (!user) user = await User.create({ name, age, email, phone, gender, address });
+    if (!user) {
+      user = await User.create({
+        firstName,
+        lastName,
+        name, // keep for compatibility
+        age,
+        email,
+        phone,
+        gender,
+        street,
+        apartment,
+        city,
+        state,
+        postalCode,
+      });
+    } else {
+      await user.update({
+        firstName,
+        lastName,
+        name,
+        age,
+        phone,
+        gender,
+        street,
+        apartment,
+        city,
+        state,
+        postalCode,
+      });
+    }
 
-    // 3) create booking with pending_payment
+    // 4) Create booking
     const booking = await Booking.create({
       userId: user.id,
       serviceId: service_id,
@@ -174,21 +269,15 @@ router.post("/booking", async (req, res) => {
       status: "pending_payment",
     });
 
-
-
-    // 4) fetch the store and offline session
-  
     if (!store || !store.productId || !store.storeName) {
       return res.status(500).json({ message: "No Shopify product linked for this store" });
     }
 
-    // get an offline session for admin REST calls (your helper)
+    // get an offline session for admin REST calls
     const session = await getOfflineSessionByShop(store.storeName);
     if (!session) return res.status(500).json({ message: "Failed to obtain Shopify session for shop" });
 
-    console.log("Session found:", session.shop);
-
-    // 5) Ensure product is published to the Online Store (so cart link works)
+    // 5) Ensure product is published to the Online Store
     const product = await shopify.api.rest.Product.find({ session, id: store.productId });
     if (!product) {
       throw new Error("Shopify product not found");
@@ -198,31 +287,28 @@ router.post("/booking", async (req, res) => {
     if (product.status === "draft" || !product.published_at) {
       product.status = "active";
       product.published_at = new Date().toISOString();
-      // published_scope 'web' ensures online store visibility
       product.published_scope = product.published_scope || "web";
       await product.save({ update: true });
       console.log("Published product:", product.id);
     }
 
-    //Set Payment type to advnacepaymentPrice if payment type is advance
-
+    // Set Payment type to advancePaymentPrice if payment type is advance
     if (advancePayment && paymentType === "advance") {
-      servicePrice = advancePaymentPrice; // remains pending
+      servicePrice = advancePaymentPrice;
     }
 
-    // 6) Create a NEW variant — use a unique option1 value to avoid duplicate errors
-    //    Use option1 value that is unique per booking (Shopify rejects duplicate option combos).
+    // 6) Create a NEW variant
     const variant = new shopify.api.rest.Variant({ session });
     variant.product_id = product.id;
-    variant.option1 = `BOOK-${booking.id}-${Date.now()}`; // crucial unique option value
+    variant.option1 = `BOOK-${booking.id}-${Date.now()}`;
     variant.title = `${serviceName} — ${date} ${slot_start}`;
     variant.sku = `BOOK-${booking.id}`;
     variant.price = String(servicePrice ?? 0);
-    variant.inventory_management = null; // not tracking inventory by Shopify, optional
-    variant.inventory_quantity = 1; // only 1 available
-    variant.requires_shipping = false; // service -> not shipped
+    variant.inventory_management = null;
+    variant.inventory_quantity = 1;
+    variant.requires_shipping = false;
 
-    await variant.save({ update: true }); // creates variant
+    await variant.save({ update: true });
     console.log("Variant created:", variant.id);
 
     // 7) persist variant info in booking
@@ -234,7 +320,6 @@ router.post("/booking", async (req, res) => {
     await slot.update({ isAvailable: false });
 
     // 9) build checkout URL and return it
-    // Format: /cart/<variantId>:<quantity>  — the ":1" is the quantity
     const checkoutUrl = `https://${session.shop}/cart/${variant.id}:1`;
     console.log("Checkout URL:", checkoutUrl);
 

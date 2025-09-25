@@ -7,7 +7,7 @@ const BookingDetailsModal = ({ show, onClose, service }) => {
       confirmed: { status: "success", children: "Confirmed" },
       pending: { status: "critical", children: "Pending" },
       // rejected: { status: "critical", children: "Rejected" },
-      pending_payment: { status: "warning", children: "Pending Payment" },
+      pending_payment: { status: "warning", children: "Pending Pay" },
       cancelled: { status: "critical", children: "Cancelled" },
     };
     return <Badge {...statusMap[status]} />;
@@ -122,6 +122,18 @@ const BookingDetailsModal = ({ show, onClose, service }) => {
                   </Text>
                   <Text variant="bodySm" as="p">
                     <strong>Phone:</strong> {booking.user.phone || "N/A"}
+                  </Text>
+                  <Text variant="bodySm" as="p">
+                    <strong>Age:</strong> {booking.user.age || "N/A"}
+                  </Text>
+                  <Text variant="bodySm" as="p">
+                    <strong>Gender:</strong> {booking.user.gender || "N/A"}
+                  </Text>
+                  <Text variant="bodySm" as="p">
+                    <strong>Address:</strong> {booking.user.address || "N/A"}
+                  </Text>
+                  <Text variant="bodySm" as="p">
+                    <strong>Postal Code:</strong> {booking.user.postalCode || "N/A"}
                   </Text>
                 </div>
               )}

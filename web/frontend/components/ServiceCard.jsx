@@ -75,6 +75,8 @@ const ServiceCard = ({
           gridTemplateColumns: "1fr 1fr 1fr",
           gap: "12px",
           textAlign: "center",
+          minHeight: "80px",
+
         }}>
           <div style={{ padding: "12px", backgroundColor: "#f6f6f7", borderRadius: "8px" }}>
             <Text variant="headingMd" as="p" color="success">
@@ -238,9 +240,9 @@ const ServiceCard = ({
       }}>
         <ButtonGroup>
           <Button onClick={() => onEdit(service)} icon={EditMajor}>Edit</Button>
-          <Button tone="critical" onClick={() => onDelete(service.id)} icon={DeleteMajor}>
+          {/* <Button tone="critical" onClick={() => onDelete(service.id)} icon={DeleteMajor}>
             Delete
-          </Button>
+          </Button> */}
           <Button
             variant={service.status === "active" ? "tertiary" : "primary"}
             onClick={() => onToggleStatus(service.id)}

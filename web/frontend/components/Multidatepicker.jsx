@@ -1,61 +1,146 @@
-import { useState, useImperativeHandle, forwardRef } from "react";
+import { useState, useImperativeHandle, forwardRef, useEffect } from "react";
 import DatePicker from "react-multi-date-picker";
 
 // Forward ref and expose methods via useImperativeHandle
-const MultiDatePicker = forwardRef(({ initialDates = [], onSave = null, onSubmit = null }, ref) => {
-  const [selectedDates, setSelectedDates] = useState(initialDates);
+const MultiDatePicker = forwardRef(({ 
+  initialDates = [], 
+  onSave = null, 
+  onSubmit = null,
+  bookedDates = [], 
+  serviceData = null 
+}, ref) => {
+  const [selectedDates, setSelectedDates] = useState([]);
   const [data, setData] = useState({});
+
+  console.log("=== MULTIDATEPICKER RENDER ===");
+  console.log("initialDates prop:", initialDates);
+  console.log("bookedDates prop:", bookedDates);
+  console.log("selectedDates state:", selectedDates);
+
+  // Helper: normalize a date string or Date to a Date object at local midnight
+  const toDateObject = (d) => {
+    if (!d) return null;
+    if (d instanceof Date) return new Date(d.getFullYear(), d.getMonth(), d.getDate());
+    if (typeof d === 'string') {
+      const trimmed = d.trim();
+      // If format is "Monday, 2025-09-29" -> take the part after comma
+      if (trimmed.includes(',')) {
+        const parts = trimmed.split(',');
+        const datePart = parts[1] ? parts[1].trim() : parts[0].trim();
+        if (/^\d{4}-\d{2}-\d{2}$/.test(datePart)) {
+          return new Date(datePart);
+        }
+        return new Date(datePart);
+      }
+      // If format is "2025-09-29"
+      if (/^\d{4}-\d{2}-\d{2}$/.test(trimmed)) {
+        return new Date(trimmed);
+      }
+      // fallback to Date parse
+      return new Date(trimmed);
+    }
+    return new Date(d);
+  };
+
+  // Simple initialization - trust that backend sends correct format like "Monday, YYYY-MM-DD"
+  useEffect(() => {
+    console.log("=== MULTIDATEPICKER USEEFFECT ===");
+    if (initialDates && initialDates.length > 0) {
+      console.log("Converting initialDates to Date objects for picker...");
+      const dateObjects = initialDates
+        .map(toDateObject)
+        .filter(Boolean)
+        // normalize to midnight local so comparisons are stable
+        .map(d => new Date(d.getFullYear(), d.getMonth(), d.getDate()));
+
+      console.log("Setting picker dates:", dateObjects);
+      setSelectedDates(dateObjects);
+    } else {
+      console.log("No initial dates, clearing picker");
+      setSelectedDates([]);
+    }
+  }, [initialDates]);
+
+  // Format date back to backend format "Monday, YYYY-MM-DD"
+  // Format date back to backend format "Monday, YYYY-MM-DD" using local date components
+const formatDateToBackendFormat = (date) => {
+  const dateObj = toDateObject(date);
+  if (!dateObj) return String(date);
+
+  // Use local date components to avoid UTC shifts
+  const yyyy = dateObj.getFullYear();
+  const mm = String(dateObj.getMonth() + 1).padStart(2, "0");
+  const dd = String(dateObj.getDate()).padStart(2, "0");
+  const yyyyMMdd = `${yyyy}-${mm}-${dd}`;
+  const dayName = dateObj.toLocaleDateString("en-US", { weekday: "long" });
+  return `${dayName}, ${yyyyMMdd}`;
+};
+
+
+  // Check if a date is booked (has existing bookings)
+  const isDateBooked = (dateToCheck) => {
+    if (!bookedDates || bookedDates.length === 0) return false;
+    try {
+      const checkDateStr = formatDateToBackendFormat(dateToCheck);
+      const isBooked = bookedDates.includes(checkDateStr);
+      console.log("Checking if date is booked:", checkDateStr, "->", isBooked);
+      console.log("Against bookedDates:", bookedDates);
+      return isBooked;
+    } catch (err) {
+      console.warn("isDateBooked error:", err);
+      return false;
+    }
+  };
 
   // Expose methods to parent component via ref
   useImperativeHandle(ref, () => ({
-    // Get current selected dates
     getSelectedDates: () => selectedDates,
     
-    // Get formatted dates (same format used in save)
+    // Return dates in the same format backend expects
     getFormattedDates: () => {
-      return selectedDates.map(date => {
-        const dateStr = formatDate(date);
-        const dayName = new Date(dateStr).toLocaleDateString('en-US', { weekday: 'long' });
-        return `${dayName}, ${dateStr}`;
-      });
+      return selectedDates.map(date => formatDateToBackendFormat(date));
     },
     
-    // Get saved data from API response
     getSavedData: () => data,
     
-    // Programmatically set dates
-    setDates: (dates) => setSelectedDates(dates),
+    // Set dates from backend format
+    setDates: (dates) => {
+      console.log("=== SET DATES VIA REF ===", dates);
+      if (!dates || dates.length === 0) {
+        setSelectedDates([]);
+        return;
+      }
+      
+      const dateObjects = dates
+        .map(toDateObject)
+        .filter(Boolean)
+        .map(d => new Date(d.getFullYear(), d.getMonth(), d.getDate()));
+      
+      setSelectedDates(dateObjects);
+    },
     
-    // Clear all selected dates
     clearDates: () => setSelectedDates([]),
-    
-    // Trigger save programmatically
-    triggerSave: () => handleSave(),
-    
-    // Check if dates are selected
     hasDates: () => selectedDates && selectedDates.length > 0,
-    
-    // Get dates count
     getDatesCount: () => selectedDates?.length || 0,
-    
-    // Get raw date strings
-    getRawDates: () => selectedDates.map(date => formatDate(date))
+    getRawDates: () => selectedDates.map(d => {
+  const dt = toDateObject(d);
+  if (!dt) return null;
+  // local YYYY-MM-DD
+  const yyyy = dt.getFullYear();
+  const mm = String(dt.getMonth() + 1).padStart(2, "0");
+  const dd = String(dt.getDate()).padStart(2, "0");
+  return `${yyyy}-${mm}-${dd}`;
+})
   }));
 
   const handleChange = (dates) => {
-    setSelectedDates(dates);
-  };
-
-  const formatDate = (date) => {
-    if (date?.toDate) {
-      return date.toDate().toISOString().split("T")[0];
-    }
-    return date instanceof Date ? date.toISOString().split("T")[0] : String(date);
+    console.log("Date picker changed:", dates);
+    setSelectedDates(dates || []);
   };
 
   const formatDateForDisplay = (dateString) => {
     try {
-      const date = new Date(dateString);
+      const date = dateString instanceof Date ? dateString : new Date(dateString);
       return date.toLocaleDateString('en-US', {
         weekday: 'short',
         year: 'numeric',
@@ -63,49 +148,20 @@ const MultiDatePicker = forwardRef(({ initialDates = [], onSave = null, onSubmit
         day: 'numeric'
       });
     } catch (err) {
-      return dateString;
+      return String(dateString);
     }
   };
 
-  // const handleSave = async () => {
-  //   const formatted = selectedDates.map(date => {
-  //     const dateStr = formatDate(date);
-  //     const dayName = new Date(dateStr).toLocaleDateString('en-US', { weekday: 'long' });
-  //     return `${dayName}, ${dateStr}`;
-  //   });
-
-  //   console.log("Saving dates:", formatted);
-
-  //   try {
-  //     const response = await fetch("/api/slotsmanager", {
-  //       method: "POST",
-  //       headers: {
-  //         "Content-Type": "application/json",
-  //       },
-  //       body: JSON.stringify({ dates: formatted }),
-  //     });
-  //     if (!response.ok) {
-  //       throw new Error(`Error ${response.status}`);
-  //     }
-  //     const result = await response.json();
-  //     setData(result);
-  //     console.log("Save result:", result);
-
-  //     if (typeof onSave === "function") {
-  //       onSave(result);
-  //     }
-      
-  //     return result; // Return result for programmatic access
-  //   } catch (err) {
-  //     console.error("Error saving dates:", err);
-  //     if (typeof onSave === "function") {
-  //       onSave(formatted);
-  //     }
-  //     throw err; // Re-throw for error handling in parent
-  //   }
-  // };
-
   const handleRemoveDate = (indexToRemove) => {
+    const dateToRemove = selectedDates[indexToRemove];
+    
+    // Prevent removal if date has bookings
+    if (isDateBooked(dateToRemove)) {
+      console.log("Cannot remove date with existing bookings");
+      // Could show a toast from parent if needed
+      return;
+    }
+    
     const updatedDates = selectedDates.filter((_, index) => index !== indexToRemove);
     setSelectedDates(updatedDates);
   };
@@ -118,7 +174,9 @@ const MultiDatePicker = forwardRef(({ initialDates = [], onSave = null, onSubmit
           <p>Choose multiple dates for your selection</p>
         </div>
 
-        {/* Date Picker Container */}
+        
+
+        {/* Date Picker */}
         <div className="date-picker-wrapper">
           <DatePicker
             multiple
@@ -132,62 +190,92 @@ const MultiDatePicker = forwardRef(({ initialDates = [], onSave = null, onSubmit
 
         {/* Selected Dates Display */}
         <div className="selected-dates-section">
-          <h3>Selected Dates ({selectedDates?.length || 0})</h3>
-          
-          {selectedDates && selectedDates.length > 0 ? (
-            <div className="dates-grid">
-              {selectedDates.map((date, index) => {
-                const dateStr = formatDate(date);
-                const displayStr = formatDateForDisplay(dateStr);
-                
-                return (
-                  <div key={index} className="date-chip">
-                    <span>{displayStr}</span>
-                    <button
-                      onClick={() => handleRemoveDate(index)}
-                      className="remove-date-btn"
-                      title="Remove date"
-                    >
-                      ×
-                    </button>
-                  </div>
-                );
-              })}
-            </div>
-          ) : (
-            <div className="empty-state">
-              <p>No dates selected yet. Click the date picker above to choose dates.</p>
-            </div>
-          )}
-        </div>
+  <h3>Selected Dates ({selectedDates?.length || 0})</h3>
 
-        {/* Action Button */}
-        {/* <div className="action-section">
-          <button 
-            className="save-button"
-            onClick={handleSave}
-            disabled={!selectedDates || selectedDates.length === 0}
-          >
-            Save Selected Dates
-          </button>
-        </div> */}
+  {selectedDates && selectedDates.length > 0 ? (
+    <div className="dates-grid">
+      {(() => {
+        // Build normalized sets once per render for reliable comparisons
+        const normalizedInitialSet = new Set(
+          (Array.isArray(initialDates) ? initialDates : []).map((d) => {
+            try {
+              return formatDateToBackendFormat(d);
+            } catch {
+              return String(d);
+            }
+          })
+        );
 
-        {/* Results Display */}
-        {Array.isArray(data) && data.length > 0 && (
-          <div className="results-section">
-            <h3>Saved Date Slots</h3>
-            {data.map((item, index) => (
-              <div key={index} className="result-item">
-                <p className="result-date">{item.date} ({item.day})</p>
-                <div className="slots-container">
-                  {item.slots.map((slot, sIdx) => (
-                    <span key={sIdx} className="slot-badge">{slot}</span>
-                  ))}
-                </div>
-              </div>
-            ))}
-          </div>
-        )}
+        const normalizedBookedSet = new Set(
+          (Array.isArray(bookedDates) ? bookedDates : []).map((d) => {
+            try {
+              return formatDateToBackendFormat(d);
+            } catch {
+              return String(d);
+            }
+          })
+        );
+
+        console.log("MultiDatePicker DEBUG - NormalizedInitialDates:", Array.from(normalizedInitialSet));
+        console.log("MultiDatePicker DEBUG - NormalizedBookedDates:", Array.from(normalizedBookedSet));
+
+        return selectedDates.map((date, index) => {
+          const displayStr = formatDateForDisplay(date);
+          const formattedDate = (() => {
+            try {
+              return formatDateToBackendFormat(date);
+            } catch {
+              return String(date);
+            }
+          })();
+
+          const isBooked = normalizedBookedSet.has(formattedDate);
+          const isInInitial = normalizedInitialSet.has(formattedDate);
+
+          // Hide remove button only when date is both booked and part of initialDates
+          const hideRemoveButton = isBooked && isInInitial;
+
+          console.log(
+            `MultiDatePicker DEBUG - comparing index=${index}`,
+            { displayStr, formattedDate, isBooked, isInInitial, hideRemoveButton }
+          );
+
+          return (
+            <div key={index} className={`date-chip ${isBooked ? 'booked' : ''}`}>
+              <span>{displayStr}</span>
+
+              {hideRemoveButton ? (
+                <span className="booked-indicator" title="This date has existing bookings">
+                  🔒
+                </span>
+              ) : isBooked ? (
+                // Booked but not in initialDates — still show lock (or choose to show remove if you prefer)
+                <span className="booked-indicator" title="This date has existing bookings">
+                  🔒
+                </span>
+              ) : (
+                <button
+                  onClick={() => handleRemoveDate(index)}
+                  className="remove-date-btn"
+                  title="Remove date"
+                >
+                  ×
+                </button>
+              )}
+            </div>
+          );
+        });
+      })()}
+    </div>
+  ) : (
+    <div className="empty-state">
+      <p>No dates selected yet. Click the date picker above to choose dates.</p>
+    </div>
+  )}
+</div>
+
+
+        
       </div>
       
       <style jsx>{`
@@ -292,6 +380,16 @@ const MultiDatePicker = forwardRef(({ initialDates = [], onSave = null, onSubmit
           background-color: #e4f0ff;
         }
         
+        .date-chip.booked {
+          background-color: #fff3cd;
+          border-color: #ffeeba;
+          color: #856404;
+        }
+        
+        .date-chip.booked:hover {
+          background-color: #ffecb5;
+        }
+        
         .remove-date-btn {
           background: none;
           border: none;
@@ -311,6 +409,12 @@ const MultiDatePicker = forwardRef(({ initialDates = [], onSave = null, onSubmit
           background-color: rgba(255, 82, 82, 0.1);
         }
         
+        .booked-indicator {
+          color: #856404;
+          font-size: 16px;
+          cursor: help;
+        }
+        
         .empty-state {
           background-color: #f9fafb;
           border: 1px dashed #dfe4e8;
@@ -323,78 +427,11 @@ const MultiDatePicker = forwardRef(({ initialDates = [], onSave = null, onSubmit
           color: #919eab;
           font-size: 16px;
         }
-        
-        .action-section {
-          margin-bottom: 28px;
-        }
-        
-        .save-button {
-          background-color: #007A5C;
-          color: white;
-          border: none;
-          border-radius: 6px;
-          padding: 12px 24px;
-          font-size: 16px;
-          font-weight: 600;
-          cursor: pointer;
-          transition: background-color 0.2s ease;
-          width: 100%;
-        }
-        
-        .save-button:hover:not(:disabled) {
-          background-color: #00644c;
-        }
-        
-        .save-button:disabled {
-          background-color: #c4cdd5;
-          cursor: not-allowed;
-        }
-        
-        .results-section {
-          border-top: 1px solid #e4e5e7;
-          padding-top: 24px;
-        }
-        
-        .results-section h3 {
-          font-size: 18px;
-          font-weight: 600;
-          color: #1a1a1a;
-          margin-bottom: 16px;
-        }
-        
-        .result-item {
-          margin-bottom: 16px;
-          padding: 16px;
-          background-color: #f9fafb;
-          border-radius: 8px;
-        }
-        
-        .result-date {
-          font-weight: 600;
-          margin-bottom: 8px;
-          color: #1a1a1a;
-        }
-        
-        .slots-container {
-          display: flex;
-          flex-wrap: wrap;
-          gap: 8px;
-        }
-        
-        .slot-badge {
-          background-color: #e4f5e6;
-          color: #317a36;
-          padding: 4px 8px;
-          border-radius: 16px;
-          font-size: 14px;
-          font-weight: 500;
-        }
       `}</style>
     </div>
   );
 });
 
-// Add display name for debugging
 MultiDatePicker.displayName = 'MultiDatePicker';
 
 export default MultiDatePicker;

@@ -83,4 +83,15 @@ export default {
       // }
     },
   },
+
+  ORDERS_CREATE: {
+    deliveryMethod: DeliveryMethod.Http,
+    callbackUrl: "/api/webhooks",
+    callback: async (topic, shop, body, webhookId) => {
+      console.log('In ORDERS_CREATE');
+      console.log(JSON.parse(body))
+    },
+  },
+      
+
 };

@@ -10,19 +10,14 @@ const PendingBookingsModal = ({
   if (!service) return null;
 
   const getStatusBadge = (status) => {
-    if (status === "pending"){
-    return <Badge status="warning" children="Pending" />;
-    }
-    else if (status === "pending_payment"){
-      return <Badge status="attention" children="Pending Payment" />;
-    }else{
-      return <Badge status="default" children={status} />;
-    }
+   
+    return <Badge status="warning" children="Pending pay" />;
+   
   };
 
   // Filter to show only pending bookings
   const pendingBookings = service.bookings
-    ? service.bookings.filter((booking) => booking.status === "pending" || booking.status === "pending_payment")
+    ? service.bookings.filter((booking) => booking.status === "pending_payment")
     : [];
 
   const hasPendingBookings = pendingBookings.length > 0;
@@ -67,11 +62,29 @@ const PendingBookingsModal = ({
               Booking #{booking.id || "N/A"}
             </Text>
             {/* ✅ Show user details instead of just ID */}
-            <Text variant="bodySm" as="p" color="subdued">
-              {booking.user
-                ? `${booking.user.name} (${booking.user.email}, ${booking.user.phone})`
-                : `User ID: ${booking.userId || "Unknown"}`}
-            </Text>
+            <div style={{ marginTop: "4px" }}>
+                  <Text variant="bodySm" as="p">
+                    <strong>Name:</strong> {booking.user.name || "N/A"}
+                  </Text>
+                  <Text variant="bodySm" as="p">
+                    <strong>Email:</strong> {booking.user.email || "N/A"}
+                  </Text>
+                  <Text variant="bodySm" as="p">
+                    <strong>Phone:</strong> {booking.user.phone || "N/A"}
+                  </Text>
+                  <Text variant="bodySm" as="p">
+                    <strong>Age:</strong> {booking.user.age || "N/A"}
+                  </Text>
+                  <Text variant="bodySm" as="p">
+                    <strong>Gender:</strong> {booking.user.gender || "N/A"}
+                  </Text>
+                  <Text variant="bodySm" as="p">
+                    <strong>Address:</strong> {booking.user.address || "N/A"}
+                  </Text>
+                  <Text variant="bodySm" as="p">
+                    <strong>Postal Code:</strong> {booking.user.postalCode || "N/A"}
+                  </Text>
+                </div>
           </div>
           {getStatusBadge(booking.status)}
         </div>
