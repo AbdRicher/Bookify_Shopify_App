@@ -835,9 +835,13 @@
 // Bookify Widget JS
 document.addEventListener("DOMContentLoaded", function () {
   // API Configuration - Update these URLs to match your backend
-  const SERVICES_LIST_URL = "http://localhost:54434/apps/customBookify/names";
+  {% comment %} const SERVICES_LIST_URL = "http://localhost:54434/apps/customBookify/names";
   const SERVICE_DETAIL_BASE = "http://localhost:54434/apps/customBookify";
-  const BOOKING_URL = "http://localhost:54434/apps/customBookify/booking";
+  const BOOKING_URL = "http://localhost:54434/apps/customBookify/booking"; {% endcomment %}
+  const SERVICES_LIST_URL = "https://bookify-itsh.onrender.com/apps/customBookify/names";
+const SERVICE_DETAIL_BASE = "https://bookify-itsh.onrender.com/apps/customBookify";
+const BOOKING_URL = "https://bookify-itsh.onrender.com/apps/customBookify/booking";
+
 
   // DOM Elements
   const servicesList = document.getElementById("services-list");

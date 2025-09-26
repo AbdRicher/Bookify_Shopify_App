@@ -29,4 +29,4 @@ subpath = "customBookify"
 prefix = "apps"
 
 [pos]
-embedded = false
+embedded = true
