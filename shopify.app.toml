@@ -3,7 +3,7 @@
 client_id = "75dd1f5ffc1759c43be876735fa3eae9"
 name = "booking-app"
 handle = "booking-app-37"
-application_url = "https://represent-pursue-movement-clinics.trycloudflare.com"
+application_url = "https://bookify-itsh.onrender.com"
 embedded = true
 
 [build]
@@ -18,8 +18,11 @@ api_version = "2025-07"
 scopes = "write_products, read_orders,write_orders,write_fulfillments" 
 
 [auth]
-redirect_urls = ["https://represent-pursue-movement-clinics.trycloudflare.com/auth/callback", "https://represent-pursue-movement-clinics.trycloudflare.com/auth/shopify/callback", "https://represent-pursue-movement-clinics.trycloudflare.com/api/auth/callback"]
-
+redirect_urls = [
+  "https://bookify-itsh.onrender.com/auth/callback",
+  "https://bookify-itsh.onrender.com/auth/shopify/callback",
+  "https://bookify-itsh.onrender.com/api/auth/callback"
+]
 [pos]
 embedded = false
 
