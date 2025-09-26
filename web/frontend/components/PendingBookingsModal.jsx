@@ -173,9 +173,9 @@ const PendingBookingsModal = ({
     }}
   >
     <Text variant="bodyMd" as="p" color="subdued">
-      {service.pendingBookings > 0
-        ? `${service.pendingBookings} pending bookings found, but detailed list is not available.`
-        : "No pending bookings found for this service."}
+      {service.payment_pendings > 0
+        ? `${service.payment_pendings} Payment pending bookings found, but detailed list is not available.`
+        : "No Payment pending bookings found for this service."}
     </Text>
   </div>
 )}

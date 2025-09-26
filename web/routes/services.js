@@ -18,471 +18,6 @@ import Officetiming from "../models/Officetiming.js";
 
 const router = express.Router();
 
-// GET /api/services - fetch all services with nested availabilities, slots, and bookings
-// router.get("/", shopify.validateAuthenticatedSession(), async (req, res) => {
-//   try {
-
-//      const session = res.locals.shopify.session;
-//     if (!session?.shop) {
-//       return res
-//         .status(401)
-//         .json({ error: "Unauthorized: missing shop session" });
-//     }
-
-//     const shopId = session.shop;
-//     console.log("Store name (shopId):", shopId);
-
-//     // 1) find store
-//     const store = await Store.findOne({ where: { storeName: shopId } });
-//     if (!store) {
-//       return res.status(404).json({ error: "Store not found" });
-//     }
-//     const storeId = store.id;
-//     const storename  = store.storeName;
-
-// const services = await Service.findAll({
-//   include: [
-//     {
-//       model: Availability,
-//       as: "availabilities", // 👈 must match alias
-//       include: [
-//         { 
-//           model: Slot,
-//           as: "slots", // 👈 must match alias
-//           include: [
-//             {
-//               model: Booking,
-//               required: false,
-//               attributes: ["id", "userId", "bookingDate", "status"],
-//               include: [
-//                 {
-//                   model: User, // 👈 no alias (since none defined)
-//                   attributes: ["id", "name", "email", "phone"],
-//                 }
-//               ]
-//             }
-//           ]
-//         }
-//       ],
-//     },
-//     {
-//       model: Store,
-//       as: "store", // 👈 must match alias
-//       attributes: ["id", "storeName", "startTime", "endTime"],
-//     },
-//     {
-//       model: Booking,
-//       required: false,
-//       attributes: ["id", "userId", "bookingDate", "status", "availabilityId", "slotId"],
-//       include: [
-//         {
-//           model: Availability, // 👈 no alias
-//           attributes: ["id", "day", "date", "enabled"],
-//         },
-//         {
-//           model: Slot, // 👈 no alias
-//           attributes: ["id", "startTime", "endTime", "isAvailable"],
-//         },
-//         {
-//           model: User, // 👈 no alias
-//           attributes: ["id", "name", "email", "phone"],
-//         }
-//       ]
-//     },
-//   ],
-// });
-
-// const formatted = {
-//   services: services.map((service) => {
-//     const allBookings = service.Bookings || [];
-
-//     const totalBookings = allBookings.length;
-//     const pendingBookings = allBookings.filter((b) => b.status === "pending").length;
-//     const confirmedBookings = allBookings.filter((b) => b.status === "confirmed").length;
-//     const cancelledBookings = allBookings.filter((b) => b.status === "cancelled").length;
-//     const payment_pendings = allBookings.filter((b) => b.status === "pending_payment").length;
-
-//     // Calculate booking statistics from the Bookings array
-
-//     return {
-//       id: service.id,
-//       name: service.name,
-//       description: service.description,
-//       duration: service.duration,
-//       price: parseFloat(service.price),
-//       paymentType: service.paymentType,
-//       depositPercentage: service.depositPercentage || null,
-//       maxParticipants: service.maxParticipants,
-//       allowOverbooking: service.allowOverbooking,
-//       status: service.status,
-//       advancePayment: service.advancePayment,
-//       advancePaymentPrice: service.advancePaymentPrice,
-
-//       // Booking statistics
-//       totalBookings,
-//       pendingBookings,
-//       confirmedBookings,
-//       cancelledBookings,
-//       payment_pendings,
-//       totalRevenue: service.totalRevenue || 0,
-
-//       // Availability & slots with booking information
-//       availability: service.availabilities.map((a) => ({
-//         id: a.id,
-//         day: a.day,
-//         date: a.date,
-//         enabled: a.enabled,
-//         slots: a.slots.map((s) => {
-//           const slotBookings = s.Bookings || [];
-//           return {
-//             id: s.id,
-//             start: s.startTime,
-//             end: s.endTime,
-//             isAvailable: s.isAvailable,
-//             shopId: s.shopId,
-//             bookingsCount: slotBookings.length,
-//             bookings: slotBookings.map((b) => ({
-//               id: b.id,
-//               bookingDate: b.bookingDate,
-//               status: b.status,
-//               user: b.User
-//                 ? {
-//                     id: b.User.id,
-//                     name: b.User.name,
-//                     email: b.User.email,
-//                     phone: b.User.phone,
-//                   }
-//                 : null,
-//             })),
-//           };
-//         }),
-//       })),
-
-//       // All bookings for this service with complete details
-//       bookings: allBookings.map((b) => ({
-//         id: b.id,
-//         bookingDate: b.bookingDate,
-//         status: b.status,
-//         user: b.User
-//           ? {
-//               id: b.User.id,
-//               name: b.User.name,
-//               email: b.User.email,
-//               phone: b.User.phone,
-//             }
-//           : null,
-//         availability: b.Availability
-//           ? {
-//               id: b.Availability.id,
-//               day: b.Availability.day,
-//               date: b.Availability.date,
-//               enabled: b.Availability.enabled,
-//             }
-//           : null,
-//         slot: b.Slot
-//           ? {
-//               id: b.Slot.id,
-//               startTime: b.Slot.startTime,
-//               endTime: b.Slot.endTime,
-//               isAvailable: b.Slot.isAvailable,
-//             }
-//           : null,
-//       })),
-//     };
-//   }),
-//   storeName: storename,
-//   storeid: storeId,
-// };
-
-//     // console.log("Services with booking details:");
-//     // formatted.services.forEach((service) => {
-//     //   console.log(`\n📋 Service: ${service.name} (ID: ${service.id})`);
-//     //   console.log(`   Total Bookings: ${service.totalBookings}`);
-//     //   console.log(`   Confirmed: ${service.confirmedBookings}, Pending: ${service.pendingBookings}`);
-      
-//     //   service.bookings.forEach((booking) => {
-//     //     console.log(`   🎫 Booking ${booking.id}: ${booking.status} on ${booking.bookingDate}`);
-//     //     console.log(`      Day: ${booking.availability.day}, Slot: ${booking.slot.startTime}-${booking.slot.endTime}`);
-//     //   });
-//     // });
-
-//     return res.json(formatted);
-//   } catch (err) {
-//     console.log("Error fetching services with bookings:", err);
-//     return res.status(500).json({ message: "Failed to fetch services with bookings" });
-//   }
-// });
-
-// router.get("/", shopify.validateAuthenticatedSession(), async (req, res) => {
-//   try {
-//     const session = res.locals.shopify.session;
-//     if (!session?.shop) {
-//       return res
-//         .status(401)
-//         .json({ error: "Unauthorized: missing shop session" });
-//     }
-
-//     const shopId = session.shop;
-//     console.log("Store name (shopId):", shopId);
-
-//     // 1) find store
-//     const store = await Store.findOne({ where: { storeName: shopId } });
-//     if (!store) {
-//       return res.status(404).json({ error: "Store not found" });
-//     }
-//     const storeId = store.id;
-//     const storename = store.storeName;
-
-//     const services = await Service.findAll({
-//       include: [
-//         {
-//           model: Availability,
-//           as: "availabilities",
-//           include: [
-//             {
-//               model: Slot,
-//               as: "slots",
-//               include: [
-//                 {
-//                   model: Booking,
-//                   required: false,
-//                   attributes: ["id", "userId", "bookingDate", "status"],
-//                   include: [
-//                     {
-//                       model: User,
-//                       attributes: [
-//                         "id",
-//                         "firstName",
-//                         "lastName",
-//                         "email",
-//                         "phone",
-//                         "age",
-//                         "gender",
-//                         "street",
-//                         "apartment",
-//                         "city",
-//                         "state",
-//                         "postalCode",
-//                       ],
-//                     },
-//                   ],
-//                 },
-//               ],
-//             },
-//           ],
-//         },
-//         {
-//           model: Store,
-//           as: "store",
-//           attributes: ["id", "storeName", "startTime", "endTime"],
-//         },
-//         {
-//           model: Booking,
-//           required: false,
-//           attributes: [
-//             "id",
-//             "userId",
-//             "bookingDate",
-//             "status",
-//             "availabilityId",
-//             "slotId",
-//           ],
-//           include: [
-//             {
-//               model: Availability,
-//               attributes: ["id", "day", "date", "enabled"],
-//             },
-//             {
-//               model: Slot,
-//               attributes: ["id", "startTime", "endTime", "isAvailable"],
-//             },
-//             {
-//               model: User,
-//               attributes: ["id", "firstName", "lastName", "email", "phone"],
-//             },
-//           ],
-//         },
-//       ],
-//     });
-
-//     const formatted = {
-//       services: services.map((service) => {
-//         const allBookings = service.Bookings || [];
-
-//         const totalBookings = allBookings.length;
-//         const pendingBookings = allBookings.filter(
-//           (b) => b.status === "pending"
-//         ).length;
-//         const confirmedBookings = allBookings.filter(
-//           (b) => b.status === "confirmed"
-//         ).length;
-//         const cancelledBookings = allBookings.filter(
-//           (b) => b.status === "cancelled"
-//         ).length;
-//         const payment_pendings = allBookings.filter(
-//           (b) => b.status === "pending_payment"
-//         ).length;
-
-//         // Helper function to format date for frontend
-//         const formatDateForFrontend = (dateStr) => {
-//           const date = new Date(dateStr);
-//           const dayName = date.toLocaleDateString("en-US", { weekday: "long" });
-//           const formattedDate = date.toISOString().split("T")[0]; // YYYY-MM-DD
-//           return `${dayName}, ${formattedDate}`;
-//         };
-
-//         // Extract selectedDates from availability data
-//         const selectedDates = service.availabilities
-//           .filter((a) => a.enabled && a.date) // Only include enabled dates
-//           .map((a) => formatDateForFrontend(a.date))
-//           .sort(); // Sort dates chronologically
-
-//         // Find dates that have confirmed bookings
-//         const bookedDates = [];
-//         const confirmedBookingDates = allBookings
-//           .filter(
-//             (b) => b.status === "confirmed" || b.status === "pending_payment"
-//           )
-//           .map((b) => b.Availability?.date)
-//           .filter((date) => date); // Remove null dates
-
-//         confirmedBookingDates.forEach((date) => {
-//           const formattedDate = formatDateForFrontend(date);
-//           if (!bookedDates.includes(formattedDate)) {
-//             bookedDates.push(formattedDate);
-//           }
-//         });
-
-//         return {
-//           id: service.id,
-//           name: service.name,
-//           description: service.description,
-//           duration: service.duration,
-//           price: parseFloat(service.price),
-//           paymentType: service.paymentType,
-//           depositPercentage: service.depositPercentage || null,
-//           maxParticipants: service.maxParticipants,
-//           allowOverbooking: service.allowOverbooking,
-//           status: service.status,
-//           advancePayment: service.advancePayment,
-//           advancePaymentPrice: service.advancePaymentPrice,
-
-//           selectedDates,
-//           bookedDates,
-
-//           // Booking statistics
-//           totalBookings,
-//           pendingBookings,
-//           confirmedBookings,
-//           cancelledBookings,
-//           payment_pendings,
-//           totalRevenue: service.totalRevenue || 0,
-
-//           // Availability & slots with booking information
-//           availability: service.availabilities.map((a) => ({
-//             id: a.id,
-//             day: a.day,
-//             date: a.date,
-//             enabled: a.enabled,
-//             slots: a.slots.map((s) => {
-//               const slotBookings = s.Bookings || [];
-//               return {
-//                 id: s.id,
-//                 start: s.startTime,
-//                 end: s.endTime,
-//                 isAvailable: s.isAvailable,
-//                 shopId: s.shopId,
-//                 bookingsCount: slotBookings.length,
-//                 bookings: slotBookings.map((b) => ({
-//                   id: b.id,
-//                   bookingDate: b.bookingDate,
-//                   status: b.status,
-//                   user: b.User
-//                     ? {
-//                         id: b.User.id,
-//                         name: `${b.User.firstName} ${b.User.lastName}`,
-//                         email: b.User.email,
-//                         phone: b.User.phone,
-//                         age: b.User.age,
-//                         gender: b.User.gender,
-//                         address:
-//                           b.User.street +
-//                           (b.User.apartment ? ", " + b.User.apartment : "") +
-//                           ", " +
-//                           b.User.city +
-//                           (b.User.state ? ", " + b.User.state : ""),
-//                         postalCode: b.User.postalCode,
-//                       }
-//                     : null,
-//                 })),
-//               };
-//             }),
-//           })),
-
-//           // All bookings for this service
-//           bookings: allBookings.map((b) => ({
-//   id: b.id,
-//   bookingDate: b.bookingDate,
-//   status: b.status,
-//   user: b.User
-//     ? {
-//        id: b.User.id,
-//                         name: `${b.User.firstName} ${b.User.lastName}`,
-//                         email: b.User.email,
-//                         phone: b.User.phone,
-//                         age: b.User.age,
-//                         gender: b.User.gender,
-//                         address:
-//                           b.User.street +
-//                           (b.User.apartment ? ", " + b.User.apartment : "") +
-//                           ", " +
-//                           b.User.city +
-//                           (b.User.state ? ", " + b.User.state : ""),
-//                         postalCode: b.User.postalCode,
-//       }
-//     : null,
-//   availability: b.Availability
-//     ? {
-//         id: b.Availability.id,
-//         day: b.Availability.day,
-//         date: b.Availability.date,
-//         enabled: b.Availability.enabled,
-//       }
-//     : null,
-//   slot: b.Slot
-//     ? {
-//         id: b.Slot.id,
-//         startTime: b.Slot.startTime,
-//         endTime: b.Slot.endTime,
-//         isAvailable: b.Slot.isAvailable,
-//       }
-//     : null,
-// })),
-
-//         };
-//       }),
-//       storeName: storename,
-//       storeid: storeId,
-//     };
-//     formatted.services.forEach((service) => {
-//   service.availability.forEach((a) => {
-//     a.slots.forEach((s) => {
-//       s.bookings.forEach((b) => {
-//         console.log("Slot Booking User:", b.user);
-//       });
-//     });
-//   });
-//     });
-
-//     return res.json(formatted);
-//   } catch (err) {
-//     console.log("Error fetching services with bookings:", err);
-//     return res
-//       .status(500)
-//       .json({ message: "Failed to fetch services with bookings" });
-//   }
-// });
-
 router.get("/", shopify.validateAuthenticatedSession(), async (req, res) => {
   try {
     const session = res.locals.shopify.session;
@@ -622,6 +157,10 @@ router.get("/", shopify.validateAuthenticatedSession(), async (req, res) => {
         const payment_pendings = allBookings.filter(
           (b) => b.status === "pending_payment"
         ).length;
+        const completedBookings = allBookings.filter(
+          (b) => b.status === "completed"
+        ).length;
+
 
         const formatDateForFrontend = (dateStr) => {
           const date = new Date(dateStr);
@@ -672,6 +211,7 @@ router.get("/", shopify.validateAuthenticatedSession(), async (req, res) => {
           confirmedBookings,
           cancelledBookings,
           payment_pendings,
+          completedBookings,
           totalRevenue: service.totalRevenue || 0,
 
           availability: service.availabilities.map((a) => ({
@@ -1265,6 +805,45 @@ router.post("/booking/reject", async (req, res) => {
     return res.status(500).json({
       success: false,
       message: "An error occurred while rejecting the booking",
+    });
+  }
+});
+
+router.post("/booking/complete", async (req, res) => {
+      
+  try {
+    const { serviceId, bookingId } = req.body;
+
+    if (!serviceId || !bookingId) {
+      return res.status(400).json({
+        success: false,
+        message: "Missing serviceId or bookingId",
+      });
+    }
+
+    const [updatedCount] = await Booking.update(
+      { status: "completed" },
+      { where: { id: bookingId, serviceId } }
+    );
+
+    if (updatedCount === 0) {
+      return res.status(404).json({
+        success: false,
+        message: "Booking not found or already updated",
+      });
+    }
+
+    return res.status(200).json({
+      success: true,
+      message: "Booking Comeplete successfully",
+      bookingId,
+      serviceId,
+    });
+  } catch (error) {
+    console.error("Error Comeplete booking:", error);
+    return res.status(500).json({
+      success: false,
+      message: "An error occurred while Comeplete the booking",
     });
   }
 });

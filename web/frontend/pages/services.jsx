@@ -193,6 +193,57 @@ export default function HomePage() {
     setShowPendingBookingsModal(true);
   };
 
+ const handleCompleteBooking = async (bookingId, serviceId) => {
+  try {
+    const response = await fetch(`/api/services/booking/complete`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ serviceId, bookingId }),
+    });
+
+    const data = await response.json();
+    console.log("Complete booking response:", response);
+    console.log("Complete booking response JSON:", data);
+
+    if (!response.ok) throw new Error("Failed to complete booking");
+
+    // Update the services state to reflect the change
+    setServices((prev) =>
+      prev.map((service) => {
+        if (service.id === serviceId) {
+          const rejectedCount = service.rejectedBookings || 0;
+          const confirmedCount = service.confirmedBookings || 0;
+          const completedCount = service.completedBookings || 0;
+          const pendingCount = service.pendingBookings || 0;
+
+          return {
+            ...service,
+            pendingBookings: pendingCount - 1,
+            completedBookings: completedCount + 1, // increment completed
+            confirmedBookings: confirmedCount,     // keep confirmed unchanged
+            rejectedBookings: rejectedCount,       // keep rejected unchanged
+            bookings:
+              service.bookings?.map((booking) =>
+                booking.id === bookingId
+                  ? { ...booking, status: "completed" } // update to completed
+                  : booking
+              ) || [],
+          };
+        }
+        return service;
+      })
+    );
+
+    setToastMessage("Booking completed successfully!");
+    setShowToast(true);
+  } catch (error) {
+    console.error("Error completing booking:", error);
+    setToastMessage("Failed to complete booking");
+    setShowToast(true);
+  }
+};
+
+
   const handleConfirmBooking = async (bookingId, serviceId) => {
     try {
       const response = await fetch(`/api/services/booking/confirm`, {
@@ -760,6 +811,7 @@ export default function HomePage() {
         show={showBookingDetailsModal}
         onClose={() => setShowBookingDetailsModal(false)}
         service={selectedServiceBookings}
+        onCompleteBooking={handleCompleteBooking}
       />
 
       <PendingBookingsModal

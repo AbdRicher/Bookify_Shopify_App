@@ -250,37 +250,37 @@
   /* Services Grid */
   .services-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(540px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(40vw, 1fr));
   gap: 24px;
   margin-bottom: 30px;
 }
 
 /* Two cards per row - ensure equal width */
 .services-grid:has(.service-card:nth-child(2):last-child) {
-  grid-template-columns: repeat(2, minmax(540px, 1fr));
+  grid-template-columns: repeat(2, minmax(40vw, 1fr));
   justify-items: center;
 }
 
 /* Three cards - first two in row 1, third centered in row 2 */
 .services-grid:has(.service-card:nth-child(3):last-child) {
-  grid-template-columns: repeat(2, minmax(540px, 1fr));
+  grid-template-columns: repeat(2, minmax(40vw, 1fr));
 }
 
 .services-grid:has(.service-card:nth-child(3):last-child) .service-card:nth-child(3) {
   grid-column: 1 / -1;
   justify-self: center;
-  width: minmax(540px, 1fr); /* Same width constraint as others */
-  max-width: 540px; /* Same max-width as others */
+  width: minmax(40vw, 1fr); /* Same width constraint as others */
+  max-width: 40vw; /* Same max-width as others */
 }
 
 /* Single card centered */
 .services-grid:has(.service-card:only-child) {
-  grid-template-columns: minmax(540px, 500px);
+  grid-template-columns: minmax(40vw, 500px);
   justify-content: center;
 }
   .service-card {
   width: 100%; /* Ensure cards take full width of their grid cell */
-  max-width: 540px; /* Consistent maximum width */
+  max-width: 40vw; /* Consistent maximum width */
   background: #ffffff;
   border: 1px solid rgba(0, 0, 0, 0.06);
   border-radius: 20px;
@@ -835,9 +835,9 @@
 // Bookify Widget JS
 document.addEventListener("DOMContentLoaded", function () {
   // API Configuration - Update these URLs to match your backend
-  const SERVICES_LIST_URL = "http://localhost:50552/apps/customBookify/names";
-  const SERVICE_DETAIL_BASE = "http://localhost:50552/apps/customBookify";
-  const BOOKING_URL = "http://localhost:50552/apps/customBookify/booking";
+  const SERVICES_LIST_URL = "http://localhost:54434/apps/customBookify/names";
+  const SERVICE_DETAIL_BASE = "http://localhost:54434/apps/customBookify";
+  const BOOKING_URL = "http://localhost:54434/apps/customBookify/booking";
 
   // DOM Elements
   const servicesList = document.getElementById("services-list");

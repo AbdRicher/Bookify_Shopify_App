@@ -173,6 +173,10 @@ router.post("/booking", async (req, res) => {
       paymentType
     );
 
+    if(paymentType == null){
+      paymentType = "full";
+    }
+
     let shopname = res.req.headers.origin;
     shopname = shopname.replace("https://", "");
     console.log("Store name from headers:", shopname);
@@ -258,6 +262,7 @@ router.post("/booking", async (req, res) => {
       });
     }
 
+
     // 4) Create booking
     const booking = await Booking.create({
       userId: user.id,
@@ -267,6 +272,7 @@ router.post("/booking", async (req, res) => {
       bookingDate: date,
       shopid: store.id,
       status: "pending_payment",
+      paymentType: paymentType,
     });
 
     if (!store || !store.productId || !store.storeName) {
@@ -296,6 +302,7 @@ router.post("/booking", async (req, res) => {
     if (advancePayment && paymentType === "advance") {
       servicePrice = advancePaymentPrice;
     }
+  
 
     // 6) Create a NEW variant
     const variant = new shopify.api.rest.Variant({ session });
@@ -314,6 +321,7 @@ router.post("/booking", async (req, res) => {
     // 7) persist variant info in booking
     booking.variantId = variant.id;
     booking.price = servicePrice;
+    booking.isAdvancePayment = advancePayment;
     await booking.save();
 
     // 8) mark slot unavailable locally

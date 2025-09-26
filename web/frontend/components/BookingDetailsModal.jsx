@@ -1,5 +1,5 @@
-import { Modal, Text, Badge } from "@shopify/polaris";
-const BookingDetailsModal = ({ show, onClose, service }) => {
+import { Modal, Text, Badge, Button } from "@shopify/polaris";
+const BookingDetailsModal = ({ show, onClose, service , onCompleteBooking}) => {
   if (!service || !service.bookings) return null;
 
   const getStatusBadge = (status) => {
@@ -9,6 +9,7 @@ const BookingDetailsModal = ({ show, onClose, service }) => {
       // rejected: { status: "critical", children: "Rejected" },
       pending_payment: { status: "warning", children: "Pending Pay" },
       cancelled: { status: "critical", children: "Cancelled" },
+      completed: { status: "success", children: "Completed" },
     };
     return <Badge {...statusMap[status]} />;
   };
@@ -30,7 +31,7 @@ const BookingDetailsModal = ({ show, onClose, service }) => {
     <div
       style={{
         display: "grid",
-        gridTemplateColumns: "repeat(4, 1fr)",
+        gridTemplateColumns: "repeat(5, 1fr)",
         gap: "16px",
         padding: "16px",
         backgroundColor: "#f6f6f7",
@@ -43,6 +44,16 @@ const BookingDetailsModal = ({ show, onClose, service }) => {
         </Text>
         <Text variant="bodySm" as="p" color="subdued">
           Total Bookings
+        </Text>
+      </div>
+      <div style={{ textAlign: "center" }}>
+        <Text variant="headingLg" as="p" color="success">
+          {service.completedBookings ||
+            service.bookings?.filter((b) => b.status === "completed").length ||
+            0}
+        </Text>
+        <Text variant="bodySm" as="p" color="subdued">
+          Completed
         </Text>
       </div>
       <div style={{ textAlign: "center" }}>
@@ -181,6 +192,31 @@ const BookingDetailsModal = ({ show, onClose, service }) => {
               </Text>
             </div>
           </div>
+          
+
+
+{/* Action Buttons */}
+<div
+  style={{
+    display: "flex",
+    gap: "12px",
+    justifyContent: "flex-end",
+    marginTop: "16px",
+  }}
+>
+  {booking.status === "confirmed" && (   // ✅ only show for confirmed bookings
+    <Button
+      style={{ backgroundColor: "#5dd7fc" }}
+      onClick={() => onCompleteBooking(booking.id, service.id)}
+      variant="primary"
+    >
+      Complete Booking
+    </Button>
+  )}
+</div>
+
+
+          
         </div>
       ))}
     </div>

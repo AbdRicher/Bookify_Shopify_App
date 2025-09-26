@@ -114,10 +114,10 @@ const ServiceCard = ({
   onClick={() => onViewPendingBookings(service)}
 >
   <Text variant="headingMd" as="p" color={service.pendingBookings > 0 ? "warning" : "subdued"}>
-    {service.pendingBookings + service.payment_pendings}
+    {service.payment_pendings}
   </Text>
   <Text variant="bodySm" as="p" color="subdued">
-    {(service.pendingBookings > 0 || service.payment_pendings > 0) ? "Pending Requests (Click to View)" : "Pending Requests"}
+    {(service.payment_pendings > 0) ? "Payment Pending Requests (Click to View)" : "Payment Pending Requests"}
   </Text>
 </div>
         </div>
