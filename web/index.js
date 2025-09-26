@@ -9,7 +9,7 @@ import cors from "cors";
 import slotsmanager from "./routes/slotsmanager.js";
 import bookifyRouter from "./routes/Extension_Apis/bookifyen.js";
 import servicesRouter from "./routes/services.js";
-import  officemanager from "./routes/officemanager.js"
+import officemanager from "./routes/officemanager.js"
 // import bookingstatus from "./routes/bookingstatus.js"
 
 // Shopify and service imports
@@ -18,7 +18,7 @@ import bodyParser from "body-parser";
 import productCreator from "./product-creator.js";
 import PrivacyWebhookHandlers from "./privacy.js";
 import db from "./models/index.js";
-import webhooksRouter from "./routes/webhooks/webhooks.js";
+
 
 
 
@@ -32,7 +32,7 @@ app.use(cors());
 app.use(
   "/api/webhooks",
   bodyParser.raw({ type: "application/json" }),
-  webhooksRouter
+
 );
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
