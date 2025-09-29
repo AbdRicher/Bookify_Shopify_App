@@ -30,9 +30,10 @@
 // }
 
 
-import { BrowserRouter } from "react-router-dom";
-import { useTranslation } from "react-i18next";
-import Routes from "./Routes";
+import { BrowserRouter, Link } from "react-router-dom"
+import { useTranslation } from "react-i18next"
+import { NavMenu } from "@shopify/app-bridge-react"
+import Routes from "./Routes"
 import { QueryProvider, PolarisProvider } from "./components";
 
 export default function App() {
