@@ -1,6 +1,6 @@
 import { useCallback } from "react";
-import { AppProvider } from "@shopify/polaris";
-import { AppBridgeProvider } from "@shopify/app-bridge-react"; // ✅ FIXED
+import { AppProvider as PolarisAppProvider } from "@shopify/polaris";
+import { Provider as AppBridgeProvider } from "@shopify/app-bridge-react"; // ✅ FIXED
 import "@shopify/polaris/build/esm/styles.css";
 import { getPolarisTranslations } from "../../utils/i18nUtils";
 import { useNavigate } from "react-router-dom";
@@ -27,37 +27,40 @@ function AppBridgeLink({ url, children, external, ...rest }) {
 }
 
 /**
- * Sets up the AppProvider from Polaris with App Bridge integration.
+ * Sets up the Polaris + App Bridge providers
  */
 export function PolarisProvider({ children }) {
   const translations = getPolarisTranslations();
 
-  // Get host from URL query parameters
   const host = new URLSearchParams(window.location.search).get("host");
 
-  // App Bridge configuration
   const appBridgeConfig = {
-    apiKey: process.env.SHOPIFY_API_KEY,
-    host: host,
+    apiKey:process.env.SHOPIFY_API_KEY,
+    host,
     forceRedirect: true,
   };
 
-  console.log("Log in the AppBridgeProvider.jsx see it load the API key",process.env.SHOPIFY_API_KEY)
+  console.log(
+    "App Bridge config:",
+    appBridgeConfig.apiKey,
+    "host:",
+    host
+  );
 
   if (!appBridgeConfig.apiKey) {
-    console.error("VITE_SHOPIFY_API_KEY is not set in environment variables");
     return (
       <div style={{ padding: "20px", color: "red" }}>
-        Error: Shopify API Key not configured. Please check your environment variables.
+        Error: Shopify API Key not configured. Please check your
+        environment variables.
       </div>
     );
   }
 
   return (
     <AppBridgeProvider config={appBridgeConfig}>
-      <AppProvider i18n={translations} linkComponent={AppBridgeLink}>
+      <PolarisAppProvider i18n={translations} linkComponent={AppBridgeLink}>
         {children}
-      </AppProvider>
+      </PolarisAppProvider>
     </AppBridgeProvider>
   );
 }
