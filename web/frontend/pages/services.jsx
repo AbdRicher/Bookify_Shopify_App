@@ -15,7 +15,7 @@ import {
   Frame,
   Portal,
 } from "@shopify/polaris";
-import { PagePlusMajor } from "@shopify/polaris-icons";
+import { FileIcon } from "@shopify/polaris-icons";
 
 import ServiceCard from "../components/ServiceCard";
 import ServiceFormModal from "../components/ServiceFormModal";
@@ -585,7 +585,7 @@ export default function HomePage() {
         title="Services"
         primaryAction={{
           content: "Create Service",
-          icon: PagePlusMajor,
+          icon: FileIcon,
           onAction: () => {
             resetForm();
             setShowServiceModal(true);
@@ -627,7 +627,7 @@ export default function HomePage() {
                         resetForm();
                         setShowServiceModal(true);
                       }}
-                      icon={PagePlusMajor}
+                      icon={FileIcon}
                     >
                       Create Your First Service
                     </Button>

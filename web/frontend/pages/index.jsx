@@ -17,7 +17,6 @@ import {
   Select,
   Checkbox,
   Toast,
-  VerticalStack,
   Divider,
   Frame,
   Popover,
@@ -25,13 +24,20 @@ import {
   Portal,
 } from "@shopify/polaris"
 import {
-  CalendarMajor,
-  PagePlusMajor,
-  EditMajor,
-  DeleteMajor,
-  ViewMajor,
-  NotificationMajor,
-  ChevronRightMinor,
+
+  CalendarIcon,
+  FileIcon,
+  EditIcon,
+  DeleteIcon,
+  
+// ViewIcon,
+//   NotificationIcon,
+//   ChevronRightIcon,
+
+
+  ViewIcon,
+  NotificationIcon,
+  ChevronRightIcon,
 } from "@shopify/polaris-icons"
 import OfficeHoursManager from "../components/officetimings"
 import { useAuthenticatedFetch } from "../hooks";
@@ -420,7 +426,7 @@ export default function HomePage() {
         <div style={{ padding: "20px" }}>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "20px" }}>
             <Text variant="headingMd" as="h2">Services Management</Text>
-            <Button variant="primary" onClick={() => setShowServiceModal(true)} icon={PagePlusMajor}>
+            <Button variant="primary" onClick={() => setShowServiceModal(true)} icon={FileIcon}>
               Create Service
             </Button>
           </div>
@@ -433,7 +439,7 @@ export default function HomePage() {
                   Create your first service to start accepting bookings
                 </Text>
                 <div style={{ marginTop: "16px" }}>
-                  <Button variant="primary" onClick={() => setShowServiceModal(true)} icon={PagePlusMajor}>
+                  <Button variant="primary" onClick={() => setShowServiceModal(true)} icon={FileIcon}>
                     Create Your First Service
                   </Button>
                 </div>
@@ -532,13 +538,13 @@ export default function HomePage() {
                     {/* Action Buttons */}
                     <div style={{ marginTop: "16px" }}>
                       <ButtonGroup>
-                        <Button onClick={() => handleViewServiceDetails(service)} icon={ViewMajor}>
+                        <Button onClick={() => handleViewServiceDetails(service)} icon={ViewIcon}>
                           View Details
                         </Button>
-                        <Button onClick={() => handleEditService(service)} icon={EditMajor}>
+                        <Button onClick={() => handleEditService(service)} icon={EditIcon}>
                           Edit
                         </Button>
-                        <Button tone="critical" onClick={() => handleDeleteService(service.id)} icon={DeleteMajor}>
+                        <Button tone="critical" onClick={() => handleDeleteService(service.id)} icon={DeleteIcon}>
                           Delete
                         </Button>
                       </ButtonGroup>
@@ -624,7 +630,7 @@ export default function HomePage() {
           <div style={{ padding: "20px", textAlign: "center", minHeight: "400px" }}>
             <Text variant="headingMd" as="h2">Calendar View</Text>
             <div style={{ marginTop: "40px" }}>
-              <Icon source={CalendarMajor} tone="base" />
+              <Icon source={CalendarIcon} tone="base" />
               <Text variant="bodyMd" as="p" color="subdued">
                 Calendar integration coming soon...
               </Text>
@@ -1004,7 +1010,7 @@ export default function HomePage() {
   const activator = (
     <Button
       onClick={() => setShowNotificationsPopover(!showNotificationsPopover)}
-      icon={NotificationMajor}
+      icon={NotificationIcon}
       accessibilityLabel="Notifications"
       badge={notifications.length > 0 ? notifications.length : undefined}
     />
