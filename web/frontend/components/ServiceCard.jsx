@@ -1,5 +1,5 @@
 import { LegacyCard, Button, Badge, Text, ButtonGroup, Divider, Icon } from "@shopify/polaris";
-import { EditMajor, DeleteMajor, ChevronRightMinor } from "@shopify/polaris-icons";
+import { EditIcon, DeleteIcon, ChevronRightIcon } from "@shopify/polaris-icons";
 
 
 const ServiceCard = ({ 
@@ -197,7 +197,7 @@ const ServiceCard = ({
                 <Badge status="success">
   {daySchedule.slots.filter(slot => slot.isAvailable === true).length} available
 </Badge>
-                <Icon source={ChevronRightMinor} />
+                <Icon source={ChevronRightIcon} />
               </div>
             </div>
           </div>
@@ -239,8 +239,8 @@ const ServiceCard = ({
         alignItems: "center",
       }}>
         <ButtonGroup>
-          <Button onClick={() => onEdit(service)} icon={EditMajor}>Edit</Button>
-          {/* <Button tone="critical" onClick={() => onDelete(service.id)} icon={DeleteMajor}>
+          <Button onClick={() => onEdit(service)} icon={EditIcon}>Edit</Button>
+          {/* <Button tone="critical" onClick={() => onDelete(service.id)} icon={DeleteIcon}>
             Delete
           </Button> */}
           <Button
