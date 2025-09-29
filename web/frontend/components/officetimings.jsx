@@ -7,7 +7,7 @@ import {
   TextField,
   Button,
   Select,
-  VerticalStack,
+  LegacyStack,
   Box,
   Checkbox,
 } from "@shopify/polaris";
@@ -116,7 +116,7 @@ export default function OfficeHoursManager() {
         <Layout.Section>
              
           <LegacyCard>
-            <VerticalStack
+            <LegacyStack
               gap="6"
               style={{
                 padding: "32px",
@@ -230,7 +230,7 @@ export default function OfficeHoursManager() {
                   Save Weekly Office Hours
                 </Button>
               </div>
-            </VerticalStack>
+            </LegacyStack>
           </LegacyCard>
         </Layout.Section>
       </Layout>
