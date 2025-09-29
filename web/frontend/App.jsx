@@ -1,8 +1,8 @@
+import { HashRouter } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { NavMenu } from "@shopify/app-bridge-react";
 import Routes from "./Routes";
 import { QueryProvider, PolarisProvider } from "./components";
-import { RouterProvider } from "@shopify/app-bridge-react";
 
 export default function App() {
   console.log("app main file called");
@@ -15,8 +15,8 @@ export default function App() {
 
   return (
     <PolarisProvider>
-      {/* ✅ Replace BrowserRouter with RouterProvider */}
-      <RouterProvider>
+      {/* ✅ Replace BrowserRouter with HashRouter */}
+      <HashRouter>
         <QueryProvider>
           <NavMenu>
             <a href="/" rel="home">
@@ -26,7 +26,7 @@ export default function App() {
           </NavMenu>
           <Routes pages={pages} />
         </QueryProvider>
-      </RouterProvider>
+      </HashRouter>
     </PolarisProvider>
   );
 }
