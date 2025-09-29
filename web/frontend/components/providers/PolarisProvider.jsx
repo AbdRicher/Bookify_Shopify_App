@@ -6,11 +6,6 @@ import { useNavigate } from "react-router-dom";
 
 const VITE_SHOPIFY_API_KEY = "eebde75a5af1051a11d3a134bfa5837b";
 
-// Debug: Log what's available in the package
-console.log("AppBridgeReact exports:", Object.keys(AppBridgeReact));
-console.log("AppProvider:", AppBridgeReact.AppProvider);
-console.log("Provider:", AppBridgeReact.Provider);
-
 function AppBridgeLink({ url, children, external, ...rest }) {
   const navigate = useNavigate();
   const handleClick = useCallback(() => {
