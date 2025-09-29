@@ -49,7 +49,7 @@ const STATIC_PATH = process.env.NODE_ENV === "production"
 // app.use("/api/webhooks", webhooksRouter);
 app.use("/api/officetiming",officemanager)
 app.use("/api/slotsmanager",slotsmanager)
-app.use("/api/services",shopify.validateAuthenticatedSession(), servicesRouter);
+app.use("/api/services", servicesRouter); //shopify.validateAuthenticatedSession(),
 app.use("/apps/customBookify", bookifyRouter);
 // app.use("/api/bookingstatus",bookingstatus);
 
