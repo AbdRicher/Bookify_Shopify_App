@@ -21,7 +21,7 @@ import ServiceCard from "../components/ServiceCard";
 import ServiceFormModal from "../components/ServiceFormModal";
 import BookingDetailsModal from "../components/BookingDetailsModal";
 import PendingBookingsModal from "../components/PendingBookingsModal";
-
+import { useAuthenticatedFetch } from "../hooks/useAuthenticatedFetch.js";
 const getStatusBadge = (status) => {
   const statusMap = {
     confirmed: { status: "success", children: "Confirmed" },
@@ -72,6 +72,7 @@ const getDefaultAvailability = () => ({
 });
 
 export default function HomePage() {
+    const fetch = useAuthenticatedFetch();
   // Add ref for MultiDatePicker
   const datePickerRef = useRef();
 

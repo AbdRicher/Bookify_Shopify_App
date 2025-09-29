@@ -34,7 +34,7 @@ import {
   ChevronRightMinor,
 } from "@shopify/polaris-icons"
 import OfficeHoursManager from "../components/officetimings"
-
+import { useAuthenticatedFetch } from "../hooks/useAuthenticatedFetch.js"
 // Helper functions
 const timeToMinutes = (timeString) => {
   if (!timeString) return 0
@@ -49,6 +49,8 @@ const minutesToTime = (totalMinutes) => {
 }
 
 export default function HomePage() {
+
+  const fetch = useAuthenticatedFetch();
   // Core state
   const [activeTab, setActiveTab] = useState(0)
   const [services, setServices] = useState([])
