@@ -73,13 +73,7 @@ const STATIC_PATH = process.env.NODE_ENV === "production"
   ? `${process.cwd()}/frontend/dist` 
   : `${process.cwd()}/frontend/`;
 
-// API Routes (before Shopify auth middleware)
-app.use("/api/officetiming", officemanager);
-app.use("/api/slotsmanager", slotsmanager);
-app.use("/api/services", servicesRouter);
-app.use("/apps/customBookify", bookifyRouter);
-
-// Shopify authentication routes
+// Shopify authentication routes (must come first)
 app.get(shopify.config.auth.path, shopify.auth.begin());
 app.get(
   shopify.config.auth.callbackPath,
@@ -125,7 +119,13 @@ app.post(
   shopify.processWebhooks({ webhookHandlers: PrivacyWebhookHandlers })
 );
 
-// Protected API routes (require Shopify authentication)
+// Public API Routes (no authentication required)
+app.use("/api/officetiming", officemanager);
+app.use("/api/slotsmanager", slotsmanager);
+app.use("/api/services", servicesRouter);
+app.use("/apps/customBookify", bookifyRouter);
+
+// Protected API routes (require Shopify authentication) - must come after public routes
 app.use("/api/*", shopify.validateAuthenticatedSession());
 
 // Product count endpoint
