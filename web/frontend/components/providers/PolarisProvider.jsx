@@ -1,6 +1,6 @@
 import { useCallback } from "react";
 import { AppProvider } from "@shopify/polaris";
-import { Provider as AppBridgeProvider } from "@shopify/app-bridge-react";
+import { AppBridgeProvider } from "@shopify/app-bridge-react"; // ✅ FIXED
 import "@shopify/polaris/build/esm/styles.css";
 import { getPolarisTranslations } from "../../utils/i18nUtils";
 import { useNavigate } from "react-router-dom";
@@ -42,7 +42,6 @@ export function PolarisProvider({ children }) {
     forceRedirect: true,
   };
 
-  // Only render if we have the required config
   if (!appBridgeConfig.apiKey) {
     console.error("VITE_SHOPIFY_API_KEY is not set in environment variables");
     return (
