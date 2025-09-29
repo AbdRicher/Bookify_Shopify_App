@@ -72,7 +72,7 @@ const getDefaultAvailability = () => ({
 });
 
 export default function HomePage() {
-    const fetch = useAuthenticatedFetch();
+    const authfetch = useAuthenticatedFetch();
   // Add ref for MultiDatePicker
   const datePickerRef = useRef();
 
@@ -123,7 +123,7 @@ export default function HomePage() {
   const fetchServices = async () => {
     setIsRefreshing(true);
     try {
-      const res = await fetch("/api/services", {
+      const res = await authfetch("/api/services", {
         method: "GET",
         headers: { "Content-Type": "application/json" },
       });
@@ -197,7 +197,7 @@ export default function HomePage() {
 
  const handleCompleteBooking = async (bookingId, serviceId) => {
   try {
-    const response = await fetch(`/api/services/booking/complete`, {
+    const response = await authfetch(`/api/services/booking/complete`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ serviceId, bookingId }),
@@ -248,7 +248,7 @@ export default function HomePage() {
 
   const handleConfirmBooking = async (bookingId, serviceId) => {
     try {
-      const response = await fetch(`/api/services/booking/confirm`, {
+      const response = await authfetch(`/api/services/booking/confirm`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ serviceId, bookingId }),
@@ -294,7 +294,7 @@ export default function HomePage() {
 
   const handleRejectBooking = async (bookingId, serviceId) => {
     try {
-      const response = await fetch(`/api/services/booking/reject`, {
+      const response = await authfetch(`/api/services/booking/reject`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ serviceId, bookingId }),
@@ -405,14 +405,14 @@ export default function HomePage() {
       let response;
 
       if (editingService) {
-        response = await fetch(`/api/services/${editingService.id}`, {
+        response = await authfetch(`/api/services/${editingService.id}`, {
           method: "PUT",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(serviceData),
         });
       } else {
         // Updated endpoint name from /api/servicecreate to /api/createservice
-        response = await fetch("/api/services/makeservice", {
+        response = await authfetch("/api/services/makeservice", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(serviceData),
@@ -492,7 +492,7 @@ export default function HomePage() {
 
   const handleDeleteService = async (serviceId) => {
     try {
-      const res = await fetch(`/api/services/${serviceId}`, {
+      const res = await authfetch(`/api/services/${serviceId}`, {
         method: "DELETE",
       });
 
