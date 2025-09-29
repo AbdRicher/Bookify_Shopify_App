@@ -35,7 +35,7 @@ export function PolarisProvider({ children }) {
   const host = new URLSearchParams(window.location.search).get("host");
 
   const appBridgeConfig = {
-    apiKey:process.env.SHOPIFY_API_KEY,
+    apiKey:process.env.VITE_SHOPIFY_API_KEY,
     host,
     forceRedirect: true,
   };
