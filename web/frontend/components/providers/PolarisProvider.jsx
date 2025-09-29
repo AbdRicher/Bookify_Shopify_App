@@ -5,6 +5,8 @@ import "@shopify/polaris/build/esm/styles.css";
 import { getPolarisTranslations } from "../../utils/i18nUtils";
 import { useNavigate } from "react-router-dom";
 
+var VITE_SHOPIFY_API_KEY = "eebde75a5af1051a11d3a134bfa5837b";
+
 function AppBridgeLink({ url, children, external, ...rest }) {
   const navigate = useNavigate();
   const handleClick = useCallback(() => navigate(url), [url]);
@@ -35,7 +37,7 @@ export function PolarisProvider({ children }) {
   const host = new URLSearchParams(window.location.search).get("host");
 
   const appBridgeConfig = {
-    apiKey:process.env.VITE_SHOPIFY_API_KEY,
+    apiKey:VITE_SHOPIFY_API_KEY,
     host,
     forceRedirect: true,
   };
