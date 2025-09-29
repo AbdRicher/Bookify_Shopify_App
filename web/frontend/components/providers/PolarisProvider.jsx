@@ -1,11 +1,15 @@
 import { useCallback } from "react";
 import { AppProvider as PolarisAppProvider } from "@shopify/polaris";
-import { AppProvider as AppBridgeProvider } from "@shopify/app-bridge-react";
 import "@shopify/polaris/build/esm/styles.css";
 import { getPolarisTranslations } from "../../utils/i18nUtils";
 import { useNavigate } from "react-router-dom";
 
 const VITE_SHOPIFY_API_KEY = "eebde75a5af1051a11d3a134bfa5837b";
+
+// Debug: Log what's available in the package
+console.log("AppBridgeReact exports:", Object.keys(AppBridgeReact));
+console.log("AppProvider:", AppBridgeReact.AppProvider);
+console.log("Provider:", AppBridgeReact.Provider);
 
 function AppBridgeLink({ url, children, external, ...rest }) {
   const navigate = useNavigate();
@@ -31,7 +35,8 @@ function AppBridgeLink({ url, children, external, ...rest }) {
 }
 
 /**
- * Sets up the Polaris + App Bridge providers
+ * Sets up the Polaris provider WITHOUT App Bridge Provider
+ * For @shopify/app-bridge-react@3.7.7, the provider may be set up differently
  */
 export function PolarisProvider({ children }) {
   const translations = getPolarisTranslations();
@@ -46,30 +51,20 @@ export function PolarisProvider({ children }) {
     );
   }
 
-  // Validate Host
-  if (!host) {
-    return (
-      <div style={{ padding: "20px", color: "red" }}>
-        Error: Missing required 'host' parameter. This app must be loaded within Shopify Admin.
-        <br />
-        <small>Current URL: {window.location.href}</small>
-      </div>
-    );
-  }
+  console.log("Polaris Provider initialized with host:", host);
 
-  const appBridgeConfig = {
+  const polarisConfig = {
     apiKey: VITE_SHOPIFY_API_KEY,
     host: host,
     forceRedirect: true,
   };
 
-  console.log("App Bridge config:", appBridgeConfig.apiKey, "host:", host);
-
   return (
-    <AppBridgeProvider config={appBridgeConfig}>
-      <PolarisAppProvider i18n={translations} linkComponent={AppBridgeLink}>
-        {children}
-      </PolarisAppProvider>
-    </AppBridgeProvider>
+    <PolarisAppProvider 
+      i18n={translations} 
+      linkComponent={AppBridgeLink}
+    >
+      {children}
+    </PolarisAppProvider>
   );
 }
