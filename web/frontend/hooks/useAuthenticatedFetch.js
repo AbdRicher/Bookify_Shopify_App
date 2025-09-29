@@ -1,18 +1,19 @@
 import { useAppBridge } from "@shopify/app-bridge-react";
 import { getSessionToken } from "@shopify/app-bridge/utilities";
+import { Redirect } from "@shopify/app-bridge/actions";
 
 /**
  * A hook that returns an auth-aware fetch function.
- * Compatible with Shopify App Bridge 3.x and deployment environments
+ * This matches the browser's fetch API and adds Shopify authentication.
  */
 export function useAuthenticatedFetch() {
   const app = useAppBridge();
 
   return async (uri, options = {}) => {
     try {
-      // Get session token from App Bridge
+      // Get the session token from App Bridge
       const token = await getSessionToken(app);
-      
+
       // Prepare headers with authorization
       const headers = {
         "Content-Type": "application/json",
@@ -26,15 +27,15 @@ export function useAuthenticatedFetch() {
         headers,
       });
 
-      // Check for reauthorization requirements
+      // Check if reauthorization is needed
       checkHeadersForReauthorization(response.headers, app);
 
       return response;
     } catch (error) {
       console.error("Authenticated fetch error:", error);
       
-      // If it's a token error, try to redirect to auth
-      if (error.message?.includes("token") || error.message?.includes("auth")) {
+      // If token error, redirect to auth
+      if (error.message && error.message.includes("getSessionToken")) {
         redirectToAuth(app);
       }
       
@@ -44,14 +45,12 @@ export function useAuthenticatedFetch() {
 }
 
 /**
- * Check if reauthorization is needed based on response headers
+ * Check response headers for reauthorization requirement
  */
 function checkHeadersForReauthorization(headers, app) {
-  const reauthorizeHeader = headers.get("X-Shopify-API-Request-Failure-Reauthorize");
-  
-  if (reauthorizeHeader === "1") {
-    const authUrlHeader = 
-      headers.get("X-Shopify-API-Request-Failure-Reauthorize-Url") || 
+  if (headers.get("X-Shopify-API-Request-Failure-Reauthorize") === "1") {
+    const authUrlHeader =
+      headers.get("X-Shopify-API-Request-Failure-Reauthorize-Url") ||
       "/api/auth";
 
     redirectToAuth(app, authUrlHeader);
@@ -62,21 +61,14 @@ function checkHeadersForReauthorization(headers, app) {
  * Redirect to authentication URL
  */
 function redirectToAuth(app, authUrl = "/api/auth") {
-  const normalizedUrl = authUrl.startsWith("/")
-    ? `${window.location.origin}${authUrl}`
+  const fullAuthUrl = authUrl.startsWith("/")
+    ? `https://${window.location.host}${authUrl}`
     : authUrl;
 
-  // Use app bridge redirect for embedded apps
-  if (app && window.top !== window.self) {
-    // Embedded app - use App Bridge redirect
-    app.dispatch({
-      type: "APP::REDIRECT::REMOTE",
-      payload: {
-        url: normalizedUrl,
-      },
-    });
+  if (app) {
+    const redirect = Redirect.create(app);
+    redirect.dispatch(Redirect.Action.REMOTE, fullAuthUrl);
   } else {
-    // Standalone app - use regular redirect
-    window.location.href = normalizedUrl;
+    window.location.href = fullAuthUrl;
   }
 }
