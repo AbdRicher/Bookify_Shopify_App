@@ -21,7 +21,7 @@ import ServiceCard from "../components/ServiceCard";
 import ServiceFormModal from "../components/ServiceFormModal";
 import BookingDetailsModal from "../components/BookingDetailsModal";
 import PendingBookingsModal from "../components/PendingBookingsModal";
-import { useAuthenticatedFetch } from "../hooks/useAuthenticatedFetch.js";
+import { useAuthenticatedFetch } from "../hooks";
 const getStatusBadge = (status) => {
   const statusMap = {
     confirmed: { status: "success", children: "Confirmed" },

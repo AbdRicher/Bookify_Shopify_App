@@ -34,7 +34,7 @@ import {
   ChevronRightMinor,
 } from "@shopify/polaris-icons"
 import OfficeHoursManager from "../components/officetimings"
-import { useAuthenticatedFetch } from "../hooks/useAuthenticatedFetch.js"
+import { useAuthenticatedFetch } from "../hooks";
 // Helper functions
 const timeToMinutes = (timeString) => {
   if (!timeString) return 0
