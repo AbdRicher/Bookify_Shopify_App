@@ -24,8 +24,15 @@ const app = express();
 
 // CORS configuration for embedded apps
 app.use(cors({
-  origin: /.*\.shopify\.com$/,
-  credentials: true
+  origin: [
+    /.*\.shopify\.com$/,
+    /.*\.onrender\.com$/,
+    'http://localhost:3000',
+    'https://localhost:3000'
+  ],
+  credentials: true,
+  methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
+  allowedHeaders: ['Content-Type', 'Authorization', 'X-Requested-With']
 }));
 
 // Cookie parser middleware
@@ -119,14 +126,53 @@ app.post(
   shopify.processWebhooks({ webhookHandlers: PrivacyWebhookHandlers })
 );
 
-// Public API Routes (no authentication required)
-app.use("/api/officetiming", officemanager);
-app.use("/api/slotsmanager", slotsmanager);
-app.use("/api/services", servicesRouter);
-app.use("/apps/customBookify", bookifyRouter);
+// Test route to verify public access works
+app.get("/api/test", (req, res) => {
+  console.log("Test route accessed successfully");
+  res.json({ message: "Public API test successful", timestamp: new Date().toISOString() });
+});
 
-// Protected API routes (require Shopify authentication) - must come after public routes
-app.use("/api/*", shopify.validateAuthenticatedSession());
+// Public API Routes (no authentication required) - Add logging
+app.use("/api/officetiming", (req, res, next) => {
+  console.log("Accessing /api/officetiming");
+  next();
+}, officemanager);
+
+app.use("/api/slotsmanager", (req, res, next) => {
+  console.log("Accessing /api/slotsmanager");
+  next();
+}, slotsmanager);
+
+app.use("/api/services", (req, res, next) => {
+  console.log("Accessing /api/services - should be public");
+  next();
+}, servicesRouter);
+
+app.use("/apps/customBookify", (req, res, next) => {
+  console.log("Accessing /apps/customBookify");
+  next();
+}, bookifyRouter);
+
+// Protected API routes with exclusions
+app.use("/api/*", (req, res, next) => {
+  // Define public API routes that don't need authentication
+  const publicRoutes = [
+    '/api/services',
+    '/api/officetiming', 
+    '/api/slotsmanager'
+  ];
+  
+  // Check if the current path starts with any public route
+  const isPublicRoute = publicRoutes.some(route => req.path.startsWith(route));
+  
+  if (isPublicRoute) {
+    console.log(`Public route accessed: ${req.path} - skipping auth`);
+    return next();
+  }
+  
+  console.log(`Protected route accessed: ${req.path} - requiring auth`);
+  return shopify.validateAuthenticatedSession()(req, res, next);
+});
 
 // Product count endpoint
 app.get("/api/products/count", async (_req, res) => {
