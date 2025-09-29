@@ -37,10 +37,12 @@ export function PolarisProvider({ children }) {
 
   // App Bridge configuration
   const appBridgeConfig = {
-    apiKey: import.meta.env.VITE_SHOPIFY_API_KEY || process.env.SHOPIFY_API_KEY,
+    apiKey: process.env.SHOPIFY_API_KEY,
     host: host,
     forceRedirect: true,
   };
+
+  console.log("Log in the AppBridgeProvider.jsx see it load the API key",process.env.SHOPIFY_API_KEY)
 
   if (!appBridgeConfig.apiKey) {
     console.error("VITE_SHOPIFY_API_KEY is not set in environment variables");
