@@ -28,6 +28,10 @@ const app = express();
 
   
 app.use(cors());
+app.use((req, res, next) => {
+  res.header('Set-Cookie', 'SameSite=None; Secure');
+  next();
+});
 
 app.use(
   "/api/webhooks",
