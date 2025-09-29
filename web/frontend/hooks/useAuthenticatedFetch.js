@@ -1,42 +1,82 @@
-import { authenticatedFetch } from "@shopify/app-bridge-utils";
 import { useAppBridge } from "@shopify/app-bridge-react";
-import { Redirect } from "@shopify/app-bridge/actions";
+import { getSessionToken } from "@shopify/app-bridge/utilities";
 
 /**
  * A hook that returns an auth-aware fetch function.
- * @desc The returned fetch function that matches the browser's fetch API
- * See: https://developer.mozilla.org/en-US/docs/Web/API/Fetch_API
- * It will provide the following functionality:
- *
- * 1. Add a `X-Shopify-Access-Token` header to the request.
- * 2. Check response for `X-Shopify-API-Request-Failure-Reauthorize` header.
- * 3. Redirect the user to the reauthorization URL if the header is present.
- *
- * @returns {Function} fetch function
+ * Compatible with Shopify App Bridge 3.x and deployment environments
  */
 export function useAuthenticatedFetch() {
   const app = useAppBridge();
-  const fetchFunction = authenticatedFetch(app);
 
-  return async (uri, options) => {
-    const response = await fetchFunction(uri, options);
-    checkHeadersForReauthorization(response.headers, app);
-    return response;
+  return async (uri, options = {}) => {
+    try {
+      // Get session token from App Bridge
+      const token = await getSessionToken(app);
+      
+      // Prepare headers with authorization
+      const headers = {
+        "Content-Type": "application/json",
+        ...options.headers,
+        Authorization: `Bearer ${token}`,
+      };
+
+      // Make the authenticated request
+      const response = await fetch(uri, {
+        ...options,
+        headers,
+      });
+
+      // Check for reauthorization requirements
+      checkHeadersForReauthorization(response.headers, app);
+
+      return response;
+    } catch (error) {
+      console.error("Authenticated fetch error:", error);
+      
+      // If it's a token error, try to redirect to auth
+      if (error.message?.includes("token") || error.message?.includes("auth")) {
+        redirectToAuth(app);
+      }
+      
+      throw error;
+    }
   };
 }
 
+/**
+ * Check if reauthorization is needed based on response headers
+ */
 function checkHeadersForReauthorization(headers, app) {
-  if (headers.get("X-Shopify-API-Request-Failure-Reauthorize") === "1") {
-    const authUrlHeader =
-      headers.get("X-Shopify-API-Request-Failure-Reauthorize-Url") ||
-      `/api/auth`;
+  const reauthorizeHeader = headers.get("X-Shopify-API-Request-Failure-Reauthorize");
+  
+  if (reauthorizeHeader === "1") {
+    const authUrlHeader = 
+      headers.get("X-Shopify-API-Request-Failure-Reauthorize-Url") || 
+      "/api/auth";
 
-    const redirect = Redirect.create(app);
-    redirect.dispatch(
-      Redirect.Action.REMOTE,
-      authUrlHeader.startsWith("/")
-        ? `https://${window.location.host}${authUrlHeader}`
-        : authUrlHeader
-    );
+    redirectToAuth(app, authUrlHeader);
+  }
+}
+
+/**
+ * Redirect to authentication URL
+ */
+function redirectToAuth(app, authUrl = "/api/auth") {
+  const normalizedUrl = authUrl.startsWith("/")
+    ? `${window.location.origin}${authUrl}`
+    : authUrl;
+
+  // Use app bridge redirect for embedded apps
+  if (app && window.top !== window.self) {
+    // Embedded app - use App Bridge redirect
+    app.dispatch({
+      type: "APP::REDIRECT::REMOTE",
+      payload: {
+        url: normalizedUrl,
+      },
+    });
+  } else {
+    // Standalone app - use regular redirect
+    window.location.href = normalizedUrl;
   }
 }
