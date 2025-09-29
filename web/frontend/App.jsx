@@ -1,30 +1,32 @@
-import { BrowserRouter, Link } from "react-router-dom"
-import { useTranslation } from "react-i18next"
-import { NavMenu } from "@shopify/app-bridge-react"
-import Routes from "./Routes"
-import { QueryProvider, PolarisProvider } from "./components"
+import { useTranslation } from "react-i18next";
+import { NavMenu } from "@shopify/app-bridge-react";
+import Routes from "./Routes";
+import { QueryProvider, PolarisProvider } from "./components";
+import { RouterProvider } from "@shopify/app-bridge-react";
 
 export default function App() {
-  console.log("app min file clled")
-  // Any .tsx or .jsx files in /pages will become a route
-  // See documentation for <Routes /> for more info
+  console.log("app main file called");
+
   const pages = import.meta.glob("./pages/**/!(*.test.[jt]sx)*.([jt]sx)", {
     eager: true,
-  })
+  });
 
-  const { t } = useTranslation()
+  const { t } = useTranslation();
 
   return (
     <PolarisProvider>
-      <BrowserRouter>
+      {/* ✅ Replace BrowserRouter with RouterProvider */}
+      <RouterProvider>
         <QueryProvider>
           <NavMenu>
-            <Link to="/" rel="home" />
-            <Link to="/services">Services</Link>
+            <a href="/" rel="home">
+              Home
+            </a>
+            <a href="/services">Services</a>
           </NavMenu>
           <Routes pages={pages} />
         </QueryProvider>
-      </BrowserRouter>
+      </RouterProvider>
     </PolarisProvider>
-  )
+  );
 }
