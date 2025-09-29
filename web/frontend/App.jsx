@@ -14,8 +14,8 @@ export default function App() {
   const { t } = useTranslation();
 
   return (
-    <PolarisProvider>
-      <HashRouter>
+    <HashRouter>
+      <PolarisProvider>
         <QueryProvider>
           <NavMenu>
             <a href="/" rel="home">
@@ -25,7 +25,7 @@ export default function App() {
           </NavMenu>
           <Routes pages={pages} />
         </QueryProvider>
-      </HashRouter>
-    </PolarisProvider>
+      </PolarisProvider>
+    </HashRouter>
   );
 }

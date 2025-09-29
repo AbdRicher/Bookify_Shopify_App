@@ -1,15 +1,17 @@
 import { useCallback } from "react";
 import { AppProvider as PolarisAppProvider } from "@shopify/polaris";
-import { Provider as AppBridgeProvider } from "@shopify/app-bridge-react"; // ✅ FIXED
+import { AppProvider as AppBridgeProvider } from "@shopify/app-bridge-react";
 import "@shopify/polaris/build/esm/styles.css";
 import { getPolarisTranslations } from "../../utils/i18nUtils";
 import { useNavigate } from "react-router-dom";
 
-var VITE_SHOPIFY_API_KEY = "eebde75a5af1051a11d3a134bfa5837b";
+const VITE_SHOPIFY_API_KEY = "eebde75a5af1051a11d3a134bfa5837b";
 
 function AppBridgeLink({ url, children, external, ...rest }) {
   const navigate = useNavigate();
-  const handleClick = useCallback(() => navigate(url), [url]);
+  const handleClick = useCallback(() => {
+    navigate(url);
+  }, [url, navigate]);
 
   const IS_EXTERNAL_LINK_REGEX = /^(?:[a-z][a-z\d+.-]*:|\/\/)/;
 
@@ -33,30 +35,35 @@ function AppBridgeLink({ url, children, external, ...rest }) {
  */
 export function PolarisProvider({ children }) {
   const translations = getPolarisTranslations();
-
   const host = new URLSearchParams(window.location.search).get("host");
 
-  const appBridgeConfig = {
-    apiKey:VITE_SHOPIFY_API_KEY,
-    host,
-    forceRedirect: true,
-  };
-
-  console.log(
-    "App Bridge config:",
-    appBridgeConfig.apiKey,
-    "host:",
-    host
-  );
-
-  if (!appBridgeConfig.apiKey) {
+  // Validate API Key
+  if (!VITE_SHOPIFY_API_KEY) {
     return (
       <div style={{ padding: "20px", color: "red" }}>
-        Error: Shopify API Key not configured. Please check your
-        environment variables.
+        Error: Shopify API Key not configured. Please check your environment variables.
       </div>
     );
   }
+
+  // Validate Host
+  if (!host) {
+    return (
+      <div style={{ padding: "20px", color: "red" }}>
+        Error: Missing required 'host' parameter. This app must be loaded within Shopify Admin.
+        <br />
+        <small>Current URL: {window.location.href}</small>
+      </div>
+    );
+  }
+
+  const appBridgeConfig = {
+    apiKey: VITE_SHOPIFY_API_KEY,
+    host: host,
+    forceRedirect: true,
+  };
+
+  console.log("App Bridge config:", appBridgeConfig.apiKey, "host:", host);
 
   return (
     <AppBridgeProvider config={appBridgeConfig}>
