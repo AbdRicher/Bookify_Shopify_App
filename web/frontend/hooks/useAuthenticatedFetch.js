@@ -1,4 +1,3 @@
-import { useAppBridge } from "@shopify/app-bridge-react";
 import { getSessionToken } from "@shopify/app-bridge/utilities";
 import { Redirect } from "@shopify/app-bridge/actions";
 
@@ -6,12 +5,13 @@ import { Redirect } from "@shopify/app-bridge/actions";
  * A hook that returns an auth-aware fetch function.
  */
 export function useAuthenticatedFetch() {
-  const app = useAppBridge();
-  
-  const BACKEND_URL = "https://bookify-itsh.onrender.com";
+  const BACKEND_URL = import.meta.env.VITE_BACKEND_URL || "https://bookify-itsh.onrender.com";
 
   return async (uri, options = {}) => {
-    // 🔥 Check if App Bridge is available
+    // Get App Bridge from global
+    const app = window.__SHOPIFY_APP_BRIDGE__;
+
+    // Check if App Bridge is available
     if (!app) {
       console.error("❌ App Bridge not initialized");
       throw new Error("App Bridge is not available. Make sure the app is loaded in Shopify Admin.");
