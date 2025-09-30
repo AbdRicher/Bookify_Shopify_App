@@ -77,7 +77,7 @@ const shopify = shopifyApp({
   },
   sessionStorage: sessionDataBase,
   // Add these critical configurations for embedded apps
-  useOnlineTokens: true,
+  useOnlineTokens: false,
   exitIframePath: "/exitiframe",
 });
 

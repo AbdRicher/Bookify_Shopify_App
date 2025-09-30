@@ -2,50 +2,31 @@ import { useCallback } from "react";
 import { getSessionToken } from "@shopify/app-bridge-utils";
 import { Redirect } from "@shopify/app-bridge/actions";
 
-/**
- * A hook that returns an auth-aware fetch function.
- * @returns {Function} A fetch function that includes authentication.
- */
 export function useAuthenticatedFetch() {
   const BACKEND_URL = import.meta.env.VITE_BACKEND_URL || "https://bookify-itsh.onrender.com";
 
-  /**
-   * Wait for App Bridge to initialize
-   */
-  const waitForAppBridge = useCallback(async (maxRetries = 10, delay = 200) => {
-    for (let i = 0; i < maxRetries; i++) {
-      if (window.__SHOPIFY_APP_BRIDGE__ && window.__APP_BRIDGE_READY__) {
-        return window.__SHOPIFY_APP_BRIDGE__;
-      }
-      
-      console.log(`⏳ Waiting for App Bridge (attempt ${i + 1}/${maxRetries})...`);
-      await new Promise(resolve => setTimeout(resolve, delay));
-    }
-    
-    throw new Error("App Bridge is not available after multiple retries");
-  }, []);
-
-  /**
-   * The authenticated fetch function
-   */
   return useCallback(async (uri, options = {}) => {
-    // Ensure App Bridge is initialized
-    let app;
-    try {
-      app = await waitForAppBridge();
-    } catch (error) {
-      console.error("❌ App Bridge not initialized:", error);
-      throw new Error("App Bridge is not available. Make sure the app is loaded in Shopify Admin.");
+    const app = window.__SHOPIFY_APP_BRIDGE__;
+    
+    if (!app) {
+      console.error("❌ App Bridge not available");
+      throw new Error("App Bridge not initialized");
     }
 
     try {
-      // Convert relative URLs to absolute
       const fullUrl = uri.startsWith("http") ? uri : `${BACKEND_URL}${uri}`;
       console.log("🔐 Fetching:", fullUrl);
 
       // Get the session token from App Bridge
       const token = await getSessionToken(app);
-      console.log("✅ Session token obtained");
+      console.log("✅ Session token obtained", {
+        tokenLength: token?.length,
+        tokenPreview: token ? `${token.substring(0, 20)}...` : 'No token'
+      });
+
+      if (!token) {
+        throw new Error("No session token received from App Bridge");
+      }
 
       // Prepare headers with authorization
       const headers = {
@@ -54,20 +35,61 @@ export function useAuthenticatedFetch() {
         Authorization: `Bearer ${token}`,
       };
 
-      // Make the authenticated request
+      console.log("📤 Request details:", {
+        url: fullUrl,
+        method: options.method || 'GET',
+        headers: { ...headers, Authorization: 'Bearer ***' } // Hide actual token
+      });
+
       const response = await fetch(fullUrl, {
         ...options,
         headers,
+        credentials: 'include'
       });
 
-      console.log("📡 Response status:", response.status);
+      console.log("📡 Response received:", {
+        status: response.status,
+        statusText: response.statusText,
+        ok: response.ok,
+        url: response.url
+      });
+
+      // If we get a 403, let's see what the server says
+      if (response.status === 403) {
+        const errorText = await response.text();
+        console.error("❌ 403 Forbidden details:", errorText);
+        
+        // Try to parse as JSON if possible
+        try {
+          const errorJson = JSON.parse(errorText);
+          throw new Error(`Authentication failed: ${JSON.stringify(errorJson)}`);
+        } catch {
+          throw new Error(`Authentication failed: ${errorText || 'No details provided'}`);
+        }
+      }
 
       // Check if reauthorization is needed
-      checkHeadersForReauthorization(response.headers, app);
+      if (response.headers.get("X-Shopify-API-Request-Failure-Reauthorize") === "1") {
+        const authUrlHeader = response.headers.get("X-Shopify-API-Request-Failure-Reauthorize-Url") || "/api/auth";
+        console.log('🔄 Reauthorization required, redirecting to:', authUrlHeader);
+        redirectToAuth(app, authUrlHeader);
+        return;
+      }
+
+      // If response is not OK, throw error
+      if (!response.ok) {
+        const errorText = await response.text();
+        throw new Error(`HTTP ${response.status}: ${errorText}`);
+      }
 
       return response;
+
     } catch (error) {
-      console.error("❌ Authenticated fetch error:", error);
+      console.error("❌ Authenticated fetch error:", {
+        message: error.message,
+        name: error.name,
+        stack: error.stack
+      });
       
       // If token error, redirect to auth
       if (error.message && error.message.includes("getSessionToken")) {
@@ -76,29 +98,11 @@ export function useAuthenticatedFetch() {
       
       throw error;
     }
-  }, [BACKEND_URL, waitForAppBridge]);
+  }, [BACKEND_URL]);
 }
 
-/**
- * Check response headers for reauthorization requirement
- */
-function checkHeadersForReauthorization(headers, app) {
-  if (headers.get("X-Shopify-API-Request-Failure-Reauthorize") === "1") {
-    const authUrlHeader =
-      headers.get("X-Shopify-API-Request-Failure-Reauthorize-Url") ||
-      "/api/auth";
-
-    redirectToAuth(app, authUrlHeader);
-  }
-}
-
-/**
- * Redirect to authentication URL
- */
 function redirectToAuth(app, authUrl = "/api/auth") {
   const BACKEND_URL = import.meta.env.VITE_BACKEND_URL || "https://bookify-itsh.onrender.com";
-  
-  // Get shop from URL params
   const shop = new URLSearchParams(window.location.search).get('shop');
   
   const fullAuthUrl = authUrl.startsWith("http")
@@ -114,4 +118,3 @@ function redirectToAuth(app, authUrl = "/api/auth") {
     window.location.href = fullAuthUrl;
   }
 }
-

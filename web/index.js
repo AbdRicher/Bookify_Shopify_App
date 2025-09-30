@@ -182,24 +182,13 @@ import db from "./models/index.js";
 const app = express();
 
 // ========================================
-// 🔥 CRITICAL: Fix CORS for Shopify Embedded Apps
+// CORS Configuration
 // ========================================
 app.use(cors({
-  origin: function (origin, callback) {
-    // Allow requests with no origin (like mobile apps) or from Shopify admin
-    const allowedOrigins = [
-      'https://admin.shopify.com',
-      'https://bookify-itsh.onrender.com',
-      'https://bookify-itsh.onrender.com:10000'
-    ];
-    
-    if (!origin || allowedOrigins.indexOf(origin) !== -1) {
-      callback(null, true);
-    } else {
-      console.log('Blocked by CORS:', origin);
-      callback(new Error('Not allowed by CORS'));
-    }
-  },
+  origin: [
+    'https://admin.shopify.com',
+    'https://bookify-itsh.onrender.com',
+  ].filter(Boolean),
   credentials: true,
   methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
   allowedHeaders: [
@@ -208,12 +197,10 @@ app.use(cors({
     'X-Requested-With',
     'X-Shopify-Access-Token',
     'X-Shopify-Shop-Domain',
-    'X-Shopify-API-Version',
-    'X-Requested-With'
+    'X-Shopify-API-Version'
   ]
 }));
 
-// Handle preflight requests
 app.options('*', cors());
 
 // ========================================
@@ -223,7 +210,23 @@ app.use(cookieParser());
 app.use(express.json({ limit: '10mb' }));
 app.use(express.urlencoded({ extended: true }));
 
-// Body parser for webhooks (must be raw)
+// Debug middleware for API requests
+app.use((req, res, next) => {
+  if (req.path.startsWith('/api/') && !req.path.includes('/auth') && !req.path.includes('/webhooks')) {
+    console.log('🔍 API Request:', {
+      method: req.method,
+      path: req.path,
+      headers: {
+        authorization: req.headers.authorization ? 'Present' : 'Missing',
+        origin: req.headers.origin
+      },
+      query: req.query
+    });
+  }
+  next();
+});
+
+// Body parser for webhooks
 app.use(
   "/api/webhooks",
   bodyParser.raw({ type: "application/json" })
@@ -235,16 +238,15 @@ const STATIC_PATH = process.env.NODE_ENV === "production"
   : `${process.cwd()}/frontend/`;
 
 // ========================================
-// 🎯 CRITICAL FIX: Route Order & Authentication
+// ROUTE ORDER & AUTHENTICATION
 // ========================================
 
-// 1. HEALTH CHECK (No authentication)
+// 1. HEALTH CHECK (Public)
 app.get("/health", (req, res) => {
   res.status(200).json({ 
     status: "OK", 
     timestamp: new Date().toISOString(),
-    environment: process.env.NODE_ENV,
-    shop: req.query.shop || 'No shop parameter'
+    environment: process.env.NODE_ENV 
   });
 });
 
@@ -259,20 +261,20 @@ app.get(
   shopify.redirectToShopifyOrAppRoot()
 );
 
-// 4. WEBHOOKS (Shopify handles verification)
+// 4. WEBHOOKS
 app.post(
   shopify.config.webhooks.path,
   shopify.processWebhooks({ webhookHandlers: PrivacyWebhookHandlers })
 );
 
 // ========================================
-// 🔐 PROTECTED API ROUTES - USE CORRECT AUTHENTICATION
+// PROTECTED API ROUTES
 // ========================================
 
 // Apply CSP headers
 app.use(shopify.cspHeaders());
 
-// 🔥 CRITICAL FIX: Use authenticate.public() for App Bridge
+// ✅ CORRECT: For @shopify/shopify-app-express, use shopify.validateAuthenticatedSession()
 app.use("/api/*", shopify.validateAuthenticatedSession());
 
 // Protected API routes
@@ -284,16 +286,13 @@ app.use("/api/services", servicesRouter);
 app.get("/api/products/count", async (req, res) => {
   try {
     const session = res.locals.shopify.session;
+    console.log('📦 Product count request for shop:', session?.shop);
     
-    const client = new shopify.api.clients.Graphql({ session });
-    const countData = await client.query({
-      data: `query shopifyProductCount {
-        productsCount {
-          count
-        }
-      }`
-    });
+    if (!session) {
+      return res.status(401).json({ error: 'No session found' });
+    }
 
+    // Your product count logic here
     res.status(200).send({ count: 0 });
   } catch (error) {
     console.error("Failed to fetch product count:", error);
@@ -305,103 +304,39 @@ app.get("/api/products/count", async (req, res) => {
 app.post("/api/products", async (req, res) => {
   try {
     const session = res.locals.shopify.session;
+    
+    if (!session) {
+      return res.status(401).json({ error: 'No session found' });
+    }
+
     await productCreator(session);
     res.status(200).send({ success: true });
   } catch (error) {
     console.error(`Failed to create products: ${error}`);
-    res.status(500).send({ 
-      success: false, 
-    });
+    res.status(500).send({ success: false });
   }
 });
 
 // ========================================
-// Static file serving - MUST come before SPA catch-all
+// Static file serving and SPA
 // ========================================
 app.use(serveStatic(STATIC_PATH, { index: false }));
 
-// ========================================
-// 🔥 CRITICAL FIX: Updated SPA catch-all with better error handling
-// ========================================
-app.use("/*", (req, res, next) => {
-  // First, check if it's a static file request
-  if (req.originalUrl.match(/\.[a-z0-9]+$/i)) {
-    return next(); // Let serve-static handle it
-  }
-  
-  // Then apply Shopify installation check
-  shopify.ensureInstalledOnShop()(req, res, (err) => {
-    if (err) {
-      console.error('Shop installation check failed:', {
-        url: req.originalUrl,
-        query: req.query,
-        error: err.message
-      });
-      
-      // If no shop parameter, show helpful error
-      if (!req.query.shop) {
-        return res.status(400).send(`
-          <html>
-            <body style="font-family: Arial, sans-serif; padding: 20px;">
-              <h2>Missing Shop Parameter</h2>
-              <p>The app requires a shop parameter to load properly.</p>
-              <p>Current URL: ${req.originalUrl}</p>
-              <p>Query parameters: ${JSON.stringify(req.query)}</p>
-              <p>Please ensure you're accessing this app through the Shopify Admin.</p>
-            </body>
-          </html>
-        `);
-      }
-      
-      return next(err);
-    }
+// Catch-all route for SPA
+app.use("/*", shopify.ensureInstalledOnShop(), async (req, res, next) => {
+  try {
+    const indexHtml = readFileSync(join(STATIC_PATH, "index.html"))
+      .toString()
+      .replace("%VITE_SHOPIFY_API_KEY%", process.env.SHOPIFY_API_KEY || "");
     
-    // Serve the SPA
-    try {
-      const indexHtml = readFileSync(join(STATIC_PATH, "index.html"))
-        .toString()
-        .replace("%VITE_SHOPIFY_API_KEY%", process.env.SHOPIFY_API_KEY || "");
-      
-      res.status(200)
-         .set("Content-Type", "text/html")
-         .send(indexHtml);
-    } catch (error) {
-      console.error("Failed to serve index.html:", error);
-      next(error);
-    }
-  });
+    res.status(200)
+       .set("Content-Type", "text/html")
+       .send(indexHtml);
+  } catch (error) {
+    console.error("Failed to serve index.html:", error);
+    next(error);
+  }
 });
-
-// ========================================
-// Error handling middleware
-// ========================================
-// app.use((error, req, res, next) => {
-//   console.error('Global error handler:', error);
-  
-//   if (error.message?.includes('cookie') || error.message?.includes('session')) {
-//     return res.status(400).send(`
-//       <html>
-//         <body style="font-family: Arial, sans-serif; padding: 20px;">
-//           <h2>Cookie/Session Issue Detected</h2>
-//           <p>Please ensure:</p>
-//           <ul>
-//             <li>Cookies are enabled in your browser</li>
-//             <li>You're not in incognito/private mode</li>
-//             <li>Try using Chrome or Firefox</li>
-//             <li>Clear your browser cache and try again</li>
-//           </ul>
-//           <button onclick="location.reload()">Retry</button>
-//           <p><small>Error: ${error.message}</small></p>
-//         </body>
-//       </html>
-//     `);
-//   }
-  
-//   res.status(500).json({ 
-//     error: 'Internal server error',
-//     message: process.env.NODE_ENV === 'development' ? error.message : 'Something went wrong'
-//   });
-// });
 
 async function startServer() {
   try {
