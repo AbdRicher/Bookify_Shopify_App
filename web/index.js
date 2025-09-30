@@ -158,7 +158,6 @@
 
 // startServer();
 
-
 // @ts-check
 import { join } from "path";
 import { readFileSync } from "fs";
@@ -183,15 +182,24 @@ import db from "./models/index.js";
 const app = express();
 
 // ========================================
-// 🔥 CRITICAL FIX: CORS Configuration for Shopify Embedded App
+// 🔥 CRITICAL: Fix CORS for Shopify Embedded Apps
 // ========================================
-
-
 app.use(cors({
-  origin: [
-    'https://admin.shopify.com',
-    'https://bookify-itsh.onrender.com',
-  ].filter(Boolean),
+  origin: function (origin, callback) {
+    // Allow requests with no origin (like mobile apps) or from Shopify admin
+    const allowedOrigins = [
+      'https://admin.shopify.com',
+      'https://bookify-itsh.onrender.com',
+      'https://bookify-itsh.onrender.com:10000'
+    ];
+    
+    if (!origin || allowedOrigins.indexOf(origin) !== -1) {
+      callback(null, true);
+    } else {
+      console.log('Blocked by CORS:', origin);
+      callback(new Error('Not allowed by CORS'));
+    }
+  },
   credentials: true,
   methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
   allowedHeaders: [
@@ -200,7 +208,8 @@ app.use(cors({
     'X-Requested-With',
     'X-Shopify-Access-Token',
     'X-Shopify-Shop-Domain',
-    'X-Shopify-API-Version'
+    'X-Shopify-API-Version',
+    'X-Requested-With'
   ]
 }));
 
@@ -226,13 +235,23 @@ const STATIC_PATH = process.env.NODE_ENV === "production"
   : `${process.cwd()}/frontend/`;
 
 // ========================================
-// 🎯 CORRECTED ROUTE ORDER & AUTHENTICATION
+// 🎯 CRITICAL FIX: Route Order & Authentication
 // ========================================
 
-// 1. PUBLIC ROUTES (No authentication)
+// 1. HEALTH CHECK (No authentication)
+app.get("/health", (req, res) => {
+  res.status(200).json({ 
+    status: "OK", 
+    timestamp: new Date().toISOString(),
+    environment: process.env.NODE_ENV,
+    shop: req.query.shop || 'No shop parameter'
+  });
+});
+
+// 2. PUBLIC ROUTES (No authentication)
 app.use("/apps/customBookify", bookifyRouter);
 
-// 2. SHOPIFY AUTHENTICATION ROUTES
+// 3. SHOPIFY AUTHENTICATION ROUTES
 app.get(shopify.config.auth.path, shopify.auth.begin());
 app.get(
   shopify.config.auth.callbackPath,
@@ -240,26 +259,26 @@ app.get(
   shopify.redirectToShopifyOrAppRoot()
 );
 
-// 3. WEBHOOKS (Shopify handles verification)
+// 4. WEBHOOKS (Shopify handles verification)
 app.post(
   shopify.config.webhooks.path,
   shopify.processWebhooks({ webhookHandlers: PrivacyWebhookHandlers })
 );
 
 // ========================================
-// 🔐 PROTECTED API ROUTES - FIXED AUTHENTICATION
+// 🔐 PROTECTED API ROUTES - USE CORRECT AUTHENTICATION
 // ========================================
 
-// For App Bridge sessions (frontend API calls)
-app.use("/api/*", shopify.validateAuthenticatedSession());
-
-// Apply CSP headers before protected routes
+// Apply CSP headers
 app.use(shopify.cspHeaders());
+
+// 🔥 CRITICAL FIX: Use authenticate.public() for App Bridge
+app.use("/api/*", shopify.validateAuthenticatedSession());
 
 // Protected API routes
 app.use("/api/officetiming", officemanager);
 app.use("/api/slotsmanager", slotsmanager);
-app.use("/api/services",shopify.validateAuthenticatedSession(), servicesRouter);
+app.use("/api/services", servicesRouter);
 
 // Product count endpoint
 app.get("/api/products/count", async (req, res) => {
@@ -297,64 +316,82 @@ app.post("/api/products", async (req, res) => {
 });
 
 // ========================================
-// Health check endpoint
-// ========================================
-app.get("/health", (req, res) => {
-  res.status(200).json({ 
-    status: "OK", 
-    timestamp: new Date().toISOString(),
-    environment: process.env.NODE_ENV 
-  });
-});
-
-// ========================================
-// Static file serving and SPA
+// Static file serving - MUST come before SPA catch-all
 // ========================================
 app.use(serveStatic(STATIC_PATH, { index: false }));
 
-// Catch-all route for SPA
-app.use("/*", shopify.ensureInstalledOnShop(), async (req, res, next) => {
-  try {
-    // Set secure cookie settings for embedded apps
-    if (req.secure || process.env.NODE_ENV === 'development') {
-      res.cookie('shopify_app_session', 'active', {
-        secure: true,
-        sameSite: 'none',
-        httpOnly: true
-      });
-    }
-
-    const indexHtml = readFileSync(join(STATIC_PATH, "index.html"))
-      .toString()
-      .replace("%VITE_SHOPIFY_API_KEY%", process.env.SHOPIFY_API_KEY || "");
-    
-    res.status(200)
-       .set("Content-Type", "text/html")
-       .send(indexHtml);
-  } catch (error) {
-    console.error("Failed to serve index.html:", error);
-    next(error);
+// ========================================
+// 🔥 CRITICAL FIX: Updated SPA catch-all with better error handling
+// ========================================
+app.use("/*", (req, res, next) => {
+  // First, check if it's a static file request
+  if (req.originalUrl.match(/\.[a-z0-9]+$/i)) {
+    return next(); // Let serve-static handle it
   }
+  
+  // Then apply Shopify installation check
+  shopify.ensureInstalledOnShop()(req, res, (err) => {
+    if (err) {
+      console.error('Shop installation check failed:', {
+        url: req.originalUrl,
+        query: req.query,
+        error: err.message
+      });
+      
+      // If no shop parameter, show helpful error
+      if (!req.query.shop) {
+        return res.status(400).send(`
+          <html>
+            <body style="font-family: Arial, sans-serif; padding: 20px;">
+              <h2>Missing Shop Parameter</h2>
+              <p>The app requires a shop parameter to load properly.</p>
+              <p>Current URL: ${req.originalUrl}</p>
+              <p>Query parameters: ${JSON.stringify(req.query)}</p>
+              <p>Please ensure you're accessing this app through the Shopify Admin.</p>
+            </body>
+          </html>
+        `);
+      }
+      
+      return next(err);
+    }
+    
+    // Serve the SPA
+    try {
+      const indexHtml = readFileSync(join(STATIC_PATH, "index.html"))
+        .toString()
+        .replace("%VITE_SHOPIFY_API_KEY%", process.env.SHOPIFY_API_KEY || "");
+      
+      res.status(200)
+         .set("Content-Type", "text/html")
+         .send(indexHtml);
+    } catch (error) {
+      console.error("Failed to serve index.html:", error);
+      next(error);
+    }
+  });
 });
 
 // ========================================
 // Error handling middleware
 // ========================================
-// app.use(( req, res, next) => {
-//   console.error('Global error handler:');
+// app.use((error, req, res, next) => {
+//   console.error('Global error handler:', error);
   
-//   if (error.message?.includes('cookie')) {
+//   if (error.message?.includes('cookie') || error.message?.includes('session')) {
 //     return res.status(400).send(`
 //       <html>
-//         <body>
-//           <h2>Cookie Issue Detected</h2>
+//         <body style="font-family: Arial, sans-serif; padding: 20px;">
+//           <h2>Cookie/Session Issue Detected</h2>
 //           <p>Please ensure:</p>
 //           <ul>
 //             <li>Cookies are enabled in your browser</li>
 //             <li>You're not in incognito/private mode</li>
 //             <li>Try using Chrome or Firefox</li>
+//             <li>Clear your browser cache and try again</li>
 //           </ul>
 //           <button onclick="location.reload()">Retry</button>
+//           <p><small>Error: ${error.message}</small></p>
 //         </body>
 //       </html>
 //     `);
@@ -362,7 +399,7 @@ app.use("/*", shopify.ensureInstalledOnShop(), async (req, res, next) => {
   
 //   res.status(500).json({ 
 //     error: 'Internal server error',
-//     message: process.env.NODE_ENV === 'development' ? error.message : undefined
+//     message: process.env.NODE_ENV === 'development' ? error.message : 'Something went wrong'
 //   });
 // });
 
