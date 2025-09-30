@@ -4,13 +4,12 @@ import { readFileSync } from "fs";
 import express from "express";
 import serveStatic from "serve-static";
 import cors from "cors";
-// import Store from "./models/Store.js";
+
 // Route imports
 import slotsmanager from "./routes/slotsmanager.js";
 import bookifyRouter from "./routes/Extension_Apis/bookifyen.js";
 import servicesRouter from "./routes/services.js";
 import officemanager from "./routes/officemanager.js"
-// import bookingstatus from "./routes/bookingstatus.js"
 
 // Shopify and service imports
 import shopify from "./shopify.js";
@@ -19,17 +18,9 @@ import productCreator from "./product-creator.js";
 import PrivacyWebhookHandlers from "./privacy.js";
 import db from "./models/index.js";
 
-
-
-
 const app = express();
 
-// Middleware setup
-
-  
-// app.use(cors());
-// backend server.js or index.js
-
+// CORS Configuration
 app.use(cors({
   origin: [
     'https://admin.shopify.com',
@@ -42,49 +33,50 @@ app.use(cors({
   allowedHeaders: ['Content-Type', 'Authorization', 'X-Shopify-Access-Token']
 }));
 
-
+// Body parser setup
 app.use(
   "/api/webhooks",
-  bodyParser.raw({ type: "application/json" }),
-
+  bodyParser.raw({ type: "application/json" })
 );
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
-// ✅ Raw body only for webhooks
+
 // Static files configuration
 const STATIC_PATH = process.env.NODE_ENV === "production"
-? `${process.cwd()}/frontend/dist`
-: `${process.cwd()}/frontend/`;
+  ? `${process.cwd()}/frontend/dist`
+  : `${process.cwd()}/frontend/`;
 
-// API Routes
-// ⚡ Use raw body for Shopify webhooks only
+// ========================================
+// 🔥 CRITICAL: Auth routes MUST come BEFORE validation middleware
+// ========================================
 
-// app.use("/api/webhooks", webhooksRouter);
-app.use("/api/officetiming",officemanager)
-app.use("/api/slotsmanager",slotsmanager)
-app.use("/api/services", servicesRouter); //shopify.validateAuthenticatedSession(),
-app.use("/apps/customBookify", bookifyRouter);
-// app.use("/api/bookingstatus",bookingstatus);
-
-// Shopify authentication routes
+// 1. Shopify authentication routes (NO validation needed)
 app.get(shopify.config.auth.path, shopify.auth.begin());
 
- app.get(
+app.get(
   shopify.config.auth.callbackPath,
   shopify.auth.callback(), 
   shopify.redirectToShopifyOrAppRoot()
-
 );
 
-
-// Shopify webhook handling
+// 2. Shopify webhook handling (NO validation needed - has own verification)
 app.post(
   shopify.config.webhooks.path,
   shopify.processWebhooks({ webhookHandlers: PrivacyWebhookHandlers })
 );
 
-// Protected API routes (require Shopify authentication)
+// 3. Public API routes (NO authentication required)
+app.use("/apps/customBookify", bookifyRouter); // Public extension endpoint
+
+// ========================================
+// 🔥 Protected API routes - Add validation HERE
+// ========================================
 app.use("/api/*", shopify.validateAuthenticatedSession());
+
+// 4. Protected API routes (require Shopify authentication)
+app.use("/api/officetiming", officemanager);
+app.use("/api/slotsmanager", slotsmanager);
+app.use("/api/services", servicesRouter);
 
 // Product count endpoint
 app.get("/api/products/count", async (_req, res) => {
@@ -122,7 +114,9 @@ app.post("/api/products", async (_req, res) => {
   }
 });
 
-// Static file serving and CSP headers
+// ========================================
+// Static file serving and SPA
+// ========================================
 app.use(shopify.cspHeaders());
 app.use(serveStatic(STATIC_PATH, { index: false }));
 
@@ -144,13 +138,11 @@ app.use("/*", shopify.ensureInstalledOnShop(), async (_req, res) => {
 
 async function startServer() {
   try {
-  
     await db.sequelize.authenticate();
     await db.sequelize.sync({ alter: true });
     console.log("Postgres + Sequelize connected and synced");
     console.log('BACKEND_SERVER_PORT:', process.env.BACKEND_SERVER_PORT);
     console.log('PORT:', process.env.PORT);
-
 
     // Start server
     const PORT = process.env.PORT || 3000;
