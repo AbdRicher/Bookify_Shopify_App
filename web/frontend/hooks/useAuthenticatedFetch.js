@@ -4,22 +4,27 @@ import { Redirect } from "@shopify/app-bridge/actions";
 
 /**
  * A hook that returns an auth-aware fetch function.
- * This matches the browser's fetch API and adds Shopify authentication.
  */
 export function useAuthenticatedFetch() {
   const app = useAppBridge();
   
-  // 🔥 ADD THIS: Get your backend URL from environment variable
-  const BACKEND_URL = "https://bookify-itsh.onrender.com";
+  const BACKEND_URL = import.meta.env.VITE_BACKEND_URL || "https://bookify-itsh.onrender.com";
 
   return async (uri, options = {}) => {
+    // 🔥 Check if App Bridge is available
+    if (!app) {
+      console.error("❌ App Bridge not initialized");
+      throw new Error("App Bridge is not available. Make sure the app is loaded in Shopify Admin.");
+    }
+
     try {
-      // 🔥 ADD THIS: Convert relative URLs to absolute
+      // Convert relative URLs to absolute
       const fullUrl = uri.startsWith("http") ? uri : `${BACKEND_URL}${uri}`;
       console.log("🔐 Fetching:", fullUrl);
 
       // Get the session token from App Bridge
       const token = await getSessionToken(app);
+      console.log("✅ Session token obtained");
 
       // Prepare headers with authorization
       const headers = {
@@ -28,18 +33,20 @@ export function useAuthenticatedFetch() {
         Authorization: `Bearer ${token}`,
       };
 
-      // Make the authenticated request - 🔥 USE fullUrl instead of uri
+      // Make the authenticated request
       const response = await fetch(fullUrl, {
         ...options,
         headers,
       });
+
+      console.log("📡 Response status:", response.status);
 
       // Check if reauthorization is needed
       checkHeadersForReauthorization(response.headers, app);
 
       return response;
     } catch (error) {
-      console.error("Authenticated fetch error:", error);
+      console.error("❌ Authenticated fetch error:", error);
       
       // If token error, redirect to auth
       if (error.message && error.message.includes("getSessionToken")) {
@@ -68,14 +75,16 @@ function checkHeadersForReauthorization(headers, app) {
  * Redirect to authentication URL
  */
 function redirectToAuth(app, authUrl = "/api/auth") {
-  // 🔥 UPDATE THIS: Use backend URL for auth redirect
-  const BACKEND_URL = import.meta.env.VITE_BACKEND_URL || "https://your-render-app.onrender.com";
+  const BACKEND_URL = import.meta.env.VITE_BACKEND_URL || "https://bookify-itsh.onrender.com";
+  
+  // Get shop from URL params
+  const shop = new URLSearchParams(window.location.search).get('shop');
   
   const fullAuthUrl = authUrl.startsWith("http")
     ? authUrl
-    : authUrl.startsWith("/")
-    ? `${BACKEND_URL}${authUrl}`
-    : authUrl;
+    : `${BACKEND_URL}${authUrl}?shop=${shop}`;
+
+  console.log('🔄 Redirecting to auth:', fullAuthUrl);
 
   if (app) {
     const redirect = Redirect.create(app);

@@ -1,12 +1,11 @@
-//PolarisProvider.jsx
-import { useCallback, useEffect } from "react";
+import { useCallback } from "react";
 import { AppProvider as PolarisAppProvider } from "@shopify/polaris";
+import { Provider as AppBridgeProvider } from "@shopify/app-bridge-react";
 import "@shopify/polaris/build/esm/styles.css";
 import { getPolarisTranslations } from "../../utils/i18nUtils";
 import { useNavigate } from "react-router-dom";
-import createApp from "@shopify/app-bridge";
 
-const VITE_SHOPIFY_API_KEY = "eebde75a5af1051a11d3a134bfa5837b";
+const VITE_SHOPIFY_API_KEY ="eebde75a5af1051a11d3a134bfa5837b";
 
 function AppBridgeLink({ url, children, external, ...rest }) {
   const navigate = useNavigate();
@@ -40,33 +39,6 @@ export function PolarisProvider({ children }) {
   const translations = getPolarisTranslations();
   const host = new URLSearchParams(window.location.search).get("host");
 
-  // Initialize App Bridge
-  useEffect(() => {
-    if (!VITE_SHOPIFY_API_KEY) {
-      console.error("❌ Shopify API Key not configured");
-      return;
-    }
-
-    if (!host) {
-      console.warn("⚠️ Missing 'host' parameter");
-      return;
-    }
-
-    const config = {
-      apiKey: VITE_SHOPIFY_API_KEY,
-      host: host,
-      forceRedirect: true,
-    };
-
-    try {
-      const app = createApp(config);
-      window.__SHOPIFY_APP_BRIDGE__ = app;
-      console.log("✅ App Bridge initialized successfully");
-    } catch (error) {
-      console.error("❌ Failed to initialize App Bridge:", error);
-    }
-  }, [host]);
-
   // Validate API Key
   if (!VITE_SHOPIFY_API_KEY) {
     return (
@@ -91,9 +63,20 @@ export function PolarisProvider({ children }) {
     );
   }
 
+  // 🔥 App Bridge config
+  const config = {
+    apiKey: VITE_SHOPIFY_API_KEY,
+    host: host,
+    forceRedirect: true,
+  };
+
+  console.log("✅ App Bridge config:", config);
+
   return (
-    <PolarisAppProvider i18n={translations} linkComponent={AppBridgeLink}>
-      {children}
-    </PolarisAppProvider>
+    <AppBridgeProvider config={config}>
+      <PolarisAppProvider i18n={translations} linkComponent={AppBridgeLink}>
+        {children}
+      </PolarisAppProvider>
+    </AppBridgeProvider>
   );
 }
