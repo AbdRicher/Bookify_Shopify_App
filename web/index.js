@@ -22,15 +22,8 @@ const app = express();
 
 // CORS Configuration
 app.use(cors({
-  origin: [
-    'https://admin.shopify.com',
-    'https://*.shopify.com',
-    /\.shopify\.com$/,
-    'http://localhost:5173', // local dev
-  ],
+  origin: ['https://bookify-itsh.onrender.com'],
   credentials: true,
-  methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
-  allowedHeaders: ['Content-Type', 'Authorization', 'X-Shopify-Access-Token']
 }));
 
 // Body parser setup
