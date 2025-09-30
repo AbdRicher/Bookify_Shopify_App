@@ -56,7 +56,7 @@ const minutesToTime = (totalMinutes) => {
 
 export default function HomePage() {
 
-  const authfetch = useAuthenticatedFetch();
+  const fetch = useAuthenticatedFetch();
   // Core state
   const [activeTab, setActiveTab] = useState(0)
   const [services, setServices] = useState([])
@@ -159,13 +159,13 @@ export default function HomePage() {
 
       let response
       if (editingService) {
-        response = await authfetch(`/api/services/${editingService.id}`, {
+        response = await fetch(`/api/services/${editingService.id}`, {
           method: "PUT",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(serviceData),
         })
       } else {
-        response = await authfetch("/api/services/makeservice", {
+        response = await fetch("/api/services/makeservice", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(serviceData),
@@ -243,7 +243,7 @@ export default function HomePage() {
 
   const handleDeleteService = async (serviceId) => {
     try {
-      const response = await authfetch(`/api/services/${serviceId}`, {
+      const response = await fetch(`/api/services/${serviceId}`, {
         method: "DELETE",
       })
 
@@ -263,7 +263,7 @@ export default function HomePage() {
   // Booking handlers
   const handleBookingAction = async (bookingId, action) => {
     try {
-      const response = await authfetch(`/api/bookings/${bookingId}/${action}`, {
+      const response = await fetch(`/api/bookings/${bookingId}/${action}`, {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
       })
@@ -1056,7 +1056,7 @@ export default function HomePage() {
     const fetchServices = async () => {
       try {
         setLoading(true)
-        const res = await authfetch("/api/services", {
+        const res = await fetch("/api/services", {
           method: "GET",
           headers: { "Content-Type": "application/json" },
         })

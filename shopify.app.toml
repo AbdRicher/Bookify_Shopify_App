@@ -3,8 +3,8 @@
 client_id = "75dd1f5ffc1759c43be876735fa3eae9"
 name = "booking-app"
 handle = "booking-app-37"
-application_url = "https://bookify-itsh.onrender.com"
-embedded = true
+application_url = "https://citizens-crops-showers-granted.trycloudflare.com"
+embedded = false
 
 [build]
 include_config_on_deploy = true
@@ -19,12 +19,12 @@ scopes = "write_products, read_orders,write_orders,write_fulfillments"
 
 [auth]
 redirect_urls = [
-  "https://bookify-itsh.onrender.com/auth/callback",
-  "https://bookify-itsh.onrender.com/auth/shopify/callback",
-  "https://bookify-itsh.onrender.com/api/auth/callback"
+  "https://citizens-crops-showers-granted.trycloudflare.com/auth/callback",
+  "https://citizens-crops-showers-granted.trycloudflare.com/auth/shopify/callback",
+  "https://citizens-crops-showers-granted.trycloudflare.com/api/auth/callback"
 ]
 [pos]
-embedded = true
+embedded = false
 
 [app_proxy]
 url = "/apps/customBookify"

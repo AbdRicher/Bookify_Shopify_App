@@ -15,13 +15,14 @@ import {
   Frame,
   Portal,
 } from "@shopify/polaris";
-import { FileIcon } from "@shopify/polaris-icons";
+// import { polaris } from "@shopify/polaris-icons";
 
 import ServiceCard from "../components/ServiceCard";
 import ServiceFormModal from "../components/ServiceFormModal";
 import BookingDetailsModal from "../components/BookingDetailsModal";
 import PendingBookingsModal from "../components/PendingBookingsModal";
 import { useAuthenticatedFetch } from "../hooks";
+import {FileIcon} from "@shopify/polaris-icons";
 const getStatusBadge = (status) => {
   const statusMap = {
     confirmed: { status: "success", children: "Confirmed" },
@@ -72,7 +73,7 @@ const getDefaultAvailability = () => ({
 });
 
 export default function HomePage() {
-    const authfetch = useAuthenticatedFetch();
+    const fetch = useAuthenticatedFetch();
   // Add ref for MultiDatePicker
   const datePickerRef = useRef();
 
@@ -123,7 +124,7 @@ export default function HomePage() {
   const fetchServices = async () => {
     setIsRefreshing(true);
     try {
-      const res = await authfetch("/api/services", {
+      const res = await fetch("/api/services", {
         method: "GET",
         headers: { "Content-Type": "application/json" },
       });
@@ -197,7 +198,7 @@ export default function HomePage() {
 
  const handleCompleteBooking = async (bookingId, serviceId) => {
   try {
-    const response = await authfetch(`/api/services/booking/complete`, {
+    const response = await fetch(`/api/services/booking/complete`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ serviceId, bookingId }),
@@ -248,7 +249,7 @@ export default function HomePage() {
 
   const handleConfirmBooking = async (bookingId, serviceId) => {
     try {
-      const response = await authfetch(`/api/services/booking/confirm`, {
+      const response = await fetch(`/api/services/booking/confirm`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ serviceId, bookingId }),
@@ -294,7 +295,7 @@ export default function HomePage() {
 
   const handleRejectBooking = async (bookingId, serviceId) => {
     try {
-      const response = await authfetch(`/api/services/booking/reject`, {
+      const response = await fetch(`/api/services/booking/reject`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ serviceId, bookingId }),
@@ -405,14 +406,14 @@ export default function HomePage() {
       let response;
 
       if (editingService) {
-        response = await authfetch(`/api/services/${editingService.id}`, {
+        response = await fetch(`/api/services/${editingService.id}`, {
           method: "PUT",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(serviceData),
         });
       } else {
         // Updated endpoint name from /api/servicecreate to /api/createservice
-        response = await authfetch("/api/services/makeservice", {
+        response = await fetch("/api/services/makeservice", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(serviceData),
@@ -492,7 +493,7 @@ export default function HomePage() {
 
   const handleDeleteService = async (serviceId) => {
     try {
-      const res = await authfetch(`/api/services/${serviceId}`, {
+      const res = await fetch(`/api/services/${serviceId}`, {
         method: "DELETE",
       });
 

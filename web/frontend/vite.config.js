@@ -3,10 +3,12 @@ import { dirname } from "path";
 import { fileURLToPath } from "url";
 import react from "@vitejs/plugin-react";
 
+const SHOPIFY_API_KEY = process.env.SHOPIFY_API_KEY || "eebde75a5af1051a11d3a134bfa5837b";
+
 if (
   process.env.npm_lifecycle_event === "build" &&
   !process.env.CI &&
-  !process.env.SHOPIFY_API_KEY
+  !SHOPIFY_API_KEY
 ) {
   throw new Error(
     "\n\nThe frontend build will not work without an API key. Set the SHOPIFY_API_KEY environment variable when running the build command, for example:" +

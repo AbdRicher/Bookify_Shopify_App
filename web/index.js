@@ -21,17 +21,7 @@ import db from "./models/index.js";
 const app = express();
 
 // CORS Configuration
-app.use(cors({
-  origin: [
-    'https://admin.shopify.com',
-    'https://*.shopify.com',
-    /\.shopify\.com$/,
-    'http://localhost:5173', // local dev
-  ],
-  credentials: true,
-  methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
-  allowedHeaders: ['Content-Type', 'Authorization', 'X-Shopify-Access-Token']
-}));
+app.use(cors());
 
 // Body parser setup
 app.use(

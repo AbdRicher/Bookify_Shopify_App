@@ -2,7 +2,7 @@
 
 client_id = "eebde75a5af1051a11d3a134bfa5837b"
 name = "bookify"
-application_url = "https://bookify-itsh.onrender.com"
+application_url = "https://citizens-crops-showers-granted.trycloudflare.com"
 embedded = true
 handle = "bookify-8"
 
@@ -18,9 +18,9 @@ scopes = "read_orders,write_fulfillments,write_orders,write_products"
 
 [auth]
 redirect_urls = [
-  "https://bookify-itsh.onrender.com/auth/callback",
-  "https://bookify-itsh.onrender.com/auth/shopify/callback",
-  "https://bookify-itsh.onrender.com/api/auth/callback"
+  "https://citizens-crops-showers-granted.trycloudflare.com/auth/callback",
+  "https://citizens-crops-showers-granted.trycloudflare.com/auth/shopify/callback",
+  "https://citizens-crops-showers-granted.trycloudflare.com/api/auth/callback"
 ]
 
 [app_proxy]
@@ -29,4 +29,4 @@ subpath = "customBookify"
 prefix = "apps"
 
 [pos]
-embedded = true
+embedded = false

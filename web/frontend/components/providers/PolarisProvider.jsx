@@ -1,11 +1,10 @@
-import React, { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect } from "react";
 import { AppProvider as PolarisAppProvider } from "@shopify/polaris";
 import "@shopify/polaris/build/esm/styles.css";
 import { getPolarisTranslations } from "../../utils/i18nUtils";
 import { useNavigate } from "react-router-dom";
-import { createApp } from "@shopify/app-bridge";
+import createApp from "@shopify/app-bridge";
 
-// Your API key from Shopify Partner Dashboard
 const VITE_SHOPIFY_API_KEY = "eebde75a5af1051a11d3a134bfa5837b";
 
 function AppBridgeLink({ url, children, external, ...rest }) {
@@ -39,27 +38,16 @@ function AppBridgeLink({ url, children, external, ...rest }) {
 export function PolarisProvider({ children }) {
   const translations = getPolarisTranslations();
   const host = new URLSearchParams(window.location.search).get("host");
-  const [appBridgeReady, setAppBridgeReady] = useState(false);
-  const [appBridgeError, setAppBridgeError] = useState(null);
 
-  // Initialize App Bridge and store globally
+  // Initialize App Bridge
   useEffect(() => {
     if (!VITE_SHOPIFY_API_KEY) {
       console.error("❌ Shopify API Key not configured");
-      setAppBridgeError("Shopify API Key not configured");
       return;
     }
 
     if (!host) {
       console.warn("⚠️ Missing 'host' parameter");
-      setAppBridgeError("Missing 'host' parameter");
-      return;
-    }
-
-    // Prevent re-initialization
-    if (window.__SHOPIFY_APP_BRIDGE__) {
-      console.log("ℹ️ App Bridge already initialized");
-      setAppBridgeReady(true);
       return;
     }
 
@@ -72,20 +60,14 @@ export function PolarisProvider({ children }) {
     try {
       const app = createApp(config);
       window.__SHOPIFY_APP_BRIDGE__ = app;
-      
-      // Set a flag to indicate App Bridge is ready
-      window.__APP_BRIDGE_READY__ = true;
-      setAppBridgeReady(true);
-      
-      console.log("✅ App Bridge initialized successfully", app);
+      console.log("✅ App Bridge initialized successfully");
     } catch (error) {
       console.error("❌ Failed to initialize App Bridge:", error);
-      setAppBridgeError(`Failed to initialize App Bridge: ${error.message}`);
     }
   }, [host]);
 
-  // Show error if API key is missing
-  if (appBridgeError === "Shopify API Key not configured") {
+  // Validate API Key
+  if (!VITE_SHOPIFY_API_KEY) {
     return (
       <div style={{ padding: "20px", color: "red" }}>
         ❌ Error: Shopify API Key not configured.
@@ -95,8 +77,8 @@ export function PolarisProvider({ children }) {
     );
   }
 
-  // Show warning if host is missing
-  if (appBridgeError === "Missing 'host' parameter") {
+  // Validate Host
+  if (!host) {
     return (
       <div style={{ padding: "20px", color: "orange" }}>
         ⚠️ Warning: Missing 'host' parameter.
@@ -108,26 +90,9 @@ export function PolarisProvider({ children }) {
     );
   }
 
-  // Show generic error
-  if (appBridgeError && !appBridgeError.includes("host") && !appBridgeError.includes("API Key")) {
-    return (
-      <div style={{ padding: "20px", color: "red" }}>
-        ❌ Error initializing App Bridge: {appBridgeError}
-      </div>
-    );
-  }
-
   return (
     <PolarisAppProvider i18n={translations} linkComponent={AppBridgeLink}>
-      {appBridgeReady ? (
-        children
-      ) : (
-        <div style={{ padding: "20px", textAlign: "center" }}>
-          <p>Initializing app...</p>
-        </div>
-      )}
+      {children}
     </PolarisAppProvider>
   );
 }
-
-export default PolarisProvider;
