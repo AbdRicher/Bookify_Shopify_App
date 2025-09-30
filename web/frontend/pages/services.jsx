@@ -22,7 +22,9 @@ import ServiceFormModal from "../components/ServiceFormModal";
 import BookingDetailsModal from "../components/BookingDetailsModal";
 import PendingBookingsModal from "../components/PendingBookingsModal";
 import { useAuthenticatedFetch } from "../hooks";
-import {FileIcon} from "@shopify/polaris-icons";
+import {FileIcon } from "@shopify/polaris-icons";
+import { useAppBridge } from "@shopify/app-bridge-react";
+import { getSessionToken } from "@shopify/app-bridge-utils";
 const getStatusBadge = (status) => {
   const statusMap = {
     confirmed: { status: "success", children: "Confirmed" },
@@ -123,10 +125,27 @@ export default function HomePage() {
 
   const fetchServices = async () => {
     setIsRefreshing(true);
+    const app = useAppBridge();
+
+     if (!app) {
+        console.warn("App Bridge not ready");
+        return;
+      }
+
+      // Adapt the app shape if subscribe is under protocol
+      const adaptedApp =
+        typeof app.subscribe === "function"
+          ? app
+          : { ...app, subscribe: (...args) => app.protocol && app.protocol.subscribe(...args) };
+
+
+          const token = await getSessionToken(adaptedApp);
     try {
       const res = await fetch("/api/services", {
         method: "GET",
-        headers: { "Content-Type": "application/json" },
+        headers: {  Authorization: `Bearer ${token}`,
+            "Content-Type": "application/json",
+            Accept: "application/json", },
       });
 
       if (!res.ok) {
@@ -586,7 +605,7 @@ export default function HomePage() {
         title="Services"
         primaryAction={{
           content: "Create Service",
-          icon: FileIcon,
+          icon: FileIcon ,
           onAction: () => {
             resetForm();
             setShowServiceModal(true);
@@ -628,7 +647,7 @@ export default function HomePage() {
                         resetForm();
                         setShowServiceModal(true);
                       }}
-                      icon={FileIcon}
+                      icon={FileIcon }
                     >
                       Create Your First Service
                     </Button>
