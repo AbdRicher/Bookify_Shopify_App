@@ -8,7 +8,7 @@ import { Redirect } from "@shopify/app-bridge/actions";
 export function useAuthenticatedFetch() {
   const app = useAppBridge();
   
-  const BACKEND_URL = import.meta.env.VITE_BACKEND_URL || "https://bookify-itsh.onrender.com";
+  const BACKEND_URL = "https://bookify-itsh.onrender.com";
 
   return async (uri, options = {}) => {
     // 🔥 Check if App Bridge is available
