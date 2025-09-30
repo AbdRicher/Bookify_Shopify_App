@@ -1,19 +1,40 @@
-import { getSessionToken } from "@shopify/app-bridge/utilities";
+import { useCallback } from "react";
+import { getSessionToken } from "@shopify/app-bridge-utils";
 import { Redirect } from "@shopify/app-bridge/actions";
 
 /**
  * A hook that returns an auth-aware fetch function.
+ * @returns {Function} A fetch function that includes authentication.
  */
 export function useAuthenticatedFetch() {
   const BACKEND_URL = import.meta.env.VITE_BACKEND_URL || "https://bookify-itsh.onrender.com";
 
-  return async (uri, options = {}) => {
-    // Get App Bridge from global
-    const app = window.__SHOPIFY_APP_BRIDGE__;
+  /**
+   * Wait for App Bridge to initialize
+   */
+  const waitForAppBridge = useCallback(async (maxRetries = 10, delay = 200) => {
+    for (let i = 0; i < maxRetries; i++) {
+      if (window.__SHOPIFY_APP_BRIDGE__ && window.__APP_BRIDGE_READY__) {
+        return window.__SHOPIFY_APP_BRIDGE__;
+      }
+      
+      console.log(`⏳ Waiting for App Bridge (attempt ${i + 1}/${maxRetries})...`);
+      await new Promise(resolve => setTimeout(resolve, delay));
+    }
+    
+    throw new Error("App Bridge is not available after multiple retries");
+  }, []);
 
-    // Check if App Bridge is available
-    if (!app) {
-      console.error("❌ App Bridge not initialized");
+  /**
+   * The authenticated fetch function
+   */
+  return useCallback(async (uri, options = {}) => {
+    // Ensure App Bridge is initialized
+    let app;
+    try {
+      app = await waitForAppBridge();
+    } catch (error) {
+      console.error("❌ App Bridge not initialized:", error);
       throw new Error("App Bridge is not available. Make sure the app is loaded in Shopify Admin.");
     }
 
@@ -55,7 +76,7 @@ export function useAuthenticatedFetch() {
       
       throw error;
     }
-  };
+  }, [BACKEND_URL, waitForAppBridge]);
 }
 
 /**
@@ -93,3 +114,4 @@ function redirectToAuth(app, authUrl = "/api/auth") {
     window.location.href = fullAuthUrl;
   }
 }
+
