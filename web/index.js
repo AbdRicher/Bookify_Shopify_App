@@ -158,7 +158,6 @@
 
 // startServer();
 
-// @ts-check
 import { join } from "path";
 import { readFileSync } from "fs";
 import express from "express";
@@ -178,6 +177,7 @@ import bodyParser from "body-parser";
 import productCreator from "./product-creator.js";
 import PrivacyWebhookHandlers from "./privacy.js";
 import db from "./models/index.js";
+import { handleAppBridgeAuth } from "./middleware/auth.js";
 
 const app = express();
 
@@ -210,17 +210,19 @@ app.use(cookieParser());
 app.use(express.json({ limit: '10mb' }));
 app.use(express.urlencoded({ extended: true }));
 
-// Debug middleware for API requests
+// Enhanced debug middleware
 app.use((req, res, next) => {
   if (req.path.startsWith('/api/') && !req.path.includes('/auth') && !req.path.includes('/webhooks')) {
-    console.log('🔍 API Request:', {
+    console.log('🔍 API Request Debug:', {
       method: req.method,
       path: req.path,
       headers: {
-        authorization: req.headers.authorization ? 'Present' : 'Missing',
-        origin: req.headers.origin
+        authorization: req.headers.authorization ? `Bearer ${req.headers.authorization.substring(0, 20)}...` : 'Missing',
+        origin: req.headers.origin,
+        cookie: req.headers.cookie ? 'Present' : 'Missing'
       },
-      query: req.query
+      query: req.query,
+      shop: req.query.shop
     });
   }
   next();
@@ -246,7 +248,8 @@ app.get("/health", (req, res) => {
   res.status(200).json({ 
     status: "OK", 
     timestamp: new Date().toISOString(),
-    environment: process.env.NODE_ENV 
+    environment: process.env.NODE_ENV,
+    shop: req.query.shop || 'No shop parameter'
   });
 });
 
@@ -268,14 +271,14 @@ app.post(
 );
 
 // ========================================
-// PROTECTED API ROUTES
+// 🔥 CRITICAL FIX: Use Custom Auth Middleware
 // ========================================
 
 // Apply CSP headers
 app.use(shopify.cspHeaders());
 
-// ✅ CORRECT: For @shopify/shopify-app-express, use shopify.validateAuthenticatedSession()
-app.use("/api/*", shopify.validateAuthenticatedSession());
+// Use our custom auth middleware that handles both App Bridge and regular sessions
+app.use(handleAppBridgeAuth(shopify));
 
 // Protected API routes
 app.use("/api/officetiming", officemanager);
@@ -285,13 +288,14 @@ app.use("/api/services", servicesRouter);
 // Product count endpoint
 app.get("/api/products/count", async (req, res) => {
   try {
-    const session = res.locals.shopify.session;
-    console.log('📦 Product count request for shop:', session?.shop);
+    const session = res.locals.shopify?.session;
     
     if (!session) {
       return res.status(401).json({ error: 'No session found' });
     }
 
+    console.log('📦 Product count request for shop:', session.shop);
+    
     // Your product count logic here
     res.status(200).send({ count: 0 });
   } catch (error) {
@@ -303,7 +307,7 @@ app.get("/api/products/count", async (req, res) => {
 // Product creation endpoint
 app.post("/api/products", async (req, res) => {
   try {
-    const session = res.locals.shopify.session;
+    const session = res.locals.shopify?.session;
     
     if (!session) {
       return res.status(401).json({ error: 'No session found' });
@@ -318,26 +322,69 @@ app.post("/api/products", async (req, res) => {
 });
 
 // ========================================
+// Exit Iframe Route (Critical for Embedded Apps)
+// ========================================
+app.get("/exitiframe", (req, res) => {
+  const shop = req.query.shop;
+  const host = req.query.host;
+  
+  console.log('🚪 Exit iframe requested for shop:', shop);
+  
+  if (shop && host) {
+    res.redirect(`/api/auth?shop=${shop}&host=${host}`);
+  } else {
+    res.status(400).send('Missing shop or host parameters');
+  }
+});
+
+// ========================================
 // Static file serving and SPA
 // ========================================
 app.use(serveStatic(STATIC_PATH, { index: false }));
 
 // Catch-all route for SPA
-app.use("/*", shopify.ensureInstalledOnShop(), async (req, res, next) => {
+app.use("/*", async (req, res, next) => {
   try {
-    const indexHtml = readFileSync(join(STATIC_PATH, "index.html"))
-      .toString()
-      .replace("%VITE_SHOPIFY_API_KEY%", process.env.SHOPIFY_API_KEY || "");
-    
-    res.status(200)
-       .set("Content-Type", "text/html")
-       .send(indexHtml);
+    console.log('🏠 SPA Route:', {
+      path: req.path,
+      shop: req.query.shop,
+      host: req.query.host
+    });
+
+    // Use ensureInstalledOnShop for the main app
+    shopify.ensureInstalledOnShop()(req, res, (err) => {
+      if (err) {
+        console.error('SPA auth error:', err.message);
+        return res.status(401).send(`
+          <html>
+            <body style="font-family: Arial, sans-serif; padding: 20px;">
+              <h2>Authentication Required</h2>
+              <p>Please ensure you're accessing this app through Shopify Admin.</p>
+              <p><a href="https://${req.query.shop}/admin/apps">Open in Shopify Admin</a></p>
+            </body>
+          </html>
+        `);
+      }
+
+      // Serve the SPA
+      try {
+        const indexHtml = readFileSync(join(STATIC_PATH, "index.html"))
+          .toString()
+          .replace("%VITE_SHOPIFY_API_KEY%", process.env.SHOPIFY_API_KEY || "");
+        
+        res.status(200)
+           .set("Content-Type", "text/html")
+           .send(indexHtml);
+      } catch (error) {
+        console.error("Failed to serve index.html:", error);
+        next(error);
+      }
+    });
   } catch (error) {
-    console.error("Failed to serve index.html:", error);
+    console.error("SPA route error:", error);
     next(error);
   }
 });
-
 async function startServer() {
   try {
     await db.sequelize.authenticate();

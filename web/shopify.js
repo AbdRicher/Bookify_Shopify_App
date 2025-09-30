@@ -79,6 +79,9 @@ const shopify = shopifyApp({
   // Add these critical configurations for embedded apps
   useOnlineTokens: false,
   exitIframePath: "/exitiframe",
+   future: {
+    unstable_newEmbeddedAuthStrategy: true,
+  },
 });
 
 export default shopify;
