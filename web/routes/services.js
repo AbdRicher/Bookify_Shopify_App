@@ -18,7 +18,7 @@ import Officetiming from "../models/Officetiming.js";
 
 const router = express.Router();
 
-router.get("/", shopify.validateAuthenticatedSession(), async (req, res) => {
+router.get("/", async (req, res) => {
   console.log("/api/Services request received");
   try {
     const session = res.locals.shopify.session;
