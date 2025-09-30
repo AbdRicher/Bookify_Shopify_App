@@ -51,11 +51,11 @@ export default function App() {
     <PolarisProvider>
       <BrowserRouter>
         <QueryProvider>
-           <NavMenu>
-//             <Link to="/" rel="home" />
-//             <Link to="/services">Services</Link>
-//           </NavMenu>
-//           <Routes pages={pages} />
+          <NavMenu>
+  <Link to="/" rel="home">Home</Link>
+  <Link to="/services">Services</Link>
+</NavMenu>
+        <Routes pages={pages} />
         </QueryProvider>
       </BrowserRouter>
     </PolarisProvider>

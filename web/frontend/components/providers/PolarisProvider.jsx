@@ -1,3 +1,4 @@
+//PolarisProvider.jsx
 import { useCallback, useEffect } from "react";
 import { AppProvider as PolarisAppProvider } from "@shopify/polaris";
 import "@shopify/polaris/build/esm/styles.css";

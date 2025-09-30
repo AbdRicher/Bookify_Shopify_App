@@ -8,9 +8,16 @@ import { Redirect } from "@shopify/app-bridge/actions";
  */
 export function useAuthenticatedFetch() {
   const app = useAppBridge();
+  
+  // 🔥 ADD THIS: Get your backend URL from environment variable
+  const BACKEND_URL = "https://bookify-itsh.onrender.com";
 
   return async (uri, options = {}) => {
     try {
+      // 🔥 ADD THIS: Convert relative URLs to absolute
+      const fullUrl = uri.startsWith("http") ? uri : `${BACKEND_URL}${uri}`;
+      console.log("🔐 Fetching:", fullUrl);
+
       // Get the session token from App Bridge
       const token = await getSessionToken(app);
 
@@ -21,8 +28,8 @@ export function useAuthenticatedFetch() {
         Authorization: `Bearer ${token}`,
       };
 
-      // Make the authenticated request
-      const response = await fetch(uri, {
+      // Make the authenticated request - 🔥 USE fullUrl instead of uri
+      const response = await fetch(fullUrl, {
         ...options,
         headers,
       });
@@ -61,8 +68,13 @@ function checkHeadersForReauthorization(headers, app) {
  * Redirect to authentication URL
  */
 function redirectToAuth(app, authUrl = "/api/auth") {
-  const fullAuthUrl = authUrl.startsWith("/")
-    ? `https://${window.location.host}${authUrl}`
+  // 🔥 UPDATE THIS: Use backend URL for auth redirect
+  const BACKEND_URL = import.meta.env.VITE_BACKEND_URL || "https://your-render-app.onrender.com";
+  
+  const fullAuthUrl = authUrl.startsWith("http")
+    ? authUrl
+    : authUrl.startsWith("/")
+    ? `${BACKEND_URL}${authUrl}`
     : authUrl;
 
   if (app) {

@@ -27,7 +27,20 @@ const app = express();
 // Middleware setup
 
   
-app.use(cors());
+// app.use(cors());
+// backend server.js or index.js
+
+app.use(cors({
+  origin: [
+    'https://admin.shopify.com',
+    'https://*.shopify.com',
+    /\.shopify\.com$/,
+    'http://localhost:5173', // local dev
+  ],
+  credentials: true,
+  methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
+  allowedHeaders: ['Content-Type', 'Authorization', 'X-Shopify-Access-Token']
+}));
 
 
 app.use(

@@ -1,3 +1,4 @@
+// QueryProvider.jsx
 import {
   QueryClient,
   QueryClientProvider,
