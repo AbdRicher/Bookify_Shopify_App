@@ -61,64 +61,55 @@
 
 
 // src/hooks/useAuthenticatedFetch.js
-import { useCallback } from "react";
-import { useAppBridge } from "@shopify/app-bridge-react";
+// src/hooks/useAuthenticatedFetch.js
 import { getSessionToken } from "@shopify/app-bridge-utils";
 import { Redirect } from "@shopify/app-bridge/actions";
 
 /**
- * useAuthenticatedFetch
- * Returns a function (uri, options) => Response
+ * useAuthenticatedFetch returns a function (uri, options) => Response
+ * It reads the App Bridge instance from window.__SHOPIFY_APP_BRIDGE__
  */
 export function useAuthenticatedFetch() {
-  const app = useAppBridge();
+  return async (uri, options = {}) => {
+    const app = window.__SHOPIFY_APP_BRIDGE__;
+    if (!app) {
+      console.error("App Bridge not initialized (window.__SHOPIFY_APP_BRIDGE__ missing).");
+      throw new Error("App Bridge not initialized.");
+    }
 
-  const authedFetch = useCallback(
-    async (uri, options = {}) => {
-      if (!app) {
-        throw new Error("App Bridge not initialized (useAuthenticatedFetch).");
-      }
+    options.headers = options.headers || {};
 
-      // Ensure headers object
-      options.headers = options.headers || {};
+    try {
+      const token = await getSessionToken(app);
 
+      options.headers = {
+        ...options.headers,
+        Authorization: `Bearer ${token}`,
+        "Content-Type": options.headers["Content-Type"] || "application/json",
+      };
+
+      // Prefer relative URIs in embedded app context
+      const response = await fetch(uri, {
+        ...options,
+      });
+
+      // If backend asks for reauthorization, redirect using App Bridge
       try {
-        const token = await getSessionToken(app);
-
-        options.headers = {
-          ...options.headers,
-          Authorization: `Bearer ${token}`,
-          "Content-Type": options.headers["Content-Type"] || "application/json",
-        };
-
-        // Use relative paths for API calls inside the embedded app
-        // If user passes absolute URL, we still let fetch handle it (but prefer relative).
-        const response = await fetch(uri, {
-          ...options,
-        });
-
-        // If backend requests reauthorization, redirect via App Bridge
-        try {
-          const reauth = response.headers.get("X-Shopify-API-Request-Failure-Reauthorize");
-          if (reauth === "1") {
-            const urlHeader = response.headers.get("X-Shopify-API-Request-Failure-Reauthorize-Url") || "/api/auth";
-            const redirect = Redirect.create(app);
-            const authUrl = urlHeader.startsWith("/") ? `${window.location.origin}${urlHeader}` : urlHeader;
-            redirect.dispatch(Redirect.Action.REMOTE, authUrl);
-          }
-        } catch (e) {
-          // ignore header-check errors
-          console.warn("Reauth header check failed:", e);
+        const reauth = response.headers.get("X-Shopify-API-Request-Failure-Reauthorize");
+        if (reauth === "1") {
+          const urlHeader = response.headers.get("X-Shopify-API-Request-Failure-Reauthorize-Url") || "/api/auth";
+          const redirect = Redirect.create(app);
+          const authUrl = urlHeader.startsWith("/") ? `${window.location.origin}${urlHeader}` : urlHeader;
+          redirect.dispatch(Redirect.Action.REMOTE, authUrl);
         }
-
-        return response;
-      } catch (err) {
-        console.error("useAuthenticatedFetch error:", err);
-        throw err;
+      } catch (e) {
+        console.warn("Reauth header check failed:", e);
       }
-    },
-    [app]
-  );
 
-  return authedFetch;
+      return response;
+    } catch (err) {
+      console.error("Authenticated fetch failed:", err);
+      throw err;
+    }
+  };
 }

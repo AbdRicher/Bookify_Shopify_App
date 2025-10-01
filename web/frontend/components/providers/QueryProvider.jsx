@@ -78,45 +78,59 @@
 // }
 
 // src/components/QueryProvider.jsx
-import { useMemo } from "react";
-import { Provider as AppBridgeProvider } from "@shopify/app-bridge-react";
+// src/components/providers/QueryProvider.jsx
+import { useEffect, useState } from "react";
+import createApp from "@shopify/app-bridge";
 
-const VITE_SHOPIFY_API_KEY = "eebde75a5af1051a11d3a134bfa5837b";
+const VITE_SHOPIFY_API_KEY ="eebde75a5af1051a11d3a134bfa5837b";
 
 export function QueryProvider({ children }) {
-  // Host must be passed by Shopify when the app is loaded in the Admin iframe:
-  // e.g. https://your-app-url/?host=...&shop=...
+  const [isReady, setIsReady] = useState(false);
   const host = new URLSearchParams(window.location.search).get("host");
 
+  useEffect(() => {
+    if (!VITE_SHOPIFY_API_KEY || !host) {
+      return;
+    }
+
+    try {
+      const config = {
+        apiKey: VITE_SHOPIFY_API_KEY,
+        host,
+        forceRedirect: true,
+      };
+
+      // Initialize App Bridge and put it on the window so other code (hook) can access it
+      const appInstance = createApp(config);
+      // window global is the simplest way to share the instance in a project not using Provider
+      window.__SHOPIFY_APP_BRIDGE__ = appInstance;
+
+      setIsReady(true);
+      console.log("✅ App Bridge initialized in QueryProvider");
+    } catch (error) {
+      console.error("❌ Failed to initialize App Bridge:", error);
+    }
+  }, [host]);
+
   if (!VITE_SHOPIFY_API_KEY) {
-    return (
-      <div style={{ padding: 20, color: "red" }}>
-        ❌ Error: VITE_SHOPIFY_API_KEY is not set in your frontend environment.
-      </div>
-    );
+    return <div style={{ padding: 20, color: "red" }}>❌ Error: VITE_SHOPIFY_API_KEY not set.</div>;
   }
 
   if (!host) {
-    // This indicates the app was opened outside of Shopify admin or host param
     return (
       <div style={{ padding: 20, color: "orange" }}>
-        ⚠️ Missing `host` parameter. This app must be loaded inside Shopify Admin.
-        <div style={{ marginTop: 8 }}>
-          Try opening the app from Shopify Admin  Apps  Your app.
-        </div>
+        ⚠ Missing 'host' parameter — open the app from Shopify Admin (Apps → your app).
       </div>
     );
   }
 
-  // config passed to AppBridge Provider
-  const config = useMemo(
-    () => ({
-      apiKey: VITE_SHOPIFY_API_KEY,
-      host,
-      forceRedirect: true,
-    }),
-    [host]
-  );
+  if (!isReady) {
+    return (
+      <div style={{ padding: 20, textAlign: "center" }}>
+        <p>Loading App Bridge...</p>
+      </div>
+    );
+  }
 
-  return <AppBridgeProvider config={config}>{children}</AppBridgeProvider>;
+  return <>{children}</>;
 }
