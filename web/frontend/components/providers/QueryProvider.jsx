@@ -1,9 +1,14 @@
-import { useEffect } from "react";
+import { createContext, useContext, useEffect, useState } from "react";
 import createApp from "@shopify/app-bridge";
 
 const VITE_SHOPIFY_API_KEY = "eebde75a5af1051a11d3a134bfa5837b";
 
+// Create context for App Bridge
+const AppBridgeContext = createContext(null);
+
 export function QueryProvider({ children }) {
+  const [app, setApp] = useState(null);
+  const [isReady, setIsReady] = useState(false);
   const host = new URLSearchParams(window.location.search).get("host");
 
   useEffect(() => {
@@ -18,9 +23,11 @@ export function QueryProvider({ children }) {
     };
 
     try {
-      // Initialize App Bridge and store it globally
-      const app = createApp(config);
-      window.__SHOPIFY_APP_BRIDGE__ = app;
+      // Initialize App Bridge
+      const appInstance = createApp(config);
+      setApp(appInstance);
+      window.__SHOPIFY_APP_BRIDGE__ = appInstance;
+      setIsReady(true);
       console.log("✅ App Bridge initialized in QueryProvider");
     } catch (error) {
       console.error("❌ Failed to initialize App Bridge:", error);
@@ -45,5 +52,27 @@ export function QueryProvider({ children }) {
     );
   }
 
-  return <>{children}</>;
+  // Wait for App Bridge to initialize before rendering children
+  if (!isReady) {
+    return (
+      <div style={{ padding: "20px", textAlign: "center" }}>
+        <p>Loading App Bridge...</p>
+      </div>
+    );
+  }
+
+  return (
+    <AppBridgeContext.Provider value={app}>
+      {children}
+    </AppBridgeContext.Provider>
+  );
+}
+
+// Custom hook to access App Bridge
+export function useAppBridge() {
+  const app = useContext(AppBridgeContext);
+  if (!app) {
+    throw new Error("useAppBridge must be used within QueryProvider");
+  }
+  return app;
 }
