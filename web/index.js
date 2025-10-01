@@ -70,6 +70,8 @@ app.post("/api/debug/", shopify.validateAuthenticatedSession(), (req,res)=>{
 
 console.log("Debug API called", req.body);
 
+res.send({success:true, message:"Debug API called", data:req.body});
+
 });
 app.use("/api/officetiming", shopify.validateAuthenticatedSession(), officemanager);
 app.use("/api/slotsmanager", shopify.validateAuthenticatedSession(), slotsmanager);
