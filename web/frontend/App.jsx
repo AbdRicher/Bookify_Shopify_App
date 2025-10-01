@@ -30,10 +30,10 @@
 // }
 
 //App.jsx
-import { BrowserRouter, Link } from "react-router-dom"
-import { useTranslation } from "react-i18next"
-import { NavMenu } from "@shopify/app-bridge-react"
-import Routes from "./Routes"
+import { BrowserRouter, Link } from "react-router-dom";
+import { useTranslation } from "react-i18next";
+import { NavMenu } from "@shopify/app-bridge-react";
+import Routes from "./Routes";
 import { QueryProvider, PolarisProvider } from "./components";
 
 export default function App() {
@@ -48,16 +48,18 @@ export default function App() {
   const { t } = useTranslation();
 
   return (
-    <PolarisProvider>
-      <BrowserRouter>
-        <QueryProvider>
+    <BrowserRouter>
+      <QueryProvider>
+        <PolarisProvider>
           <NavMenu>
-  <Link to="/" rel="home">Home</Link>
-  <Link to="/services">Services</Link>
-</NavMenu>
-        <Routes pages={pages} />
-        </QueryProvider>
-      </BrowserRouter>
-    </PolarisProvider>
+            <Link to="/" rel="home">
+              Home
+            </Link>
+            <Link to="/services">Services</Link>
+          </NavMenu>
+          <Routes pages={pages} />
+        </PolarisProvider>
+      </QueryProvider>
+    </BrowserRouter>
   );
 }

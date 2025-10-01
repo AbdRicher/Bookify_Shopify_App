@@ -77,11 +77,10 @@ const shopify = shopifyApp({
   },
   sessionStorage: sessionDataBase,
   // Add these critical configurations for embedded apps
-  useOnlineTokens: false,
-  exitIframePath: "/exitiframe",
-   future: {
-    unstable_newEmbeddedAuthStrategy: true,
-  },
+  // useOnlineTokens: false,
+  // exitIframePath: "/exitiframe",
+  useOnlineTokens: true, // Important for embedded apps
+  isEmbeddedApp: true,   // Important!
 });
 
 export default shopify;

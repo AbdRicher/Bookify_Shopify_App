@@ -1,20 +1,49 @@
-// QueryProvider.jsx
-import {
-  QueryClient,
-  QueryClientProvider,
-  QueryCache,
-  MutationCache,
-} from "react-query";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { Provider as AppBridgeProvider } from "@shopify/app-bridge-react";
 
-/**
- * Sets up the QueryClientProvider from react-query.
- * @desc See: https://react-query.tanstack.com/reference/QueryClientProvider#_top
- */
+const VITE_SHOPIFY_API_KEY = "eebde75a5af1051a11d3a134bfa5837b";
+
+const queryClient = new QueryClient({
+  defaultOptions: {
+    queries: {
+      refetchOnWindowFocus: false,
+      retry: 1,
+    },
+  },
+});
+
 export function QueryProvider({ children }) {
-  const client = new QueryClient({
-    queryCache: new QueryCache(),
-    mutationCache: new MutationCache(),
-  });
+  const host = new URLSearchParams(window.location.search).get("host");
 
-  return <QueryClientProvider client={client}>{children}</QueryClientProvider>;
+  if (!VITE_SHOPIFY_API_KEY) {
+    return (
+      <div style={{ padding: "20px", color: "red" }}>
+        ❌ Error: Shopify API Key not configured.
+      </div>
+    );
+  }
+
+  if (!host) {
+    return (
+      <div style={{ padding: "20px", color: "orange" }}>
+        ⚠ Warning: Missing 'host' parameter.
+        <br />
+        This app must be loaded within Shopify Admin.
+      </div>
+    );
+  }
+
+  const config = {
+    apiKey: VITE_SHOPIFY_API_KEY,
+    host: host,
+    forceRedirect: true,
+  };
+
+  return (
+    <AppBridgeProvider config={config}>
+      <QueryClientProvider client={queryClient}>
+        {children}
+      </QueryClientProvider>
+    </AppBridgeProvider>
+  );
 }

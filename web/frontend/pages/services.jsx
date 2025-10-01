@@ -123,62 +123,108 @@ export default function HomePage() {
 
   const [availability, setAvailability] = useState(getDefaultAvailability());
 
-  const fetchServices = async () => {
-    setIsRefreshing(true);
-    const app = useAppBridge();
+  // const fetchServices = async () => {
+  //   setIsRefreshing(true);
+  //   const app = useAppBridge();
 
-     if (!app) {
-        console.warn("App Bridge not ready");
-        return;
-      }
+  //    if (!app) {
+  //       console.warn("App Bridge not ready");
+  //       return;
+  //     }
 
-      // Adapt the app shape if subscribe is under protocol
-      const adaptedApp =
-        typeof app.subscribe === "function"
-          ? app
-          : { ...app, subscribe: (...args) => app.protocol && app.protocol.subscribe(...args) };
+  //     // Adapt the app shape if subscribe is under protocol
+  //     const adaptedApp =
+  //       typeof app.subscribe === "function"
+  //         ? app
+  //         : { ...app, subscribe: (...args) => app.protocol && app.protocol.subscribe(...args) };
 
 
-          const token = await getSessionToken(adaptedApp);
-    try {
-      const res = await fetch("/api/services", {
-        method: "GET",
-        headers: {  Authorization: `Bearer ${token}`,
-            "Content-Type": "application/json",
-            Accept: "application/json", },
-      });
+  //         const token = await getSessionToken(adaptedApp);
+  //   try {
+  //     const res = await fetch("/api/services", {
+  //       method: "GET",
+  //       headers: {  Authorization: `Bearer ${token}`,
+  //           "Content-Type": "application/json",
+  //           Accept: "application/json", },
+  //     });
 
-      if (!res.ok) {
-        setToastMessage("Failed to fetch services");
-        setShowToast(true);
-        throw new Error("Failed to fetch services");
-      }
+  //     if (!res.ok) {
+  //       setToastMessage("Failed to fetch services");
+  //       setShowToast(true);
+  //       throw new Error("Failed to fetch services");
+  //     }
 
-      const data = await res.json();
-      console.log("Fetched services:", data);
+  //     const data = await res.json();
+  //     console.log("Fetched services:", data);
       
-      setstoreinfo({
-        storeid: data.storeid,
-        storename: data.storeName,
-      });
+  //     setstoreinfo({
+  //       storeid: data.storeid,
+  //       storename: data.storeName,
+  //     });
 
-      // backend sends service-level selectedDates and bookedDates inside each service object
-      setServices(data.services);
-      // if you have global bookings list
-      setBookings(data.services.bookings || []);
-      console.log("Fetched bookings after Fetch :", data.services.bookings || []);
-      console.log("Services after fetch:", data.services);
+  //     // backend sends service-level selectedDates and bookedDates inside each service object
+  //     setServices(data.services);
+  //     // if you have global bookings list
+  //     setBookings(data.services.bookings || []);
+  //     console.log("Fetched bookings after Fetch :", data.services.bookings || []);
+  //     console.log("Services after fetch:", data.services);
 
-    } catch (err) {
-      setToastMessage("Failed to fetch services");
-      setShowToast(true);
-      console.log("Error fetching services:", err);
-    } finally {
-      setIsRefreshing(false);
-    }
-  };
+  //   } catch (err) {
+  //     setToastMessage("Failed to fetch services");
+  //     setShowToast(true);
+  //     console.log("Error fetching services:", err);
+  //   } finally {
+  //     setIsRefreshing(false);
+  //   }
+  // };
+
+
+
+
 
   // Fetch services on mount the page
+ 
+ const fetchServices = async () => {
+  setIsRefreshing(true);
+  
+  try {
+    const res = await fetch("/api/services", {
+      method: "GET",
+      headers: {
+        "Content-Type": "application/json",
+        "Accept": "application/json",
+      },
+    });
+
+    if (!res.ok) {
+      const errorText = await res.text();
+      console.error("API Error:", res.status, errorText);
+      setToastMessage(`Failed to fetch services: ${res.status}`);
+      setShowToast(true);
+      throw new Error(`Failed to fetch services: ${res.status}`);
+    }
+
+    const data = await res.json();
+    console.log("Fetched services:", data);
+    
+    setstoreinfo({
+      storeid: data.storeid,
+      storename: data.storeName,
+    });
+
+    setServices(data.services);
+    setBookings(data.services.bookings || []);
+    console.log("Services after fetch:", data.services);
+
+  } catch (err) {
+    console.error("Error fetching services:", err);
+    setToastMessage("Failed to fetch services");
+    setShowToast(true);
+  } finally {
+    setIsRefreshing(false);
+  }
+};
+ 
   useEffect(() => {
     fetchServices();
   }, []);

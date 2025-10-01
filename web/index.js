@@ -9,7 +9,7 @@ import cors from "cors";
 import slotsmanager from "./routes/slotsmanager.js";
 import bookifyRouter from "./routes/Extension_Apis/bookifyen.js";
 import servicesRouter from "./routes/services.js";
-import officemanager from "./routes/officemanager.js"
+import officemanager from "./routes/officemanager.js";
 
 // Shopify and service imports
 import shopify from "./shopify.js";
@@ -20,8 +20,11 @@ import db from "./models/index.js";
 
 const app = express();
 
-// CORS Configuration
-app.use(cors());
+// CORS Configuration - MUST be before routes
+app.use(cors({
+  origin: true,
+  credentials: true
+}));
 
 // Body parser setup
 app.use(
@@ -37,7 +40,7 @@ const STATIC_PATH = process.env.NODE_ENV === "production"
   : `${process.cwd()}/frontend/`;
 
 // ========================================
-// 🔥 CRITICAL: Auth routes MUST come BEFORE validation middleware
+// 🔥 CRITICAL: Route order matters!
 // ========================================
 
 // 1. Shopify authentication routes (NO validation needed)
@@ -49,27 +52,26 @@ app.get(
   shopify.redirectToShopifyOrAppRoot()
 );
 
-// 2. Shopify webhook handling (NO validation needed - has own verification)
+// 2. Shopify webhook handling (NO validation needed)
 app.post(
   shopify.config.webhooks.path,
   shopify.processWebhooks({ webhookHandlers: PrivacyWebhookHandlers })
 );
 
 // 3. Public API routes (NO authentication required)
-app.use("/apps/customBookify", bookifyRouter); // Public extension endpoint
+app.use("/apps/customBookify", bookifyRouter);
 
 // ========================================
-// 🔥 Protected API routes - Add validation HERE
+// 🔥 Protected API routes - Require authentication
 // ========================================
-app.use("/api/*", shopify.validateAuthenticatedSession());
 
-// 4. Protected API routes (require Shopify authentication)
-app.use("/api/officetiming", officemanager);
-app.use("/api/slotsmanager", slotsmanager);
-app.use("/api/services", servicesRouter);
+// Apply authentication middleware to all /api/* routes
+app.use("/api/officetiming", shopify.validateAuthenticatedSession(), officemanager);
+app.use("/api/slotsmanager", shopify.validateAuthenticatedSession(), slotsmanager);
+app.use("/api/services", shopify.validateAuthenticatedSession(), servicesRouter);
 
 // Product count endpoint
-app.get("/api/products/count", async (_req, res) => {
+app.get("/api/products/count", shopify.validateAuthenticatedSession(), async (_req, res) => {
   try {
     const client = new shopify.api.clients.Graphql({
       session: res.locals.shopify.session,
@@ -91,7 +93,7 @@ app.get("/api/products/count", async (_req, res) => {
 });
 
 // Product creation endpoint
-app.post("/api/products", async (_req, res) => {
+app.post("/api/products", shopify.validateAuthenticatedSession(), async (_req, res) => {
   try {
     await productCreator(res.locals.shopify.session);
     res.status(200).send({ success: true });
@@ -130,18 +132,15 @@ async function startServer() {
   try {
     await db.sequelize.authenticate();
     await db.sequelize.sync({ alter: true });
-    console.log("Postgres + Sequelize connected and synced");
-    console.log('BACKEND_SERVER_PORT:', process.env.BACKEND_SERVER_PORT);
-    console.log('PORT:', process.env.PORT);
+    console.log("✅ Postgres + Sequelize connected and synced");
 
-    // Start server
     const PORT = process.env.PORT || 3000;
     
     app.listen(PORT, () => {
-      console.log(`Backend server running on http://localhost:${PORT}`);
+      console.log(`✅ Backend server running on http://localhost:${PORT}`);
     });
   } catch (error) {
-    console.error("Failed to start server:", error);
+    console.error("❌ Failed to start server:", error);
     process.exit(1);
   }
 }
