@@ -19,7 +19,7 @@ import Officetiming from "../models/Officetiming.js";
 const router = express.Router();
 
 router.get("/",  async (req, res) => {
-  console.log("/api/Services request received");
+  // console.log("/api/Services request received");
   try {
     const session = res.locals.shopify.session;
     if (!session?.shop) {
@@ -29,7 +29,7 @@ router.get("/",  async (req, res) => {
     }
 
     const shopId = session.shop;
-    console.log("Store name (shopId):", shopId);
+    // console.log("Store name (shopId):", shopId);
 
     // 1) find store
     const store = await Store.findOne({ where: { storeName: shopId } });
@@ -494,7 +494,7 @@ router.put("/:id/status", async (req, res) => {
     const { id } = req.params; // service ID
     const { status } = req.body; // new status
 
-    console.log(" Status received:", status, "for service ID:", id);
+    // console.log(" Status received:", status, "for service ID:", id);
 
     // Find the service
     const service = await Service.findByPk(id);
@@ -507,7 +507,7 @@ router.put("/:id/status", async (req, res) => {
     service.status = status;
     await service.save();
 
-    console.log(" Status updated in DB:", service.status);
+    // console.log(" Status updated in DB:", service.status);
 
     return res.json({
       message: "Service status updated successfully",
@@ -553,7 +553,7 @@ router.post(
 
 
       const shopname = session.shop;
-      console.log("Store name (shopId):", shopname);
+      // console.log("Store name (shopId):", shopname);
 
       // 1) find store
       const store = await Store.findOne({ where: { storeName: shopname } });
@@ -674,12 +674,6 @@ router.post(
 );
 
 router.post("/booking/confirm", async (req, res) => {
-
-    // console.log("called");
-    // return res.status(200).json({
-    //     success: true,
-    //     message: "Done",
-    //   });
       
   try {
     const { serviceId, bookingId } = req.body;
