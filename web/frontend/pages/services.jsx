@@ -228,35 +228,35 @@ export default function HomePage() {
  
   useEffect(() => {
 
-    const initialize = async () => {
-      try {
-    const res = await fetch("/api/debug/", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "Accept": "application/json",
-      },
-      body: JSON.stringify({ test: "data" }),
-    });
+  //   const initialize = async () => {
+  //     try {
+  //   const res = await fetch("/api/debug/", {
+  //     method: "POST",
+  //     headers: {
+  //       "Content-Type": "application/json",
+  //       "Accept": "application/json",
+  //     },
+  //     body: JSON.stringify({ test: "data" }),
+  //   });
 
-    const response = await res.json();
-    console.log("Debug API response:", response);
+  //   const response = await res.json();
+  //   console.log("Debug API response:", response);
 
-   setToastMessage("Success in debug api");
-  setShowToast(true);
+  //  setToastMessage("Success in debug api");
+  // setShowToast(true);
 
-  } catch (err) {
-    console.error("Error in debug api:", err);
-    setToastMessage("Failed to in debug api");
-    setShowToast(true);
-  } finally {
-    setIsRefreshing(false);
-  }
-    }
+  // } catch (err) {
+  //   console.error("Error in debug api:", err);
+  //   setToastMessage("Failed to in debug api");
+  //   setShowToast(true);
+  // } finally {
+  //   setIsRefreshing(false);
+  // }
+  //   }
 
-    initialize();
+  //   initialize();
 
-    // fetchServices();
+    fetchServices();
   }, []);
 
   const resetForm = () => {

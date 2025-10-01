@@ -15,11 +15,11 @@ import generateSlotsForDay from "../helperfunctions/servicesHF.js";
 import shopify from "../shopify.js";
 import Officetiming from "../models/Officetiming.js";
 // import { format } from "sequelize/lib/utils";
-import verifyShopifySession from "../middleware/verifyShopifySession.js";
+// import verifyShopifySession from "../middleware/verifyShopifySession.js";
 
 const router = express.Router();
 
-router.get("/", verifyShopifySession, async (req, res) => {
+router.get("/",  async (req, res) => {
   console.log("/api/Services request received");
   try {
     const session = res.locals.shopify.session;
