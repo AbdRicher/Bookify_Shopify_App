@@ -51,21 +51,6 @@ export default function OfficeHoursManager() {
       },
     }));
   };
-
-
-
-  // const initial = [];
-  //  // or load from API / props
-
-  // const handleSaveDates = (dates) => {
-  //   // do something, maybe update your office timings or store these dates
-  //   console.log("Dates from child:", dates);
-  // };
-
-
-
-
-
   const handleSaveAll = async () => {
     setIsSaving(true);
     const finalData = Object.keys(weekSettings).map((day) => {
@@ -116,12 +101,12 @@ export default function OfficeHoursManager() {
         <Layout.Section>
              
           <LegacyCard>
-            <LegacyStack
-              gap="6"
+            <Box
+              gap="6"        
               style={{
                 padding: "32px",
-                display: "flex",
-                flexDirection: "column",
+                display: "flex",           
+                flexDirection: "column",           
                 alignItems: "center",
               }}
             >
@@ -230,7 +215,7 @@ export default function OfficeHoursManager() {
                   Save Weekly Office Hours
                 </Button>
               </div>
-            </LegacyStack>
+            </Box>
           </LegacyCard>
         </Layout.Section>
       </Layout>
