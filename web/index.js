@@ -115,6 +115,8 @@ app.use("/apps/customBookify", bookifyRouter);
 // Apply authentication middleware to all /api/* routes
 app.use(
   "/api/*",
+  debugSession
+,
   shopify.validateAuthenticatedSession(),
   debugSession
 );
