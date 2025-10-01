@@ -17,7 +17,7 @@ import bodyParser from "body-parser";
 import productCreator from "./product-creator.js";
 import PrivacyWebhookHandlers from "./privacy.js";
 import db from "./models/index.js";
-
+import { debugSession } from "./middleware/debugSession.js";
 const app = express();
 
 // CORS Configuration - MUST be before routes
@@ -113,6 +113,11 @@ app.use("/apps/customBookify", bookifyRouter);
 // ========================================
 
 // Apply authentication middleware to all /api/* routes
+app.use(
+  "/api/*",
+  shopify.validateAuthenticatedSession(),
+  debugSession
+);
 app.post("/api/debug/", shopify.validateAuthenticatedSession(), (req,res)=>{
 
 console.log("Debug API called", req.body);
@@ -122,7 +127,7 @@ res.send({success:true, message:"Debug API called", data:req.body});
 });
 app.use("/api/officetiming", shopify.validateAuthenticatedSession(), officemanager);
 app.use("/api/slotsmanager", shopify.validateAuthenticatedSession(), slotsmanager);
-app.use("/api/services", shopify.validateAuthenticatedSession(), servicesRouter);
+app.use("/api/services", shopify.validateAuthenticatedSession(),debugSession, servicesRouter);
 
 // Product count endpoint
 app.get("/api/products/count", shopify.validateAuthenticatedSession(), async (_req, res) => {

@@ -22,6 +22,7 @@ import ServiceFormModal from "../components/ServiceFormModal";
 import BookingDetailsModal from "../components/BookingDetailsModal";
 import PendingBookingsModal from "../components/PendingBookingsModal";
 import { useAuthenticatedFetch } from "../hooks";
+
 import {FileIcon } from "@shopify/polaris-icons";
 // import { useAppBridge } from "@shopify/app-bridge-react";
 // import { getSessionToken } from "@shopify/app-bridge-utils";
