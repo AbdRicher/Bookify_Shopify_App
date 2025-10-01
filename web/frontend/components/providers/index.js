@@ -1,3 +1,3 @@
 // components/index.js
-export { PolarisProvider } from "./providers/PolarisProvider";
-export { QueryProvider, useAppBridge } from "./providers/QueryProvider";
+export { PolarisProvider } from "./PolarisProvider";
+export { QueryProvider, useAppBridge } from "./QueryProvider";
