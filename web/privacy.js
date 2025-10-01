@@ -89,16 +89,16 @@ export default {
     deliveryMethod: DeliveryMethod.Http,
     callbackUrl: "/api/webhooks",
     callback: async (topic, shop, body, webhookId) => {
-      console.log("In ORDERS_CREATE");
+      // console.log("In ORDERS_CREATE");
 
       try {
         const { Booking, User } = db;
-        console.log("ORDERS_CREATE webhook received from:", shop);
+        // console.log("ORDERS_CREATE webhook received from:", shop);
         const order = JSON.parse(body);
 
         // Debug log
-        console.log("Order ID:", order.id);
-        console.log("Customer email:", order?.customer?.email);
+        // console.log("Order ID:", order.id);
+        // console.log("Customer email:", order?.customer?.email);
 
         // Process each line item (bookings are tied to variants)
         if (order.line_items && order.line_items.length > 0) {
@@ -108,7 +108,7 @@ export default {
             // 1) Find booking by variantId
             const booking = await Booking.findOne({ where: { variantId } });
             if (!booking) {
-              console.log(`No booking found for variantId ${variantId}`);
+              // console.log(`No booking found for variantId ${variantId}`);
               continue;
             }
 
@@ -141,19 +141,19 @@ export default {
                 shopifyOrderId: order.id, // Link Shopify order
                 status: "pending", // waiting for remaining payment
               });
-              console.log(`Booking ${booking.id} updated to PENDING_PAYMENT`);
+              // console.log(`Booking ${booking.id} updated to PENDING_PAYMENT`);
             } else {
               await booking.update({
                 price: item.price,
                 shopifyOrderId: order.id,
                 status: "confirmed",
               });
-              console.log(`Booking ${booking.id} updated to CONFIRMED`);
+              // console.log(`Booking ${booking.id} updated to CONFIRMED`);
             }
           }
         }
 
-        console.log("✅ ORDERS_CREATE webhook processed successfully");
+        // console.log("✅ ORDERS_CREATE webhook processed successfully");
       } catch (err) {
         console.error("❌ Error processing ORDERS_CREATE webhook:", err);
       }

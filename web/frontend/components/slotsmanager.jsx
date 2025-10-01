@@ -8,7 +8,7 @@ export default function SlotSelector({ data }) {
   const handleSlotSelect = (date, day, slot) => {
     const chosen = { date, day, slot };
     setSelectedSlot(chosen);
-    console.log("User selected slot:", chosen);
+    // console.log("User selected slot:", chosen);
   };
 
   return (

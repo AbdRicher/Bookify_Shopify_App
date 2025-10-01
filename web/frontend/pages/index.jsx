@@ -1066,7 +1066,7 @@ export default function HomePage() {
         }
 
         const data = await res.json()
-        console.log("Fetched data:", data)
+        // console.log("Fetched data:", data)
 
         // Set store info
         setStoreInfo({

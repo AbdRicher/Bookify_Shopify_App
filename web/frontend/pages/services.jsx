@@ -124,67 +124,6 @@ export default function HomePage() {
 
   const [availability, setAvailability] = useState(getDefaultAvailability());
 
-  // const fetchServices = async () => {
-  //   setIsRefreshing(true);
-  //   const app = useAppBridge();
-
-  //    if (!app) {
-  //       console.warn("App Bridge not ready");
-  //       return;
-  //     }
-
-  //     // Adapt the app shape if subscribe is under protocol
-  //     const adaptedApp =
-  //       typeof app.subscribe === "function"
-  //         ? app
-  //         : { ...app, subscribe: (...args) => app.protocol && app.protocol.subscribe(...args) };
-
-
-  //         const token = await getSessionToken(adaptedApp);
-  //   try {
-  //     const res = await fetch("/api/services", {
-  //       method: "GET",
-  //       headers: {  Authorization: `Bearer ${token}`,
-  //           "Content-Type": "application/json",
-  //           Accept: "application/json", },
-  //     });
-
-  //     if (!res.ok) {
-  //       setToastMessage("Failed to fetch services");
-  //       setShowToast(true);
-  //       throw new Error("Failed to fetch services");
-  //     }
-
-  //     const data = await res.json();
-  //     console.log("Fetched services:", data);
-      
-  //     setstoreinfo({
-  //       storeid: data.storeid,
-  //       storename: data.storeName,
-  //     });
-
-  //     // backend sends service-level selectedDates and bookedDates inside each service object
-  //     setServices(data.services);
-  //     // if you have global bookings list
-  //     setBookings(data.services.bookings || []);
-  //     console.log("Fetched bookings after Fetch :", data.services.bookings || []);
-  //     console.log("Services after fetch:", data.services);
-
-  //   } catch (err) {
-  //     setToastMessage("Failed to fetch services");
-  //     setShowToast(true);
-  //     console.log("Error fetching services:", err);
-  //   } finally {
-  //     setIsRefreshing(false);
-  //   }
-  // };
-
-
-
-
-
-  // Fetch services on mount the page
- 
  const fetchServices = async () => {
   setIsRefreshing(true);
   
@@ -206,7 +145,7 @@ export default function HomePage() {
     }
 
     const data = await res.json();
-    console.log("Fetched services:", data);
+    // console.log("Fetched services:", data);
     
     setstoreinfo({
       storeid: data.storeid,
@@ -215,7 +154,7 @@ export default function HomePage() {
 
     setServices(data.services);
     setBookings(data.services.bookings || []);
-    console.log("Services after fetch:", data.services);
+    // console.log("Services after fetch:", data.services);
 
   } catch (err) {
     console.error("Error fetching services:", err);
@@ -227,35 +166,6 @@ export default function HomePage() {
 };
  
   useEffect(() => {
-
-  //   const initialize = async () => {
-  //     try {
-  //   const res = await fetch("/api/debug/", {
-  //     method: "POST",
-  //     headers: {
-  //       "Content-Type": "application/json",
-  //       "Accept": "application/json",
-  //     },
-  //     body: JSON.stringify({ test: "data" }),
-  //   });
-
-  //   const response = await res.json();
-  //   console.log("Debug API response:", response);
-
-  //  setToastMessage("Success in debug api");
-  // setShowToast(true);
-
-  // } catch (err) {
-  //   console.error("Error in debug api:", err);
-  //   setToastMessage("Failed to in debug api");
-  //   setShowToast(true);
-  // } finally {
-  //   setIsRefreshing(false);
-  // }
-  //   }
-
-  //   initialize();
-
     fetchServices();
   }, []);
 
@@ -286,7 +196,7 @@ export default function HomePage() {
   };
 
   const handleViewPendingBookings = (service) => {
-    console.log("Opening pending bookings for:", service.name);
+    // console.log("Opening pending bookings for:", service.name);
     setSelectedServicePendingBookings(service);
     setShowPendingBookingsModal(true);
   };
@@ -300,8 +210,8 @@ export default function HomePage() {
     });
 
     const data = await response.json();
-    console.log("Complete booking response:", response);
-    console.log("Complete booking response JSON:", data);
+    // console.log("Complete booking response:", response);
+    // console.log("Complete booking response JSON:", data);
 
     if (!response.ok) throw new Error("Failed to complete booking");
 
@@ -349,8 +259,8 @@ export default function HomePage() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ serviceId, bookingId }),
       });
-      console.log("Confirm booking response:", response);
-      console.log("Confirm booking response JSON:", await response.json());
+      // console.log("Confirm booking response:", response);
+      // console.log("Confirm booking response JSON:", await response.json());
 
       if (!response.ok) throw new Error("Failed to confirm booking");
 
@@ -449,7 +359,7 @@ export default function HomePage() {
   };
 
   const handleDateSelection = (savedData) => {
-    console.log("Selected dates:", savedData);
+    // console.log("Selected dates:", savedData);
     setSelectedDates(savedData);
     setSelectedSlots(savedData);
   };
@@ -462,7 +372,7 @@ export default function HomePage() {
         // Get formatted dates from the picker
         datePickerData = datePickerRef.current.getFormattedDates();
 
-        console.log(datePickerData)
+        // console.log(datePickerData)
 
         // Validate that dates are selected
         if (!datePickerRef.current.hasDates()) {
@@ -543,9 +453,9 @@ export default function HomePage() {
   };
 
   const handleEditService = (service) => {
-    console.log("=== EDITING SERVICE ===");
-    console.log("Service selectedDates:", service.selectedDates);
-    console.log("Service bookedDates:", service.bookedDates);
+    // console.log("=== EDITING SERVICE ===");
+    // console.log("Service selectedDates:", service.selectedDates);
+    // console.log("Service bookedDates:", service.bookedDates);
     
     setEditingService(service);
     setFormData({
@@ -598,11 +508,11 @@ export default function HomePage() {
       } else {
         const error = await res.json();
         setToastMessage("Failed to delete service");
-        console.log("Delete failed:", error.message);
+        // console.log("Delete failed:", error.message);
       }
     } catch (err) {
       setToastMessage("Failed to delete service");
-      console.log("Error deleting service:", err);
+      // console.log("Error deleting service:", err);
     }
 
     setShowToast(true);
@@ -626,7 +536,7 @@ export default function HomePage() {
           body: JSON.stringify({ status: updatedService.status }),
         })
           .then((res) => res.json())
-          .then((data) => console.log("Backend updated:", data))
+          // .then((data) => console.log("Backend updated:", data))
           .catch((err) => console.error("Error updating backend:", err));
       }
 
@@ -650,19 +560,6 @@ export default function HomePage() {
   const initiateDelete = (serviceId) => {
     setServiceToDelete(serviceId);
     setShowDeleteModal(true);
-  };
-
-  // Helper function to get current picker data (for debugging/testing)
-  const getPickerData = () => {
-    if (datePickerRef.current) {
-      console.log("Selected dates:", datePickerRef.current.getSelectedDates());
-      console.log(
-        "Formatted dates:",
-        datePickerRef.current.getFormattedDates()
-      );
-      console.log("Has dates:", datePickerRef.current.hasDates());
-      console.log("Count:", datePickerRef.current.getDatesCount());
-    }
   };
 
   const toastMarkup = showToast ? (

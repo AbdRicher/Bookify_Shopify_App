@@ -5,7 +5,7 @@ import 'dotenv/config'
 // Function to handle PostgreSQLSessionStorage configuration with error handling
 export async function createPostgreSQLSessionStorage() {
     try {
-      console.log("DATABASE_URL from env:", process.env.DATABASE_URL);
+      // console.log("DATABASE_URL from env:", process.env.DATABASE_URL);
     
     const sessionStorage=await new PostgreSQLSessionStorage(
         new URL(`${process.env.DATABASE_URL}`),

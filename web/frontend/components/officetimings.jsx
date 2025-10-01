@@ -77,7 +77,7 @@ export default function OfficeHoursManager() {
       };
     });
 
-    console.log("Weekly Office Hours:", finalData);
+    // console.log("Weekly Office Hours:", finalData);
 
     try {
       const response = await fetch("/api/officetiming/", {
@@ -88,7 +88,7 @@ export default function OfficeHoursManager() {
 
       if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
       const responseData = await response.json();
-      console.log("Server response:", responseData);
+      // console.log("Server response:", responseData);
     } catch (error) {
       console.error("Error sending data:", error);
     } finally {

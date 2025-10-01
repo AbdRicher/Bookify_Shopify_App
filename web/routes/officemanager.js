@@ -10,8 +10,8 @@ router.post("/", shopify.validateAuthenticatedSession(), async (req, res) => {
     const timings = req.body.data; // expect array of objects
     const session = res.locals.shopify.session;
 
-    console.log(timings)
-    console.log(session)
+    // console.log(timings)
+    // console.log(session)
 
 
     if (!session?.shop) {
@@ -32,18 +32,18 @@ router.post("/", shopify.validateAuthenticatedSession(), async (req, res) => {
         productCreated: false, // add default if new store
       },
     });
-    console.log(store)
-    console.log(created)
+    // console.log(store)
+    // console.log(created)
 
 
-    if (created) {
-      console.log(`New store inserted: ${storeName}`);
-    } else {
-      console.log(`Store already exists: ${storeName}`);
-    }
+    // if (created) {
+      // console.log(`New store inserted: ${storeName}`);
+    // } else {
+      // console.log(`Store already exists: ${storeName}`);
+    // }
 
    if (store.productCreated) {
-  console.log("⚡ Product already created for this store:", storeName);
+  console.log("Product already created for current store:", storeName);
 } else {
   // Create product
   const product = new shopify.api.rest.Product({ session });
@@ -54,7 +54,7 @@ router.post("/", shopify.validateAuthenticatedSession(), async (req, res) => {
   product.status = "draft"; // hidden
 
   await product.save({ update: true });
-  console.log("✅ Created product:", product);
+  // console.log("✅ Created product:", product);
 
   // 🆕 Save productId into DB
   store.productCreated = true;

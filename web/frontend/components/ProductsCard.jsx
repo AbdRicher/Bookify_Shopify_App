@@ -18,7 +18,7 @@ export function ProductsCard() {
     queryKey: ["productCount"],
     queryFn: async () => {
       const response = await fetch("/api/products/count");
-      console.log("Response " ,response)
+      // console.log("Response " ,response)
       return await response.json();
     },
     refetchOnWindowFocus: false,

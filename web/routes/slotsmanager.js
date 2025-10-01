@@ -58,13 +58,13 @@ router.post("/", shopify.validateAuthenticatedSession(), async (req, res) => {
         .json({ error: "Unauthorized: missing shop session" });
     }
 
-    console.log("this api/slotmanager called")
+    // console.log("this api/slotmanager called")
 
     const storename = session.shop;
     const dates = req.body.dates;
 
-    console.log("Dates received:", dates);
-    console.log("Store name is:", storename);
+    // console.log("Dates received:", dates);
+    // console.log("Store name is:", storename);
 
     const store = await Store.findOne({ where: { storeName: storename } });
     if (!store) {
@@ -101,17 +101,17 @@ officeTimings.forEach((t) => {
   }
 });
 
-    for (const [day, data] of Object.entries(officeSchedule)) {
-      if (data) {
-        console.log(
-          `${day}: start=${data.start}, end=${data.end}, breaks=${JSON.stringify(
-            data.breaks
-          )}`
-        );
-      } else {
-        console.log(`${day}: Holiday`);
-      }
-    }
+    // for (const [day, data] of Object.entries(officeSchedule)) {
+      // if (data) {
+        // console.log(
+          // `${day}: start=${data.start}, end=${data.end}, breaks=${JSON.stringify(
+            // data.breaks
+          // )}`
+        // );
+      // } else {
+        // console.log(`${day}: Holiday`);
+      // }
+    // }
 
     // generate slots for each date
     const results = dates.map((item) => {
@@ -125,9 +125,9 @@ officeTimings.forEach((t) => {
       };
     });
 
-    console.log("Generated slots per day:");
+    // console.log("Generated slots per day:");
     results.forEach((r) => {
-      console.log(`${r.day} (${r.date}):`, r.slots);
+      // console.log(`${r.day} (${r.date}):`, r.slots);
     });
 
     res.json({ success: true, data: results });

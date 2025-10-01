@@ -82,7 +82,7 @@ router.post("/names", async (req, res) => {
     let shopname = res.req.headers.origin
 
     shopname = shopname.replace("https://", "")
-    console.log("Store name from headers:", shopname);
+    // console.log("Store name from headers:", shopname);
 
     // 1) find store
     const store = await Store.findOne({ where: { storeName: shopname } });
@@ -91,8 +91,8 @@ router.post("/names", async (req, res) => {
     }
     const storeId = store.id;
     const storekaname = store.storeName
-    console.log("Store ID:", storeId);
-    console.log("Store name from DB:", storekaname);
+    // console.log("Store ID:", storeId);
+    // console.log("Store name from DB:", storekaname);
 
     // 2) fetch services for this store
     let services = await Service.findAll({
@@ -122,7 +122,7 @@ router.post("/names", async (req, res) => {
 
 router.post("/booking", async (req, res) => {
   try {
-    console.log("Booking request body:", req.body);
+    // console.log("Booking request body:", req.body);
 
     let {
       firstName,
@@ -148,30 +148,30 @@ router.post("/booking", async (req, res) => {
     const { street, apartment, city, state, postal } = address || {};
     const postalCode = postal;
 
-    console.log(
-      "Services Details: ",
-      firstName,
-      lastName,
-      age,
-      email,
-      phone,
-      service_id,
-      day,
-      date,
-      slot_start,
-      slot_end,
-      gender,
-      street,
-      apartment,
-      city,
-      state,
-      postalCode,
-      servicePrice,
-      serviceName,
-      advancePayment,
-      advancePaymentPrice,
-      paymentType
-    );
+    // console.log(
+      // "Services Details: ",
+      // firstName,
+      // lastName,
+      // age,
+      // email,
+      // phone,
+      // service_id,
+      // day,
+      // date,
+      // slot_start,
+      // slot_end,
+      // gender,
+      // street,
+      // apartment,
+      // city,
+      // state,
+      // postalCode,
+      // servicePrice,
+      // serviceName,
+      // advancePayment,
+      // advancePaymentPrice,
+      // paymentType
+    // );
 
     if(paymentType == null){
       paymentType = "full";
@@ -179,7 +179,7 @@ router.post("/booking", async (req, res) => {
 
     let shopname = res.req.headers.origin;
     shopname = shopname.replace("https://", "");
-    console.log("Store name from headers:", shopname);
+    // console.log("Store name from headers:", shopname);
 
     const store = await Store.findOne({ where: { storeName: shopname } });
     if (!store) {
@@ -295,7 +295,7 @@ router.post("/booking", async (req, res) => {
       product.published_at = new Date().toISOString();
       product.published_scope = product.published_scope || "web";
       await product.save({ update: true });
-      console.log("Published product:", product.id);
+      // console.log("Published product:", product.id);
     }
 
     // Set Payment type to advancePaymentPrice if payment type is advance
@@ -316,7 +316,7 @@ router.post("/booking", async (req, res) => {
     variant.requires_shipping = false;
 
     await variant.save({ update: true });
-    console.log("Variant created:", variant.id);
+    // console.log("Variant created:", variant.id);
 
     // 7) persist variant info in booking
     booking.variantId = variant.id;
@@ -329,7 +329,7 @@ router.post("/booking", async (req, res) => {
 
     // 9) build checkout URL and return it
     const checkoutUrl = `https://${session.shop}/cart/${variant.id}:1`;
-    console.log("Checkout URL:", checkoutUrl);
+    // console.log("Checkout URL:", checkoutUrl);
 
     return res.json({
       message: "Booking created, redirect user to checkout",

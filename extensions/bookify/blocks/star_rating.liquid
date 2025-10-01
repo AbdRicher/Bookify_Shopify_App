@@ -974,7 +974,7 @@ const BOOKING_URL = "https://bookify-booking-app.onrender.com/apps/customBookify
   }
 
   async function submitBooking(payload) {
-    console.log("Submitting booking payload:", payload);
+    
     const res = await fetch(BOOKING_URL, {
       method: "POST",
       headers: {
@@ -1001,7 +1001,7 @@ const BOOKING_URL = "https://bookify-booking-app.onrender.com/apps/customBookify
       const backendMsg = (body && typeof body === "string") ? body : JSON.stringify(body);
       throw new Error(`Booking failed: ${res.status} ${backendMsg}`);
     }
-    console.log("Booking API response:", body);
+
     return body;
   }
 
@@ -1301,7 +1301,7 @@ const BOOKING_URL = "https://bookify-booking-app.onrender.com/apps/customBookify
       userConfirmBtn.textContent = "Booking...";
 
       const result = await submitBooking(payload);
-      console.log("Booking API response (frontend):", result);
+
 
       // Mark the slot locally as booked immediately
       if (selectedSlot) {

@@ -12,10 +12,10 @@ const MultiDatePicker = forwardRef(({
   const [selectedDates, setSelectedDates] = useState([]);
   const [data, setData] = useState({});
 
-  console.log("=== MULTIDATEPICKER RENDER ===");
-  console.log("initialDates prop:", initialDates);
-  console.log("bookedDates prop:", bookedDates);
-  console.log("selectedDates state:", selectedDates);
+  // console.log("=== MULTIDATEPICKER RENDER ===");
+  // console.log("initialDates prop:", initialDates);
+  // console.log("bookedDates prop:", bookedDates);
+  // console.log("selectedDates state:", selectedDates);
 
   // Helper: normalize a date string or Date to a Date object at local midnight
   const toDateObject = (d) => {
@@ -44,19 +44,19 @@ const MultiDatePicker = forwardRef(({
 
   // Simple initialization - trust that backend sends correct format like "Monday, YYYY-MM-DD"
   useEffect(() => {
-    console.log("=== MULTIDATEPICKER USEEFFECT ===");
+    // console.log("=== MULTIDATEPICKER USEEFFECT ===");
     if (initialDates && initialDates.length > 0) {
-      console.log("Converting initialDates to Date objects for picker...");
+      // console.log("Converting initialDates to Date objects for picker...");
       const dateObjects = initialDates
         .map(toDateObject)
         .filter(Boolean)
         // normalize to midnight local so comparisons are stable
         .map(d => new Date(d.getFullYear(), d.getMonth(), d.getDate()));
 
-      console.log("Setting picker dates:", dateObjects);
+      // console.log("Setting picker dates:", dateObjects);
       setSelectedDates(dateObjects);
     } else {
-      console.log("No initial dates, clearing picker");
+      // console.log("No initial dates, clearing picker");
       setSelectedDates([]);
     }
   }, [initialDates]);
@@ -83,8 +83,8 @@ const formatDateToBackendFormat = (date) => {
     try {
       const checkDateStr = formatDateToBackendFormat(dateToCheck);
       const isBooked = bookedDates.includes(checkDateStr);
-      console.log("Checking if date is booked:", checkDateStr, "->", isBooked);
-      console.log("Against bookedDates:", bookedDates);
+      // console.log("Checking if date is booked:", checkDateStr, "->", isBooked);
+      // console.log("Against bookedDates:", bookedDates);
       return isBooked;
     } catch (err) {
       console.warn("isDateBooked error:", err);
@@ -105,7 +105,7 @@ const formatDateToBackendFormat = (date) => {
     
     // Set dates from backend format
     setDates: (dates) => {
-      console.log("=== SET DATES VIA REF ===", dates);
+      // console.log("=== SET DATES VIA REF ===", dates);
       if (!dates || dates.length === 0) {
         setSelectedDates([]);
         return;
@@ -134,7 +134,7 @@ const formatDateToBackendFormat = (date) => {
   }));
 
   const handleChange = (dates) => {
-    console.log("Date picker changed:", dates);
+    // console.log("Date picker changed:", dates);
     setSelectedDates(dates || []);
   };
 
@@ -157,7 +157,7 @@ const formatDateToBackendFormat = (date) => {
     
     // Prevent removal if date has bookings
     if (isDateBooked(dateToRemove)) {
-      console.log("Cannot remove date with existing bookings");
+      // console.log("Cannot remove date with existing bookings");
       // Could show a toast from parent if needed
       return;
     }
@@ -235,10 +235,10 @@ const formatDateToBackendFormat = (date) => {
           // Hide remove button only when date is both booked and part of initialDates
           const hideRemoveButton = isBooked && isInInitial;
 
-          console.log(
-            `MultiDatePicker DEBUG - comparing index=${index}`,
-            { displayStr, formattedDate, isBooked, isInInitial, hideRemoveButton }
-          );
+          // console.log(
+            // `MultiDatePicker DEBUG - comparing index=${index}`,
+            // { displayStr, formattedDate, isBooked, isInInitial, hideRemoveButton }
+          // );
 
           return (
             <div key={index} className={`date-chip ${isBooked ? 'booked' : ''}`}>

@@ -16,10 +16,10 @@ const ServiceFormModal = ({
 }) => {
   
   // Debug logs
-  console.log("=== SERVICEFORMMODAL PROPS ===");
-  console.log("selectedDates:", selectedDates);
-  console.log("bookedDates:", bookedDates);
-  console.log("isEditing:", isEditing);
+  // console.log("=== SERVICEFORMMODAL PROPS ===");
+  // console.log("selectedDates:", selectedDates);
+  // console.log("bookedDates:", bookedDates);
+  // console.log("isEditing:", isEditing);
 
   return (
     <Modal

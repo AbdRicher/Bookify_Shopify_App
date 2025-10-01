@@ -17,7 +17,7 @@ import bodyParser from "body-parser";
 import productCreator from "./product-creator.js";
 import PrivacyWebhookHandlers from "./privacy.js";
 import db from "./models/index.js";
-import { debugSession } from "./middleware/debugSession.js";
+
 const app = express();
 
 // CORS Configuration - MUST be before routes
@@ -25,53 +25,6 @@ app.use(cors({
   origin: true,
   credentials: true
 }));
-
-
-// For Debug purpose to see why requests are failing
-// --- Debugging helpers: place these VERY EARLY in your server file, BEFORE any shopify middleware ----
-// app.use((req, res, next) => {
-//   // log a short line for quick inspection
-//   console.log(">>> EARLY INCOMING:", req.method, req.path);
-//   // log the authorization header exactly as Node sees it
-//   console.log(">>> EARLY AUTH HEADER:", req.headers.authorization || null);
-//   // sample other forward headers
-//   console.log(">>> FORWARDS:", {
-//     host: req.headers.host,
-//     "x-forwarded-host": req.headers["x-forwarded-host"] || null,
-//     "x-forwarded-for": req.headers["x-forwarded-for"] || null,
-//     origin: req.headers.origin || null,
-//   });
-//   next();
-// });
-
-// // Unprotected debug route (public) — place BEFORE any `app.use("/api/...", shopify.validateAuthenticatedSession(), ...)`
-// app.post("/__public_debug_headers__", (req, res) => {
-//   res.json({
-//     ok: true,
-//     path: req.path,
-//     method: req.method,
-//     receivedAuthorization: req.headers.authorization || null,
-//     sampleHeaders: {
-//       host: req.headers.host,
-//       origin: req.headers.origin || null,
-//       referer: req.headers.referer || null,
-//       "x-forwarded-host": req.headers["x-forwarded-host"] || null,
-//       "x-forwarded-for": req.headers["x-forwarded-for"] || null,
-//     },
-//     body: req.body || null,
-//   });
-// });
-
-
-
-
-
-
-
-
-
-
-
 
 // Body parser setup
 app.use(
@@ -115,18 +68,10 @@ app.use("/apps/customBookify", bookifyRouter);
 // Apply authentication middleware to all /api/* routes
 app.use(
   "/api/*",
-//   debugSession
-// ,
   shopify.validateAuthenticatedSession(),
-  // debugSession
+
 );
-// app.post("/api/debug/", shopify.validateAuthenticatedSession(), (req,res)=>{
 
-// console.log("Debug API called", req.body);
-
-// res.send({success:true, message:"Debug API called", data:req.body});
-
-// });
 app.use("/api/officetiming", shopify.validateAuthenticatedSession(), officemanager);
 app.use("/api/slotsmanager", shopify.validateAuthenticatedSession(), slotsmanager);
 app.use("/api/services", shopify.validateAuthenticatedSession(), servicesRouter);
@@ -193,15 +138,15 @@ async function startServer() {
   try {
     await db.sequelize.authenticate();
     await db.sequelize.sync({ alter: true });
-    console.log("✅ Postgres + Sequelize connected and synced");
+    console.log("Postgres + Sequelize connected and synced");
 
     const PORT = process.env.PORT || 3000;
     
     app.listen(PORT, () => {
-      console.log(`✅ Backend server running on http://localhost:${PORT}`);
+      console.log(`Backend server running on http://localhost:${PORT}`);
     });
   } catch (error) {
-    console.error("❌ Failed to start server:", error);
+    console.error("Failed to start server:", error);
     process.exit(1);
   }
 }

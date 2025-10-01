@@ -4,8 +4,6 @@ import "@shopify/polaris/build/esm/styles.css";
 import { getPolarisTranslations } from "../../utils/i18nUtils";
 import { useNavigate } from "react-router-dom";
 
-const VITE_SHOPIFY_API_KEY = "eebde75a5af1051a11d3a134bfa5837b";
-
 function AppBridgeLink({ url, children, external, ...rest }) {
   const navigate = useNavigate();
   
