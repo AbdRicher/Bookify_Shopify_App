@@ -239,11 +239,11 @@ export default function HomePage() {
       body: JSON.stringify({ test: "data" }),
     });
 
-    response = await res.json();
+    const response = await res.json();
     console.log("Debug API response:", response);
 
    setToastMessage("Success in debug api");
-    setShowToast(true);
+  setShowToast(true);
 
   } catch (err) {
     console.error("Error in debug api:", err);
