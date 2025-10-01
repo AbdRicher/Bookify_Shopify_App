@@ -40,6 +40,7 @@ router.get("/",  async (req, res) => {
     const storename = store.storeName;
 
     const services = await Service.findAll({
+      where: { storeid: storeId },
       include: [
         {
           model: Availability,
@@ -277,44 +278,6 @@ router.get("/",  async (req, res) => {
 });
 
 
-
-// DELETE a service by ID
-// router.delete("/:id", async (req, res) => {
-//   const { id } = req.params;
-//   const t = await sequelize.transaction();
-
-//   try {
-//     // Step 1: Delete all bookings tied to this service
-//     await Booking.destroy({ where: { serviceId: id }, transaction: t });
-
-//     // Step 2: Find all availabilities for this service
-//     const availabilities = await Availability.findAll({
-//       where: { serviceId: id },
-//       transaction: t,
-//     });
-
-//     // Step 3: Delete all slots linked to these availabilities
-//     const availabilityIds = availabilities.map((a) => a.id);
-//     await Slot.destroy({ where: { availabilityId: availabilityIds }, transaction: t });
-
-//     // Step 4: Delete availabilities
-//     await Availability.destroy({ where: { serviceId: id }, transaction: t });
-
-//     // Step 5: Delete the service
-//     await Service.destroy({ where: { id }, transaction: t });
-
-//     // Commit transaction
-//     await t.commit();
-
-//     res.status(200).json({ success: true, message: "Service and all related data deleted" });
-//   } catch (error) {
-//     await t.rollback();
-//     console.error("Error deleting service:", error);
-//     res.status(500).json({ success: false, error: error.message });
-//   }
-// });
-// , shopify.validateAuthenticatedSession()
-// routes/serviceRoutes.js
 // PUT /api/services/:id
 router.put("/:id", shopify.validateAuthenticatedSession(), async (req, res) => {
   const t = await sequelize.transaction();
