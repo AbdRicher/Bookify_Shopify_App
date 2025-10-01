@@ -66,6 +66,11 @@ app.use("/apps/customBookify", bookifyRouter);
 // ========================================
 
 // Apply authentication middleware to all /api/* routes
+app.post("/api/debug/", shopify.validateAuthenticatedSession(), (req,res)=>{
+
+console.log("Debug API called", req.body);
+
+});
 app.use("/api/officetiming", shopify.validateAuthenticatedSession(), officemanager);
 app.use("/api/slotsmanager", shopify.validateAuthenticatedSession(), slotsmanager);
 app.use("/api/services", shopify.validateAuthenticatedSession(), servicesRouter);

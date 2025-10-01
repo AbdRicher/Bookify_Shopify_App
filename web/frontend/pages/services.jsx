@@ -23,8 +23,8 @@ import BookingDetailsModal from "../components/BookingDetailsModal";
 import PendingBookingsModal from "../components/PendingBookingsModal";
 import { useAuthenticatedFetch } from "../hooks";
 import {FileIcon } from "@shopify/polaris-icons";
-import { useAppBridge } from "@shopify/app-bridge-react";
-import { getSessionToken } from "@shopify/app-bridge-utils";
+// import { useAppBridge } from "@shopify/app-bridge-react";
+// import { getSessionToken } from "@shopify/app-bridge-utils";
 const getStatusBadge = (status) => {
   const statusMap = {
     confirmed: { status: "success", children: "Confirmed" },
@@ -226,7 +226,36 @@ export default function HomePage() {
 };
  
   useEffect(() => {
-    fetchServices();
+
+    const initialize = async () => {
+      try {
+    const res = await fetch("/api/debug/", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "Accept": "application/json",
+      },
+      body: JSON.stringify({ test: "data" }),
+    });
+
+    response = await res.json();
+    console.log("Debug API response:", response);
+
+   setToastMessage("Success in debug api");
+    setShowToast(true);
+
+  } catch (err) {
+    console.error("Error in debug api:", err);
+    setToastMessage("Failed to in debug api");
+    setShowToast(true);
+  } finally {
+    setIsRefreshing(false);
+  }
+    }
+
+    initialize();
+
+    // fetchServices();
   }, []);
 
   const resetForm = () => {
