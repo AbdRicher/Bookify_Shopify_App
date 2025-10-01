@@ -1,19 +1,31 @@
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { Provider as AppBridgeProvider } from "@shopify/app-bridge-react";
+import { useEffect } from "react";
+import createApp from "@shopify/app-bridge";
 
 const VITE_SHOPIFY_API_KEY = "eebde75a5af1051a11d3a134bfa5837b";
 
-const queryClient = new QueryClient({
-  defaultOptions: {
-    queries: {
-      refetchOnWindowFocus: false,
-      retry: 1,
-    },
-  },
-});
-
 export function QueryProvider({ children }) {
   const host = new URLSearchParams(window.location.search).get("host");
+
+  useEffect(() => {
+    if (!VITE_SHOPIFY_API_KEY || !host) {
+      return;
+    }
+
+    const config = {
+      apiKey: VITE_SHOPIFY_API_KEY,
+      host: host,
+      forceRedirect: true,
+    };
+
+    try {
+      // Initialize App Bridge and store it globally
+      const app = createApp(config);
+      window.__SHOPIFY_APP_BRIDGE__ = app;
+      console.log("✅ App Bridge initialized in QueryProvider");
+    } catch (error) {
+      console.error("❌ Failed to initialize App Bridge:", error);
+    }
+  }, [host]);
 
   if (!VITE_SHOPIFY_API_KEY) {
     return (
@@ -33,17 +45,5 @@ export function QueryProvider({ children }) {
     );
   }
 
-  const config = {
-    apiKey: VITE_SHOPIFY_API_KEY,
-    host: host,
-    forceRedirect: true,
-  };
-
-  return (
-    <AppBridgeProvider config={config}>
-      <QueryClientProvider client={queryClient}>
-        {children}
-      </QueryClientProvider>
-    </AppBridgeProvider>
-  );
+  return <>{children}</>;
 }

@@ -1,11 +1,11 @@
-import { useAppBridge } from "@shopify/app-bridge-react";
 import { getSessionToken } from "@shopify/app-bridge-utils";
 import { Redirect } from "@shopify/app-bridge/actions";
 
 export function useAuthenticatedFetch() {
-  const app = useAppBridge();
-
   return async (uri, options = {}) => {
+    // Get App Bridge instance from global
+    const app = window.__SHOPIFY_APP_BRIDGE__;
+    
     if (!app) {
       console.error("App Bridge not initialized");
       throw new Error("App Bridge not available");
