@@ -186,6 +186,7 @@ const [selectedService, setSelectedService] = useState(null);
       advancePaymentPrice: null,
       allowOverbooking: false,
       serviceStatus: "active",
+
     });
     setAvailability(getDefaultAvailability());
     setEditingService(null);
@@ -668,8 +669,8 @@ const [selectedService, setSelectedService] = useState(null);
         <ServiceFormModal
           show={showServiceModal}
           onClose={() => {
-            setShowServiceModal(false);
             resetForm();
+            setShowServiceModal(false);
           }}
           onSubmit={handleServiceSubmit}
           isEditing={!!editingService}
