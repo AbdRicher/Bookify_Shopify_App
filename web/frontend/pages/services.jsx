@@ -173,31 +173,37 @@ const [selectedService, setSelectedService] = useState(null);
   }, []);
 
   const resetForm = () => {
-    setFormData({
-      serviceName: "",
-      serviceDescription: "",
-      serviceDuration: "60",
-      servicePrice: "",
-      paymentType: "full",
-      depositPercentage: "50",
-      // bufferTime: "15",
-      maxParticipants: "1",
-      advancePayment: false,
-      advancePaymentPrice: null,
-      allowOverbooking: false,
-      serviceStatus: "active",
+  setFormData({
+    serviceName: "",
+    serviceDescription: "",
+    serviceDuration: "60",
+    servicePrice: "",
+    paymentType: "full",
+    depositPercentage: "50",
+    maxParticipants: "1",
+    advancePayment: false,
+    advancePaymentPrice: null,
+    allowOverbooking: false,
+    serviceStatus: "active",
+  });
 
-    });
-    setAvailability(getDefaultAvailability());
-    setEditingService(null);
-    setSelectedDates([]);
-    setSelectedSlots([]);
+  setAvailability(getDefaultAvailability());
+  setEditingService(null);
 
-    // Clear MultiDatePicker using ref
-    if (datePickerRef.current) {
-      datePickerRef.current.clearDates();
-    }
-  };
+  // clear UI selection states
+  setSelectedDates([]);
+  setSelectedSlots([]);
+
+  // ALSO clear the backend-propagated arrays that you use for modal props
+  setselectedDatesfrombackend([]);   // <-- NEW
+  setbookedDatesfrombackend([]);     // <-- NEW
+
+  // Clear MultiDatePicker using ref
+  if (datePickerRef.current) {
+    datePickerRef.current.clearDates();
+  }
+};
+
 
   const handleViewPendingBookings = (service) => {
     // console.log("Opening pending bookings for:", service.name);
@@ -576,10 +582,10 @@ const [selectedService, setSelectedService] = useState(null);
   ) : null;
 
   // compute modal-level dates (prefer editingService values when editing)
-  const modalSelectedDates =
-    editingService?.selectedDates ?? selectedDatesfrombackend ?? [];
-  const modalBookedDates =
-    editingService?.bookedDates ?? bookedDatesfrombackend ?? [];
+// if editingService exists -> use its dates; otherwise (create mode) pass empty array
+const modalSelectedDates = editingService ? (editingService.selectedDates ?? []) : [];
+const modalBookedDates = editingService ? (editingService.bookedDates ?? []) : [];
+
 
   return (
     <Frame>
