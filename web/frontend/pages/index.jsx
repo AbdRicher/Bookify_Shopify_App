@@ -367,7 +367,7 @@ export default function HomePage() {
           <div style={{ padding: "20px", textAlign: "center", marginBottom: "16px" }}>
             <Text variant="headingLg" as="h3">Total Revenue</Text>
             <Text variant="heading2xl" as="p" color="success">
-              ${services.reduce((sum, service) => sum + (service.totalRevenue || 0), 0).toFixed(2)}
+              ${services.reduce((sum, service) => sum + (service.totalRevenue?.totalRevenue || 0), 0)}
             </Text>
           </div>
         </LegacyCard>

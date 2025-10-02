@@ -21,20 +21,21 @@ import ServiceCard from "../components/ServiceCard";
 import ServiceFormModal from "../components/ServiceFormModal";
 import BookingDetailsModal from "../components/BookingDetailsModal";
 import PendingBookingsModal from "../components/PendingBookingsModal";
+import RevenueDetailsModal from "../components/RevenueDetailsModal";
 import { useAuthenticatedFetch } from "../hooks";
 
-import {FileIcon } from "@shopify/polaris-icons";
+import {FileIcon, PlusIcon } from "@shopify/polaris-icons";
 // import { useAppBridge } from "@shopify/app-bridge-react";
 // import { getSessionToken } from "@shopify/app-bridge-utils";
 const getStatusBadge = (status) => {
   const statusMap = {
-    confirmed: { status: "success", children: "Confirmed" },
-    pending: { status: "warning", children: "Pending" },
-    pending_payment: { status: "warning", children: "Payment Pending" },
-    rejected: { status: "critical", children: "Rejected" },
-    cancelled: { status: "critical", children: "Cancelled" },
-    active: { status: "success", children: "Active" },
-    inactive: { status: "critical", children: "Inactive" },
+    // confirmed: {tone:"success", status: "success", children: "Confirmed" },
+    // pending: {tone:"success", status: "warning", children: "Pending" },
+    // pending_payment: {tone:"success", status: "warning", children: "Payment Pending" },
+    // rejected: {tone:"success", status: "critical", children: "Rejected" },
+    // cancelled: {tone:"success", status: "critical", children: "Cancelled" },
+    active: {tone:"success", status: "success", children: "Active" },
+    inactive: {tone:"critical", status: "critical", children: "Inactive" },
   };
   return <Badge {...statusMap[status]} />;
 };
@@ -104,6 +105,8 @@ export default function HomePage() {
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [selectedDatesfrombackend, setselectedDatesfrombackend] = useState([])
   const [bookedDatesfrombackend, setbookedDatesfrombackend] = useState([])
+  const [showRevenueModal, setShowRevenueModal] = useState(false);
+const [selectedService, setSelectedService] = useState(null);
 
   // Form state
   const [formData, setFormData] = useState({
@@ -111,11 +114,11 @@ export default function HomePage() {
     serviceDescription: "",
     serviceDuration: "60",
     servicePrice: "",
-    paymentType: "full",
+    paymentType: "full payment",
     depositPercentage: "50",
     // bufferTime: "15",
 
-    maxParticipants: "1",
+    maxParticipants: 1,
     advancePayment: false,
     advancePaymentPrice: null,
     allowOverbooking: false,
@@ -393,16 +396,16 @@ export default function HomePage() {
       description: formData.serviceDescription,
       duration: Number.parseInt(formData.serviceDuration),
       price: Number.parseFloat(formData.servicePrice),
-      paymentType: formData.paymentType,
+      paymentType: formData.paymentType || "full payment",
       depositPercentage:
         formData.paymentType === "deposit"
           ? Number.parseInt(formData.depositPercentage)
           : undefined,
       // bufferTime: Number.parseInt(formData.bufferTime),
-      maxParticipants: Number.parseInt(formData.maxParticipants),
+      maxParticipants: Number.parseInt(formData.maxParticipants) || 1 ,
       advancePaymentPrice: Number.parseFloat(formData.advancePaymentPrice),
       advancePayment: formData.advancePayment,
-      allowOverbooking: formData.allowOverbooking,
+      allowOverbooking: formData.allowOverbooking || false,
       status: formData.serviceStatus,
       selectedDates: datePickerData, // Use data from ref
     };
@@ -463,12 +466,12 @@ export default function HomePage() {
       serviceDescription: service.description,
       serviceDuration: String(service.duration),
       servicePrice: String(service.price),
-      paymentType: service.paymentType,
+      paymentType: service.paymentType || "full payment",
       depositPercentage: String(service.depositPercentage || 50),
-      maxParticipants: String(service.maxParticipants),
+      maxParticipants: String(service.maxParticipants) || 1,
       advancePayment: service.advancePayment,
       advancePaymentPrice: String(service.advancePaymentPrice || ""),
-      allowOverbooking: service.allowOverbooking,
+      allowOverbooking: service.allowOverbooking || true ,
       serviceStatus: service.status,
     });
 
@@ -557,6 +560,11 @@ export default function HomePage() {
     setShowBookingDetailsModal(true);
   };
 
+  const handleViewRevenue = (service) => {
+    setSelectedService(service);
+    setShowRevenueModal(true);
+  };
+
   const initiateDelete = (serviceId) => {
     setServiceToDelete(serviceId);
     setShowDeleteModal(true);
@@ -575,10 +583,12 @@ export default function HomePage() {
   return (
     <Frame>
       <Page
+    
         title="Services"
         primaryAction={{
           content: "Create Service",
-          icon: FileIcon ,
+          
+          icon: PlusIcon ,
           onAction: () => {
             resetForm();
             setShowServiceModal(true);
@@ -647,6 +657,7 @@ export default function HomePage() {
                     onViewPendingBookings={handleViewPendingBookings}
                     onViewBookings={handleViewBookings}
                     getStatusBadge={getStatusBadge}
+                    onViewRevenue={handleViewRevenue} 
                   />
                 ))}
               </div>
@@ -816,6 +827,11 @@ export default function HomePage() {
         onConfirmBooking={handleConfirmBooking}
         onRejectBooking={handleRejectBooking}
       />
+      <RevenueDetailsModal
+  show={showRevenueModal}
+  onClose={() => setShowRevenueModal(false)}
+  service={selectedService}
+/>
     </Frame>
   );
 }

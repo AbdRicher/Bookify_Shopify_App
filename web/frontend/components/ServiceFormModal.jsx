@@ -63,7 +63,7 @@ const ServiceFormModal = ({
               prefix="$"
             />
           </FormLayout.Group>
-          <Select
+          {/* <Select
             label="Payment Type"
             options={[
               { label: "Full Payment", value: "full" },
@@ -81,21 +81,21 @@ const ServiceFormModal = ({
               onChange={(value) => onFormChange('depositPercentage', value)}
               suffix="%"
             />
-          )}
-          <FormLayout.Group>
-            <TextField
+          )} */}
+          {/* <FormLayout.Group>
+            <TextField  style={{ display:"none" }}
               label="Max Participants"
               type="number"
               value={formData.maxParticipants}
               onChange={(value) => onFormChange('maxParticipants', value)}
             />
-          </FormLayout.Group>
-          <Checkbox
+          </FormLayout.Group> */}
+          {/* <Checkbox
             label="Allow Overbooking"
             checked={formData.allowOverbooking}
             onChange={(value) => onFormChange('allowOverbooking', value)}
             helpText="Allow bookings even when at capacity"
-          />
+          /> */}
           <Checkbox
             label="Advance Payment"
             checked={formData.advancePayment}

@@ -211,7 +211,8 @@ export default function OfficeHoursManager() {
 
               {/* Save button */}
               <div style={{ marginTop: "20px", textAlign: "center" }}>
-                <Button primary onClick={handleSaveAll} loading={isSaving}>
+                <Button size="large" 
+          variant="primary" onClick={handleSaveAll}  loading={isSaving}>
                   Save Weekly Office Hours
                 </Button>
               </div>

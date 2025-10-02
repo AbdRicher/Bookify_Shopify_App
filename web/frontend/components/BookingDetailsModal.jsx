@@ -4,12 +4,12 @@ const BookingDetailsModal = ({ show, onClose, service , onCompleteBooking}) => {
 
   const getStatusBadge = (status) => {
     const statusMap = {
-      confirmed: { status: "success", children: "Confirmed" },
-      pending: { status: "critical", children: "Pending" },
+      confirmed: {tone:"success", status: "success", children: "Confirmed" },
+      pending: {tone:"attention", status: "critical", children: "Pending" },
       // rejected: { status: "critical", children: "Rejected" },
-      pending_payment: { status: "warning", children: "Pending Pay" },
-      cancelled: { status: "critical", children: "Cancelled" },
-      completed: { status: "success", children: "Completed" },
+      pending_payment: {tone:"incomplete", status: "warning", children: "Pending Pay" },
+      cancelled: {tone:"critical", status: "critical", children: "Cancelled" },
+      completed: {tone:"complete", status: "success", children: "Completed" },
     };
     return <Badge {...statusMap[status]} />;
   };
@@ -39,7 +39,7 @@ const BookingDetailsModal = ({ show, onClose, service , onCompleteBooking}) => {
       }}
     >
       <div style={{ textAlign: "center" }}>
-        <Text variant="headingLg" as="p">
+        <Text variant="headingLg"  as="p">
           {service.totalBookings || 0}
         </Text>
         <Text variant="bodySm" as="p" color="subdued">
@@ -47,17 +47,17 @@ const BookingDetailsModal = ({ show, onClose, service , onCompleteBooking}) => {
         </Text>
       </div>
       <div style={{ textAlign: "center" }}>
-        <Text variant="headingLg" as="p" color="success">
+        <Text tone="subdued" variant="headingLg" as="p" color="success">
           {service.completedBookings ||
             service.bookings?.filter((b) => b.status === "completed").length ||
             0}
         </Text>
-        <Text variant="bodySm" as="p" color="subdued">
+        <Text  variant="bodySm" as="p" color="subdued">
           Completed
         </Text>
       </div>
       <div style={{ textAlign: "center" }}>
-        <Text variant="headingLg" as="p" color="success">
+        <Text tone="success" variant="headingLg" as="p" color="success">
           {service.confirmedBookings ||
             service.bookings?.filter((b) => b.status === "confirmed").length ||
             0}
@@ -67,7 +67,7 @@ const BookingDetailsModal = ({ show, onClose, service , onCompleteBooking}) => {
         </Text>
       </div>
       <div style={{ textAlign: "center" }}>
-        <Text variant="headingLg" as="p" color="critical">
+        <Text tone="caution" variant="headingLg" as="p" color="critical">
           {service.pendingBookings ||
             service.bookings?.filter((b) => b.status === "pending").length ||
             0}
@@ -77,7 +77,7 @@ const BookingDetailsModal = ({ show, onClose, service , onCompleteBooking}) => {
         </Text>
       </div>
       <div style={{ textAlign: "center" }}>
-        <Text variant="headingLg" as="p" color="warning">
+        <Text tone="critical" variant="headingLg" as="p" color="warning">
           {service.payment_pendings ||
             service.bookings?.filter((b) => b.status === "Payment Pending").length ||
             0}

@@ -14,7 +14,7 @@ import {
 import generateSlotsForDay from "../helperfunctions/servicesHF.js";
 import shopify from "../shopify.js";
 import Officetiming from "../models/Officetiming.js";
-
+import { calculateRevenueByStatus } from "../helperfunctions/servicesHF.js";
 
 const router = express.Router();
 
@@ -53,7 +53,7 @@ router.get("/",  async (req, res) => {
                 {
                   model: Booking,
                   required: false,
-                  attributes: ["id", "userId", "bookingDate", "status"],
+                  attributes: ["id", "userId", "bookingDate", "status","price"],
                   include: [
                     {
                       model: User,
@@ -93,6 +93,7 @@ router.get("/",  async (req, res) => {
             "status",
             "availabilityId",
             "slotId",
+            "price",
           ],
           include: [
             {
@@ -234,17 +235,20 @@ router.get("/",  async (req, res) => {
                   id: b.id,
                   bookingDate: b.bookingDate,
                   status: b.status,
-                  user: formatUser(b.User), // ✅ use helper
+                  user: formatUser(b.User),
                 })),
               };
             }),
           })),
 
+          totalRevenue: calculateRevenueByStatus(allBookings),
+
           bookings: allBookings.map((b) => ({
             id: b.id,
             bookingDate: b.bookingDate,
             status: b.status,
-            user: formatUser(b.User), // ✅ consistent formatting
+            
+            user: formatUser(b.User), 
             availability: b.Availability
               ? {
                   id: b.Availability.id,
@@ -473,6 +477,8 @@ router.put("/:id", shopify.validateAuthenticatedSession(), async (req, res) => {
         },
       ],
     });
+
+    
 
     return res.json({
       message: "Service updated successfully",

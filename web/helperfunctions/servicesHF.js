@@ -40,4 +40,51 @@ function generateSlotsForDay(date, schedule, slotDuration = 60) {
   return slots;
 }
 
+
+function calculateRevenueByStatus(bookings) {
+  const revenue = {
+    totalRevenue: 0,
+    pendingRevenue: 0,
+    confirmedRevenue: 0,
+    completedRevenue: 0,
+    cancelledRevenue: 0,
+    pendingPaymentRevenue: 0,
+    expiredRevenue: 0,
+  };
+
+  for (const b of bookings) {
+    const price = parseFloat(b.price) || 0;
+
+    switch (b.status) {
+      case "pending":
+        revenue.pendingRevenue += price;
+        break;
+      case "pending_payment":
+        revenue.pendingPaymentRevenue += price;
+        break;
+      case "confirmed":
+        revenue.confirmedRevenue += price;
+        break;
+      case "completed":
+        revenue.completedRevenue += price;
+        break;
+      case "cancelled":
+        revenue.cancelledRevenue += price;
+        break;
+      case "expired":
+        revenue.expiredRevenue += price;
+        break;
+    }
+
+    // Always add to total
+    if (["pending", "pending_payment", "confirmed", "cancelled", "expired","completed"].includes(b.status)) {
+      revenue.totalRevenue += price;
+    }
+  }
+
+  return revenue;
+}
+
+
 export default generateSlotsForDay;
+export { calculateRevenueByStatus };
