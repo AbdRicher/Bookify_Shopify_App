@@ -23,7 +23,7 @@ router.get("/",  async (req, res) => {
   try {
     const session = res.locals.shopify.session;
     
-    console.log("Session data:", session);
+
     const client = new shopify.api.clients.Rest({ session });
 
     // Fetch shop details
@@ -36,7 +36,7 @@ router.get("/",  async (req, res) => {
 
 
     console.log("Shopify Store Currency:", shopData.currency);
-    console.log("Shopify Store Currency:", shopData.money_format[0]);
+    console.log("Shopify Store Currency:", shopData.money_format);
     
     if (!session?.shop) {
       return res
