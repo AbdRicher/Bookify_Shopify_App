@@ -34,9 +34,16 @@ router.get("/",  async (req, res) => {
     // The shop object contains the primary currency
     const shopData = response.body.shop;
 
+    const moneyFormat = shopData.money_format; // e.g. "Rs.{{amount}}"
+const currencySymbol = moneyFormat.split("{{")[0].trim();
 
-    console.log("Shopify Store Currency:", shopData.currency);
-    console.log("Shopify Store Currency:", shopData.money_format);
+console.log("Currency symbol:", currencySymbol);
+// Extract everything before the first {{
+
+
+
+    // console.log("Shopify Store Currency:", shopData.currency);
+    // console.log("Shopify Store Currency:", shopData.money_format);
     
     if (!session?.shop) {
       return res
@@ -287,7 +294,7 @@ router.get("/",  async (req, res) => {
       storeName: storename,
       storeid: storeId,
       storeCurrency: shopData.currency || "USD",
-      storeCurrencySymbol: shopData.money_format[0] || "$",
+      storeCurrencySymbol: currencySymbol || "$",
     };
 
     return res.json(formatted);
