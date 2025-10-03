@@ -4,18 +4,10 @@ import DatePicker from "react-multi-date-picker";
 // Forward ref and expose methods via useImperativeHandle
 const MultiDatePicker = forwardRef(({ 
   initialDates = [], 
-  onSave = null, 
-  onSubmit = null,
   bookedDates = [], 
-  serviceData = null 
 }, ref) => {
   const [selectedDates, setSelectedDates] = useState([]);
   const [data, setData] = useState({});
-
-  // console.log("=== MULTIDATEPICKER RENDER ===");
-  // console.log("initialDates prop:", initialDates);
-  // console.log("bookedDates prop:", bookedDates);
-  // console.log("selectedDates state:", selectedDates);
 
   // Helper: normalize a date string or Date to a Date object at local midnight
   const toDateObject = (d) => {
