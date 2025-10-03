@@ -75,7 +75,7 @@ const ServiceCard = ({
               DURATION
             </Text>
             <Text
-              variant="headingXl"
+              variant="headingLg"
               as="p"
               fontWeight="bold"
               style={{ marginTop: "8px" }}
@@ -106,12 +106,12 @@ const ServiceCard = ({
               SERVICE PRICE
             </Text>
             <Text
-              variant="headingXl"
+              variant="headingLg"
               as="p"
               fontWeight="bold"
               style={{ marginTop: "8px" }}
             >
-              {currentcurrencySymbol}{" "}
+              {currentcurrencySymbol}
               {service.price ? service.price.toFixed(2) : "0.00"}
             </Text>
           </div>
@@ -128,12 +128,12 @@ const ServiceCard = ({
               ADVANCE PAYMENT
             </Text>
             <Text
-              variant="headingXl"
+              variant="headingLg"
               as="p"
               fontWeight="bold"
               style={{ marginTop: "8px" }}
             >
-              {currentcurrencySymbol}{" "}
+              {currentcurrencySymbol}
               {service.advancePaymentPrice
                 ? service.advancePaymentPrice
                 : "0.00"}
