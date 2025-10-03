@@ -175,7 +175,7 @@ const ServiceCard = ({
     cursor: "pointer",
   }}
   onClick={() =>
-    service.totalRevenue?.totalRevenue > 0 && onViewRevenue(service)
+    onViewRevenue(service)
   }
   onMouseEnter={(e) => {
     e.currentTarget.style.borderColor = "#303030";
@@ -194,7 +194,7 @@ const ServiceCard = ({
   <Text variant="bodyMd" as="p" tone="subdued" alignment="center" fontWeight="medium">
     Total Revenue
   </Text>
-  {service.totalRevenue?.totalRevenue > 0 && (
+  {(
     <Text variant="bodySm" as="p" tone="subdued" alignment="center" style={{ marginTop: "4px" }}>
       Click to view details
     </Text>
@@ -217,7 +217,7 @@ const ServiceCard = ({
     cursor: "pointer",
   }}
   onClick={() =>
-    service.totalBookings?.count > 0 && onViewBookings(service)
+    onViewBookings(service)
   }
   onMouseEnter={(e) => {
     e.currentTarget.style.borderColor = "#303030";
@@ -236,7 +236,7 @@ const ServiceCard = ({
   <Text variant="bodyMd" as="p" tone="subdued" alignment="center" fontWeight="medium">
     Total Bookings
   </Text>
-  {service.totalBookings?.count > 0 && (
+  {(
     <Text variant="bodySm" as="p" tone="subdued" alignment="center" style={{ marginTop: "4px" }}>
       Click to view details
     </Text>
@@ -262,7 +262,7 @@ const ServiceCard = ({
     cursor: "pointer",
   }}
   onClick={() =>
-    service.pendingBookings?.count > 0 && onViewPending(service)
+    onViewPending(service)
   }
   onMouseEnter={(e) => {
     e.currentTarget.style.borderColor = "#303030";
@@ -281,7 +281,7 @@ const ServiceCard = ({
   <Text variant="bodyMd" as="p" tone="subdued" alignment="center" fontWeight="medium">
     Pending Bookings
   </Text>
-  {service.pendingBookings?.count > 0 && (
+  {(
     <Text variant="bodySm" as="p" tone="subdued" alignment="center" style={{ marginTop: "4px" }}>
       Click to view details
     </Text>
