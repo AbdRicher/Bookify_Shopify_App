@@ -1,10 +1,10 @@
 # Learn more about configuring your app at https://shopify.dev/docs/apps/tools/cli/configuration
 
 client_id = "eebde75a5af1051a11d3a134bfa5837b"
-name = "bookify"
+name = "easyAppointments"
 application_url = "https://bookify-booking-app.onrender.com"
 embedded = true
-handle = "bookify-8"
+handle = "easyAppointments"
 
 [build]
 automatically_update_urls_on_dev = true
