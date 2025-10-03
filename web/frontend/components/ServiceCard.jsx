@@ -280,61 +280,74 @@ const ServiceCard = ({
             )}
           </div>
 
-          <div
-            style={{
-              padding: "24px",
-              backgroundColor: "#ffffff",
-              borderRadius: "12px",
-              border: "2px solid #e1e3e5",
-              minHeight: "120px",
-              display: "flex",
-              flexDirection: "column",
-              justifyContent: "center",
-              alignItems: "center",
-              cursor: "pointer",
-              transition: "all 0.2s ease",
-            }}
-            onClick={() => onViewPendingBookings(service)}
-            onMouseEnter={(e) => {
-              e.currentTarget.style.borderColor = "#303030";
-              e.currentTarget.style.transform = "translateY(-2px)";
-              e.currentTarget.style.boxShadow = "0 8px 16px rgba(0,0,0,0.08)";
-            }}
-            onMouseLeave={(e) => {
-              e.currentTarget.style.borderColor = "#e1e3e5";
-              e.currentTarget.style.transform = "translateY(0)";
-              e.currentTarget.style.boxShadow = "none";
-            }}
-          >
-            <Text
-              variant="heading2xl"
-              as="h3"
-              fontWeight="bold"
-              style={{ marginBottom: "8px" }}
-            >
-              {service.payment_pendings}
-            </Text>
-            <Text
-              variant="bodyMd"
-              as="p"
-              tone="subdued"
-              alignment="center"
-              fontWeight="medium"
-            >
-              Payment Pending
-            </Text>
-            <Text
-              variant="bodySm"
-              as="p"
-              tone="subdued"
-              alignment="center"
-              style={{ marginTop: "4px" }}
-            >
-              Click to view requests
-            </Text>
-          </div>
+
+
+
+         <div
+  style={{
+    padding: "24px",
+    backgroundColor: "#ffffff",
+    borderRadius: "12px",
+    border: "2px solid #e1e3e5",
+    minHeight: "120px",
+    display: "flex",
+    flexDirection: "column",
+    justifyContent: "center",
+    alignItems: "center",
+    cursor: service.payment_pendings > 0 ? "pointer" : "default",
+    transition: "all 0.2s ease",
+  }}
+  onClick={() =>
+    service.payment_pendings > 0 && onViewPendingBookings(service)
+  }
+  onMouseEnter={(e) => {
+    if (service.payment_pendings > 0) {
+      e.currentTarget.style.borderColor = "#303030";
+      e.currentTarget.style.transform = "translateY(-2px)";
+      e.currentTarget.style.boxShadow = "0 8px 16px rgba(0,0,0,0.08)";
+    }
+  }}
+  onMouseLeave={(e) => {
+    e.currentTarget.style.borderColor = "#e1e3e5";
+    e.currentTarget.style.transform = "translateY(0)";
+    e.currentTarget.style.boxShadow = "none";
+  }}
+>
+  <Text
+    variant="heading2xl"
+    as="h3"
+    fontWeight="bold"
+    style={{ marginBottom: "8px" }}
+  >
+    {service.payment_pendings}
+  </Text>
+  <Text
+    variant="bodyMd"
+    as="p"
+    tone="subdued"
+    alignment="center"
+    fontWeight="medium"
+  >
+    Payment Pending
+  </Text>
+
+  {service.payment_pendings > 0 && (
+    <Text
+      variant="bodySm"
+      as="p"
+      tone="subdued"
+      alignment="center"
+      style={{ marginTop: "4px" }}
+    >
+      Click to view requests
+    </Text>
+  )}
+</div>
+
         </div>
       </div>
+
+
 
       <Divider />
 
