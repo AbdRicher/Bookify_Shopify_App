@@ -636,15 +636,22 @@ const modalBookedDates = editingService ? (editingService.bookedDates ?? []) : [
                   </Text>
                   <div style={{ marginTop: "16px" }}>
                     <Button
-                      variant="primary"
-                      onClick={() => {
-                        resetForm();
-                        setShowServiceModal(true);
-                      }}
-                      icon={FileIcon }
-                    >
-                      Create Your First Service
-                    </Button>
+  variant="primary"
+  onClick={() => {
+    resetForm();
+    setShowServiceModal(true);
+  }}
+  icon={FileIcon}
+  disabled={!storeinfo.storeid || !storeinfo.storename} // ✅ disable logic
+>
+  Create Your First Service
+</Button>
+
+{(!storeinfo.storeid || !storeinfo.storename) && (
+  <p style={{ marginTop: "8px", fontSize: "13px", color: "#999" }}>
+    Please set up your Office Timings first
+  </p>
+)}
                   </div>
                 </div>
               </LegacyCard>
