@@ -46,7 +46,7 @@
 //           <div>
 //             <Text variant="headingMd" as="h2" color="subdued">Service Price</Text>
 // <Text variant="bodyMd" as="h3">
-//   {currentcurrencySymbol}{service.price ? service.price.toFixed(2) : "0.00"}
+//   {currentcurrencySymbol} {service.price ? service.price.toFixed(2) : "0.00"}
 // </Text>
 //           </div>
 //           {/* <div style={{ display:"none" }}>
@@ -56,7 +56,7 @@
 //           <div>
 //             <Text variant="headingMd" as="h2" color="subdued">Advance Payment</Text>
 // <Text variant="bodyMd" as="h3">
-//   {currentcurrencySymbol}{service.advancePaymentPrice ? service.advancePaymentPrice : "0.00"}
+//   {currentcurrencySymbol} {service.advancePaymentPrice ? service.advancePaymentPrice : "0.00"}
 // </Text>
 //           </div>
 //         </div>
@@ -101,7 +101,7 @@
 //   as="h3"
 //   color={service.totalRevenue?.totalRevenue > 0 ? "success" : "subdued"}
 // >
-//   {currentcurrencySymbol}{service.totalRevenue?.totalRevenue || 0}
+//   {currentcurrencySymbol} {service.totalRevenue?.totalRevenue || 0}
 // </Text>
 // <Text variant="bodySm" as="p" color="subdued">
 //   {service.totalRevenue?.totalRevenue > 0
@@ -191,7 +191,7 @@
 //         .sort((a, b) => new Date(a.date) - new Date(b.date))
 //         .map((daySchedule) => (
 //           <div
-//             key={daySchedule.id || `{currentcurrencySymbol}{daySchedule.day}-{currentcurrencySymbol}{daySchedule.date}`}
+//             key={daySchedule.id || `{currentcurrencySymbol} {daySchedule.day}-{currentcurrencySymbol} {daySchedule.date}`}
 //             style={{
 //               border: "1px solid #e1e3e5",
 //               borderRadius: "8px",
@@ -363,7 +363,7 @@ const ServiceCard = ({
           }}>
             <Text variant="bodySm" as="p" tone="subdued" fontWeight="medium">SERVICE PRICE</Text>
             <Text variant="headingXl" as="p" fontWeight="bold" style={{ marginTop: "8px" }}>
-              {currentcurrencySymbol}{service.price ? service.price.toFixed(2) : "0.00"}
+              {currentcurrencySymbol} {service.price ? service.price.toFixed(2) : "0.00"}
             </Text>
           </div>
           
@@ -375,7 +375,7 @@ const ServiceCard = ({
           }}>
             <Text variant="bodySm" as="p" tone="subdued" fontWeight="medium">ADVANCE PAYMENT</Text>
             <Text variant="headingXl" as="p" fontWeight="bold" style={{ marginTop: "8px" }}>
-              {currentcurrencySymbol}{service.advancePaymentPrice ? service.advancePaymentPrice : "0.00"}
+              {currentcurrencySymbol} {service.advancePaymentPrice ? service.advancePaymentPrice : "0.00"}
             </Text>
           </div>
         </div>
@@ -425,7 +425,7 @@ const ServiceCard = ({
             }}
           >
             <Text variant="heading2xl" as="h3" fontWeight="bold" style={{ marginBottom: "8px" }}>
-              {currentcurrencySymbol}{service.totalRevenue?.totalRevenue || 0}
+              {currentcurrencySymbol} {service.totalRevenue?.totalRevenue || 0}
             </Text>
             <Text variant="bodyMd" as="p" tone="subdued" alignment="center" fontWeight="medium">
               {service.totalRevenue?.totalRevenue > 0 ? "Total Revenue" : "Total Revenue"}
@@ -545,7 +545,7 @@ const ServiceCard = ({
               .sort((a, b) => new Date(a.date) - new Date(b.date))
               .map((daySchedule) => (
                 <div
-                  key={daySchedule.id || `{currentcurrencySymbol}{daySchedule.day}-{currentcurrencySymbol}{daySchedule.date}`}
+                  key={daySchedule.id || `{currentcurrencySymbol} {daySchedule.day}-{currentcurrencySymbol} {daySchedule.date}`}
                   style={{
                     border: "1px solid #e1e3e5",
                     borderRadius: "10px",
