@@ -1,12 +1,13 @@
 # Learn more about configuring your app at https://shopify.dev/docs/apps/tools/cli/configuration
 
-client_id = "eebde75a5af1051a11d3a134bfa5837b"
-name = "bookify"
+client_id = "75dd1f5ffc1759c43be876735fa3eae9"
+name = "booking-app"
+handle = "booking-app-37"
 application_url = "https://bookify-booking-app.onrender.com"
 embedded = true
-handle = "bookify-8"
 
 [build]
+include_config_on_deploy = true
 automatically_update_urls_on_dev = true
 
 [webhooks]
@@ -14,7 +15,7 @@ api_version = "2025-07"
 
 [access_scopes]
 # Learn more at https://shopify.dev/docs/apps/tools/cli/configuration#access_scopes
-scopes = "read_orders,write_products"
+scopes = "write_products, read_orders" 
 
 [auth]
 redirect_urls = [
@@ -22,12 +23,10 @@ redirect_urls = [
   "https://bookify-booking-app.onrender.com/auth/shopify/callback",
   "https://bookify-booking-app.onrender.com/api/auth/callback"
 ]
+[pos]
+embedded = false
 
 [app_proxy]
 url = "/apps/customBookify"
 subpath = "customBookify"
 prefix = "apps"
-
-[pos]
-embedded = false
-

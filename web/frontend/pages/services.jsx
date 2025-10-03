@@ -126,6 +126,7 @@ const [selectedService, setSelectedService] = useState(null);
   });
 
   const [availability, setAvailability] = useState(getDefaultAvailability());
+  const [currencySymbol, setcurrencySymbol] = useState("$");
 
  const fetchServices = async () => {
   setIsRefreshing(true);
@@ -148,7 +149,10 @@ const [selectedService, setSelectedService] = useState(null);
     }
 
     const data = await res.json();
-    // console.log("Fetched services:", data);
+    // console.log("Fetched services:", data.storeCurrencySymbol);
+    setcurrencySymbol(data.storeCurrencySymbol);
+
+    
     
     setstoreinfo({
       storeid: data.storeid,
@@ -665,6 +669,7 @@ const modalBookedDates = editingService ? (editingService.bookedDates ?? []) : [
                     onViewBookings={handleViewBookings}
                     getStatusBadge={getStatusBadge}
                     onViewRevenue={handleViewRevenue} 
+                    currentcurrencySymbol={currencySymbol}
                   />
                 ))}
               </div>

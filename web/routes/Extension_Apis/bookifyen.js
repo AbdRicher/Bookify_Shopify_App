@@ -79,7 +79,11 @@ router.get("/:id", async (req, res) => {
 router.post("/names", async (req, res) => {
   try {
 
+    
+
     let shopname = res.req.headers.origin
+    // console.log("response:",res)
+    // console.log("request:",req)
 
     shopname = shopname.replace("https://", "")
     // console.log("Store name from headers:", shopname);

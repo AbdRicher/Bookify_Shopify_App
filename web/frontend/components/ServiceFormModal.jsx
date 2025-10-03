@@ -56,11 +56,11 @@ const ServiceFormModal = ({
               onChange={(value) => onFormChange('serviceDuration', value)}
             />
             <TextField
-              label="Price ($)"
+              label="Price (In Your Store Currency)"
               type="number"
               value={formData.servicePrice}
               onChange={(value) => onFormChange('servicePrice', value)}
-              prefix="$"
+              
             />
           </FormLayout.Group>
           {/* <Select

@@ -22,6 +22,22 @@ router.get("/",  async (req, res) => {
   // console.log("/api/Services request received");
   try {
     const session = res.locals.shopify.session;
+    
+    console.log("Session data:", session);
+    const client = new shopify.api.clients.Rest({ session });
+
+    // Fetch shop details
+    const response = await client.get({
+      path: "shop",
+    });
+
+    // The shop object contains the primary currency
+    const shopData = response.body.shop;
+
+
+    console.log("Shopify Store Currency:", shopData.currency);
+    console.log("Shopify Store Currency:", shopData.money_format[0]);
+    
     if (!session?.shop) {
       return res
         .status(401)
@@ -270,6 +286,8 @@ router.get("/",  async (req, res) => {
       }),
       storeName: storename,
       storeid: storeId,
+      storeCurrency: shopData.currency || "USD",
+      storeCurrencySymbol: shopData.money_format[0] || "$",
     };
 
     return res.json(formatted);

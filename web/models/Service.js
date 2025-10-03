@@ -23,6 +23,7 @@ const Service = sequelize.define(
     totalRevenue: { type: DataTypes.FLOAT, defaultValue: 0 },
     pendingBookings: { type: DataTypes.INTEGER, defaultValue: 0 },
     confirmedBookings: { type: DataTypes.INTEGER, defaultValue: 0 },
+    
   },
   {
     tableName: "services",

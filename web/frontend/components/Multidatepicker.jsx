@@ -216,8 +216,8 @@ const formatDateToBackendFormat = (date) => {
           })
         );
 
-        console.log("MultiDatePicker DEBUG - NormalizedInitialDates:", Array.from(normalizedInitialSet));
-        console.log("MultiDatePicker DEBUG - NormalizedBookedDates:", Array.from(normalizedBookedSet));
+        // console.log("MultiDatePicker DEBUG - NormalizedInitialDates:", Array.from(normalizedInitialSet));
+        // console.log("MultiDatePicker DEBUG - NormalizedBookedDates:", Array.from(normalizedBookedSet));
 
         return selectedDates.map((date, index) => {
           const displayStr = formatDateForDisplay(date);
