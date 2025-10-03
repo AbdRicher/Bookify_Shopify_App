@@ -57,6 +57,10 @@ const minutesToTime = (totalMinutes) => {
 export default function HomePage() {
 
   const fetch = useAuthenticatedFetch();
+
+
+  
+
   // Core state
   const [activeTab, setActiveTab] = useState(0)
   const [services, setServices] = useState([])
@@ -113,7 +117,45 @@ export default function HomePage() {
   ]
 
   // Fetch services and bookings from API
+ const fetchServices = async () => {
+      try {
+        setLoading(true)
+        const res = await fetch("/api/services", {
+          method: "GET",
+          headers: { "Content-Type": "application/json" },
+        })
 
+        if (!res.ok) {
+          throw new Error("Failed to fetch services")
+        }
+
+        const data = await res.json()
+        // console.log("Fetched data:", data)
+
+        // Set store info
+        setStoreInfo({
+          storeid: data.storeid,
+          storename: data.storeName 
+        })
+
+        // Set services and bookings
+        setServices(data.services || [])
+        setBookings(data.services.bookings || [])
+
+      } catch (err) {
+        console.error("Error fetching services:", err)
+        setToastMessage("Failed to fetch services")
+        setShowToast(true)
+      } finally {
+        setLoading(false)
+      }
+    }
+
+
+   useEffect(() => {
+      console.log("Fetching services... from index.jsx"); 
+    fetchServices()
+  }, [])
 
   // Service form handlers
   const handleServiceSubmit = async () => {
@@ -1052,44 +1094,7 @@ export default function HomePage() {
     </LegacyCard>
   )
 
-    useEffect(() => {
-    const fetchServices = async () => {
-      try {
-        setLoading(true)
-        const res = await fetch("/api/services", {
-          method: "GET",
-          headers: { "Content-Type": "application/json" },
-        })
-
-        if (!res.ok) {
-          throw new Error("Failed to fetch services")
-        }
-
-        const data = await res.json()
-        // console.log("Fetched data:", data)
-
-        // Set store info
-        setStoreInfo({
-          storeid: data.storeid,
-          storename: data.storeName 
-        })
-
-        // Set services and bookings
-        setServices(data.services || [])
-        setBookings(data.services.bookings || [])
-
-      } catch (err) {
-        console.error("Error fetching services:", err)
-        setToastMessage("Failed to fetch services")
-        setShowToast(true)
-      } finally {
-        setLoading(false)
-      }
-    }
-
-    fetchServices()
-  }, [])
-
+   
   return (
     <Frame>
       <Page
