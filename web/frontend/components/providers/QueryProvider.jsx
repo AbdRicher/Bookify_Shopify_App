@@ -2,7 +2,7 @@
 import { useEffect, useState } from "react";
 import createApp from "@shopify/app-bridge";
 
-const VITE_SHOPIFY_API_KEY ="eebde75a5af1051a11d3a134bfa5837b";
+const VITE_SHOPIFY_API_KEY ="9cd385c0a090a91c7ca7059b3098b99a";
 
 export function QueryProvider({ children }) {
   const [isReady, setIsReady] = useState(false);
