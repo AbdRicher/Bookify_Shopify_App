@@ -5,6 +5,9 @@ name = "easyAppointments"
 application_url = "https://bookify-booking-app.onrender.com"
 embedded = true
 
+[build]
+automatically_update_urls_on_dev = true
+
 [webhooks]
 api_version = "2025-07"
 
@@ -25,6 +28,3 @@ redirect_urls = [
 url = "https://bookify-booking-app.onrender.com/apps/customBookify"
 subpath = "customBookify"
 prefix = "apps"
-
-[build]
-automatically_update_urls_on_dev = true
