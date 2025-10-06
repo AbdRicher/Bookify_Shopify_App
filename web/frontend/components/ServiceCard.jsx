@@ -231,7 +231,7 @@ const ServiceCard = ({
   }}
 >
   <Text variant="heading2xl" as="h3" fontWeight="bold" style={{ marginBottom: "8px" }}>
-    {service.totalBookings?.length || 0}
+    {service.totalBookings||service.totalBookings.length || 0}
   </Text>
   <Text variant="bodyMd" as="p" tone="subdued" alignment="center" fontWeight="medium">
     Total Bookings
@@ -276,7 +276,7 @@ const ServiceCard = ({
   }}
 >
   <Text variant="heading2xl" as="h3" fontWeight="bold" style={{ marginBottom: "8px" }}>
-    {service.bookings?.filter((b) => b.status === "Payment Pending").length || 0}
+    {service.payment_pendings||service.bookings?.filter((b) => b.status === "Payment Pending").length || 0}
   </Text>
   <Text variant="bodyMd" as="p" tone="subdued" alignment="center" fontWeight="medium">
     Pending Pay Bookings
