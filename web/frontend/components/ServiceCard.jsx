@@ -279,7 +279,7 @@ const ServiceCard = ({
     {service.payment_pendings||service.bookings?.filter((b) => b.status === "Payment Pending").length || 0}
   </Text>
   <Text variant="bodyMd" as="p" tone="subdued" alignment="center" fontWeight="medium">
-    Pending Pay Bookings
+    Pending Payment Bookings
   </Text>
   {(
     <Text variant="bodySm" as="p" tone="subdued" alignment="center" style={{ marginTop: "4px" }}>

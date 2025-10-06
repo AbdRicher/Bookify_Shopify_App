@@ -177,7 +177,7 @@ const BookingDetailsModal = ({ show, onClose, service , onCompleteBooking}) => {
 
             <div>
               <Text variant="bodySm" as="p" color="subdued">
-                Available Day
+                Day
               </Text>
               <Text variant="bodyMd" as="p">{booking.availability.day}</Text>
             </div>
