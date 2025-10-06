@@ -107,6 +107,7 @@ export default function HomePage() {
   const [bookedDatesfrombackend, setbookedDatesfrombackend] = useState([])
   const [showRevenueModal, setShowRevenueModal] = useState(false);
 const [selectedService, setSelectedService] = useState(null);
+const [errorforpricecheck, setErrorforpricecheck] = useState("");
 
   // Form state
   const [formData, setFormData] = useState({
@@ -379,6 +380,23 @@ const [selectedService, setSelectedService] = useState(null);
   };
 
   const handleServiceSubmit = async () => {
+
+    if (!Number.parseFloat(formData.advancePaymentPrice) <=0 || Number.parseFloat(formData.servicePrice) <= 0) {
+ setToastMessage("Please enter valid price details");
+      setShowToast(true);
+      // setErrorforpricecheck("Please enter valid price details");
+    
+      return;
+    }
+    else if(!Number.parseFloat(formData.advancePaymentPrice) >= Number.parseFloat(formData.servicePrice)){
+       setToastMessage("Advance payment price must be less than service price");
+      setShowToast(true);
+      // setErrorforpricecheck("Advance payment price must be less than service price");
+
+      return;
+    }
+    
+    
     // Get dates from MultiDatePicker using ref
     let datePickerData = [];
     if (datePickerRef.current) {

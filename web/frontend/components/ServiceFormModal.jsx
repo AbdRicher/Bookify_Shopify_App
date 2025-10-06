@@ -104,11 +104,11 @@ const ServiceFormModal = ({
           />
           {formData.advancePayment && (
             <TextField
-              label="Advance Payment Price ($)"
+              label="Advance Payment Price (In Your Store Currency)"
               type="number"
               value={formData.advancePaymentPrice}
               onChange={(value) => onFormChange('advancePaymentPrice', value)}
-              prefix="$"
+              placeholder="e.g., 50 "
             />
           )}
           
