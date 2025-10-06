@@ -3,8 +3,9 @@ import { dirname } from "path";
 import { fileURLToPath } from "url";
 import react from "@vitejs/plugin-react";
 
-const SHOPIFY_API_KEY = process.env.SHOPIFY_API_KEY || "eebde75a5af1051a11d3a134bfa5837b";
+const SHOPIFY_API_KEY = process.env.SHOPIFY_API_KEY || "9cd385c0a090a91c7ca7059b3098b99a";
 
+console.log("Testing VITE_SHOPIFY_API_KEY", import.meta.env.VITE_SHOPIFY_API_KEY);
 if (
   process.env.npm_lifecycle_event === "build" &&
   !process.env.CI &&
