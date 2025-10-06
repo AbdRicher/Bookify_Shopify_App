@@ -2,10 +2,8 @@
 import { useEffect, useState } from "react";
 import createApp from "@shopify/app-bridge";
 
-const VITE_SHOPIFY_API_KEY ="9cd385c0a090a91c7ca7059b3098b99a";
-
-console.log(" Testing  okok",import.meta.env)
-comsole.log(" Testing VITE_SHOPIFY_API_KEY", import.meta.env.VITE_SHOPIFY_API_KEY);
+const VITE_SHOPIFY_API_KEY =import.meta.env.VITE_SHOPIFY_API_KEY
+console.log("VITE_SHOPIFY_API_KEY in QueryProvider", VITE_SHOPIFY_API_KEY);
 
 export function QueryProvider({ children }) {
   const [isReady, setIsReady] = useState(false);
