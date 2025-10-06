@@ -153,7 +153,6 @@ export default function HomePage() {
 
 
    useEffect(() => {
-      console.log("Fetching services... from index.jsx"); 
     fetchServices()
   }, [])
 
