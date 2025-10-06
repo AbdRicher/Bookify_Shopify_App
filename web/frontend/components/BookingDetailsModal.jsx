@@ -163,7 +163,7 @@ const BookingDetailsModal = ({ show, onClose, service , onCompleteBooking}) => {
           >
             <div>
               <Text variant="bodySm" as="p" color="subdued">
-                Booking Date
+                Booked Date
               </Text>
               <Text variant="bodyMd" as="p">
                 {new Date(booking.bookingDate).toLocaleDateString("en-US", {

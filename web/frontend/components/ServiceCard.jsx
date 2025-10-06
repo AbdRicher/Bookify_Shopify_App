@@ -231,7 +231,7 @@ const ServiceCard = ({
   }}
 >
   <Text variant="heading2xl" as="h3" fontWeight="bold" style={{ marginBottom: "8px" }}>
-    {service.totalBookings?.count || 0}
+    {service.totalBookings?.length || 0}
   </Text>
   <Text variant="bodyMd" as="p" tone="subdued" alignment="center" fontWeight="medium">
     Total Bookings
@@ -262,7 +262,7 @@ const ServiceCard = ({
     cursor: "pointer",
   }}
   onClick={() =>
-    onViewPending(service)
+    onViewPendingBookings(service)
   }
   onMouseEnter={(e) => {
     e.currentTarget.style.borderColor = "#303030";
@@ -276,10 +276,10 @@ const ServiceCard = ({
   }}
 >
   <Text variant="heading2xl" as="h3" fontWeight="bold" style={{ marginBottom: "8px" }}>
-    {service.pendingBookings?.count || 0}
+    {service.bookings?.filter((b) => b.status === "Payment Pending").length || 0}
   </Text>
   <Text variant="bodyMd" as="p" tone="subdued" alignment="center" fontWeight="medium">
-    Pending Bookings
+    Pending Pay Bookings
   </Text>
   {(
     <Text variant="bodySm" as="p" tone="subdued" alignment="center" style={{ marginTop: "4px" }}>
