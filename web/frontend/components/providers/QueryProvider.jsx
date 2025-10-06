@@ -4,6 +4,8 @@ import createApp from "@shopify/app-bridge";
 
 const VITE_SHOPIFY_API_KEY ="9cd385c0a090a91c7ca7059b3098b99a";
 
+console.log("okok",process.env)
+
 export function QueryProvider({ children }) {
   const [isReady, setIsReady] = useState(false);
   const host = new URLSearchParams(window.location.search).get("host");
