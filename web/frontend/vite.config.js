@@ -3,7 +3,7 @@ import { dirname } from "path";
 import { fileURLToPath } from "url";
 import react from "@vitejs/plugin-react";
 
-const SHOPIFY_API_KEY = process.env.SHOPIFY_API_KEY || "9cd385c0a090a91c7ca7059b3098b99a";
+const SHOPIFY_API_KEY = process.env.SHOPIFY_API_KEY || "";
 
 // console.log("Testing VITE_SHOPIFY_API_KEY", import.meta.env.VITE_SHOPIFY_API_KEY);
 if (

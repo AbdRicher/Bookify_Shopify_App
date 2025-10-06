@@ -3,7 +3,6 @@ import { useEffect, useState } from "react";
 import createApp from "@shopify/app-bridge";
 
 const VITE_SHOPIFY_API_KEY =import.meta.env.VITE_SHOPIFY_API_KEY
-console.log("VITE_SHOPIFY_API_KEY in QueryProvider", VITE_SHOPIFY_API_KEY);
 
 export function QueryProvider({ children }) {
   const [isReady, setIsReady] = useState(false);
