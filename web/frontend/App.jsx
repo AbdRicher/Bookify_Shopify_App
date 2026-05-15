@@ -19,9 +19,10 @@ export default function App() {
       <QueryProvider>
         <PolarisProvider>
           <NavMenu>
-             <Link to="/" rel="home" />
-             <Link to="/services">Services</Link>
-           </NavMenu>
+            <Link to="/" rel="home" />
+            <Link to="/services">Services</Link>
+            <Link to="/planning">Planning</Link>
+          </NavMenu>
 
           <Routes pages={pages} />
         </PolarisProvider>

@@ -24,7 +24,7 @@ import PendingBookingsModal from "../components/PendingBookingsModal";
 import RevenueDetailsModal from "../components/RevenueDetailsModal";
 import { useAuthenticatedFetch } from "../hooks";
 
-import {FileIcon, PlusIcon } from "@shopify/polaris-icons";
+import { FileIcon, PlusIcon } from "@shopify/polaris-icons";
 // import { useAppBridge } from "@shopify/app-bridge-react";
 // import { getSessionToken } from "@shopify/app-bridge-utils";
 const getStatusBadge = (status) => {
@@ -34,8 +34,8 @@ const getStatusBadge = (status) => {
     // pending_payment: {tone:"success", status: "warning", children: "Payment Pending" },
     // rejected: {tone:"success", status: "critical", children: "Rejected" },
     // cancelled: {tone:"success", status: "critical", children: "Cancelled" },
-    active: {tone:"success", status: "success", children: "Active" },
-    inactive: {tone:"critical", status: "critical", children: "Inactive" },
+    active: { tone: "success", status: "success", children: "Active" },
+    inactive: { tone: "critical", status: "critical", children: "Inactive" },
   };
   return <Badge {...statusMap[status]} />;
 };
@@ -77,7 +77,7 @@ const getDefaultAvailability = () => ({
 });
 
 export default function HomePage() {
-    const fetch = useAuthenticatedFetch();
+  const fetch = useAuthenticatedFetch();
   // Add ref for MultiDatePicker
   const datePickerRef = useRef();
 
@@ -93,21 +93,23 @@ export default function HomePage() {
   const [serviceToDelete, setServiceToDelete] = useState(null);
   const [selectedDates, setSelectedDates] = useState([]);
   const [selectedSlots, setSelectedSlots] = useState([]);
-  const [showPendingBookingsModal, setShowPendingBookingsModal] = useState(false);
-  const [selectedServicePendingBookings, setSelectedServicePendingBookings] = useState(null);
+  const [showPendingBookingsModal, setShowPendingBookingsModal] =
+    useState(false);
+  const [selectedServicePendingBookings, setSelectedServicePendingBookings] =
+    useState(null);
   // For showing the details of bookings
   const [showBookingDetailsModal, setShowBookingDetailsModal] = useState(false);
   const [selectedServiceBookings, setSelectedServiceBookings] = useState(null);
   const [storeinfo, setstoreinfo] = useState({
-    storeid : null,
-    storename: null
-  })
+    storeid: null,
+    storename: null,
+  });
   const [isRefreshing, setIsRefreshing] = useState(false);
-  const [selectedDatesfrombackend, setselectedDatesfrombackend] = useState([])
-  const [bookedDatesfrombackend, setbookedDatesfrombackend] = useState([])
+  const [selectedDatesfrombackend, setselectedDatesfrombackend] = useState([]);
+  const [bookedDatesfrombackend, setbookedDatesfrombackend] = useState([]);
   const [showRevenueModal, setShowRevenueModal] = useState(false);
-const [selectedService, setSelectedService] = useState(null);
-const [errorforpricecheck, setErrorforpricecheck] = useState("");
+  const [selectedService, setSelectedService] = useState(null);
+  const [errorforpricecheck, setErrorforpricecheck] = useState("");
 
   // Form state
   const [formData, setFormData] = useState({
@@ -129,86 +131,82 @@ const [errorforpricecheck, setErrorforpricecheck] = useState("");
   const [availability, setAvailability] = useState(getDefaultAvailability());
   const [currencySymbol, setcurrencySymbol] = useState("$");
 
- const fetchServices = async () => {
-  setIsRefreshing(true);
-  
-  try {
-    const res = await fetch("/api/services", {
-      method: "GET",
-      headers: {
-        "Content-Type": "application/json",
-        "Accept": "application/json",
-      },
-    });
+  const fetchServices = async () => {
+    setIsRefreshing(true);
 
-    if (!res.ok) {
-      const errorText = await res.text();
-      console.error("API Error:", res.status, errorText);
-      setToastMessage(`Failed to fetch services: ${res.status}`);
+    try {
+      const res = await fetch("/api/services", {
+        method: "GET",
+        headers: {
+          "Content-Type": "application/json",
+          Accept: "application/json",
+        },
+      });
+
+      if (!res.ok) {
+        const errorText = await res.text();
+        console.error("API Error:", res.status, errorText);
+        setToastMessage(`Failed to fetch services: ${res.status}`);
+        setShowToast(true);
+        throw new Error(`Failed to fetch services: ${res.status}`);
+      }
+
+      const data = await res.json();
+      // console.log("Fetched services:", data.storeCurrencySymbol);
+      setcurrencySymbol(data.storeCurrencySymbol);
+
+      setstoreinfo({
+        storeid: data.storeid,
+        storename: data.storeName,
+      });
+
+      setServices(data.services);
+      setBookings(data.services.bookings || []);
+      // console.log("Services after fetch:", data.services);
+    } catch (err) {
+      console.error("Error fetching services:", err);
+      setToastMessage("Failed to fetch services");
       setShowToast(true);
-      throw new Error(`Failed to fetch services: ${res.status}`);
+    } finally {
+      setIsRefreshing(false);
     }
+  };
 
-    const data = await res.json();
-    // console.log("Fetched services:", data.storeCurrencySymbol);
-    setcurrencySymbol(data.storeCurrencySymbol);
-
-    
-    
-    setstoreinfo({
-      storeid: data.storeid,
-      storename: data.storeName,
-    });
-
-    setServices(data.services);
-    setBookings(data.services.bookings || []);
-    // console.log("Services after fetch:", data.services);
-
-  } catch (err) {
-    console.error("Error fetching services:", err);
-    setToastMessage("Failed to fetch services");
-    setShowToast(true);
-  } finally {
-    setIsRefreshing(false);
-  }
-};
- 
   useEffect(() => {
     fetchServices();
   }, []);
 
   const resetForm = () => {
-  setFormData({
-    serviceName: "",
-    serviceDescription: "",
-    serviceDuration: "60",
-    servicePrice: "",
-    paymentType: "full",
-    depositPercentage: "50",
-    maxParticipants: "1",
-    advancePayment: false,
-    advancePaymentPrice: null,
-    allowOverbooking: false,
-    serviceStatus: "active",
-  });
+    setFormData({
+      serviceName: "",
+      serviceDescription: "",
+      serviceDuration: "60",
+      servicePrice: "",
+      paymentType: "full",
+      depositPercentage: "50",
+      maxParticipants: "1",
+      advancePayment: false,
+      advancePaymentPrice: null,
+      allowOverbooking: false,
+      serviceStatus: "active",
+    });
 
-  setAvailability(getDefaultAvailability());
-  setEditingService(null);
+    setAvailability(getDefaultAvailability());
+    setEditingService(null);
 
-  // clear UI selection states
-  setSelectedDates([]);
-  setSelectedSlots([]);
+    // clear UI selection states
+    setSelectedDates([]);
+    setSelectedSlots([]);
 
-  // ALSO clear the backend-propagated arrays that you use for modal props
-  setselectedDatesfrombackend([]);   // <-- NEW
-  setbookedDatesfrombackend([]);     // <-- NEW
+    // ALSO clear the backend-propagated arrays that you use for modal props
+    setselectedDatesfrombackend([]); // <-- NEW
+    setbookedDatesfrombackend([]); // <-- NEW
 
-  // Clear MultiDatePicker using ref
-  if (datePickerRef.current) {
-    datePickerRef.current.clearDates();
-  }
-};
-
+    // Clear MultiDatePicker using ref
+    if (datePickerRef.current) {
+      datePickerRef.current.clearDates();
+    }
+  };
 
   const handleViewPendingBookings = (service) => {
     // console.log("Opening pending bookings for:", service.name);
@@ -216,56 +214,55 @@ const [errorforpricecheck, setErrorforpricecheck] = useState("");
     setShowPendingBookingsModal(true);
   };
 
- const handleCompleteBooking = async (bookingId, serviceId) => {
-  try {
-    const response = await fetch(`/api/services/booking/complete`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ serviceId, bookingId }),
-    });
+  const handleCompleteBooking = async (bookingId, serviceId) => {
+    try {
+      const response = await fetch(`/api/services/booking/complete`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ serviceId, bookingId }),
+      });
 
-    const data = await response.json();
-    // console.log("Complete booking response:", response);
-    // console.log("Complete booking response JSON:", data);
+      const data = await response.json();
+      // console.log("Complete booking response:", response);
+      // console.log("Complete booking response JSON:", data);
 
-    if (!response.ok) throw new Error("Failed to complete booking");
+      if (!response.ok) throw new Error("Failed to complete booking");
 
-    // Update the services state to reflect the change
-    setServices((prev) =>
-      prev.map((service) => {
-        if (service.id === serviceId) {
-          const rejectedCount = service.rejectedBookings || 0;
-          const confirmedCount = service.confirmedBookings || 0;
-          const completedCount = service.completedBookings || 0;
-          const pendingCount = service.pendingBookings || 0;
+      // Update the services state to reflect the change
+      setServices((prev) =>
+        prev.map((service) => {
+          if (service.id === serviceId) {
+            const rejectedCount = service.rejectedBookings || 0;
+            const confirmedCount = service.confirmedBookings || 0;
+            const completedCount = service.completedBookings || 0;
+            const pendingCount = service.pendingBookings || 0;
 
-          return {
-            ...service,
-            pendingBookings: pendingCount - 1,
-            completedBookings: completedCount + 1, // increment completed
-            confirmedBookings: confirmedCount,     // keep confirmed unchanged
-            rejectedBookings: rejectedCount,       // keep rejected unchanged
-            bookings:
-              service.bookings?.map((booking) =>
-                booking.id === bookingId
-                  ? { ...booking, status: "completed" } // update to completed
-                  : booking
-              ) || [],
-          };
-        }
-        return service;
-      })
-    );
+            return {
+              ...service,
+              pendingBookings: pendingCount - 1,
+              completedBookings: completedCount + 1, // increment completed
+              confirmedBookings: confirmedCount, // keep confirmed unchanged
+              rejectedBookings: rejectedCount, // keep rejected unchanged
+              bookings:
+                service.bookings?.map((booking) =>
+                  booking.id === bookingId
+                    ? { ...booking, status: "completed" } // update to completed
+                    : booking,
+                ) || [],
+            };
+          }
+          return service;
+        }),
+      );
 
-    setToastMessage("Booking completed successfully!");
-    setShowToast(true);
-  } catch (error) {
-    console.error("Error completing booking:", error);
-    setToastMessage("Failed to complete booking");
-    setShowToast(true);
-  }
-};
-
+      setToastMessage("Booking completed successfully!");
+      setShowToast(true);
+    } catch (error) {
+      console.error("Error completing booking:", error);
+      setToastMessage("Failed to complete booking");
+      setShowToast(true);
+    }
+  };
 
   const handleConfirmBooking = async (bookingId, serviceId) => {
     try {
@@ -296,12 +293,12 @@ const [errorforpricecheck, setErrorforpricecheck] = useState("");
                 service.bookings?.map((booking) =>
                   booking.id === bookingId
                     ? { ...booking, status: "confirmed" }
-                    : booking
+                    : booking,
                 ) || [],
             };
           }
           return service;
-        })
+        }),
       );
 
       setToastMessage("Booking confirmed successfully!");
@@ -338,7 +335,7 @@ const [errorforpricecheck, setErrorforpricecheck] = useState("");
             };
           }
           return service;
-        })
+        }),
       );
 
       // Update the selected service for the modal
@@ -350,7 +347,7 @@ const [errorforpricecheck, setErrorforpricecheck] = useState("");
               rejectedBookings: (prev.rejectedBookings || 0) + 1, // Increment rejected count
               bookings: prev.bookings?.filter((b) => b.id !== bookingId) || [],
             }
-          : null
+          : null,
       );
 
       setToastMessage("Booking rejected successfully!");
@@ -380,23 +377,31 @@ const [errorforpricecheck, setErrorforpricecheck] = useState("");
   };
 
   const handleServiceSubmit = async () => {
-
-    if (!Number.parseFloat(formData.advancePaymentPrice) <=0 || Number.parseFloat(formData.servicePrice) <= 0) {
- setToastMessage("Please enter valid price details");
+    console.log(
+      "Check the price here: ",
+      Number.parseFloat(formData.advancePaymentPrice),
+      Number.parseFloat(formData.servicePrice),
+    );
+    if (
+      !Number.parseFloat(formData.advancePaymentPrice) <= 0 ||
+      Number.parseFloat(formData.servicePrice) <= 0
+    ) {
+      setToastMessage("Please enter valid price details");
       setShowToast(true);
       // setErrorforpricecheck("Please enter valid price details");
-    
+
       return;
-    }
-    else if(!Number.parseFloat(formData.advancePaymentPrice) >= Number.parseFloat(formData.servicePrice)){
-       setToastMessage("Advance payment price must be less than service price");
+    } else if (
+      !Number.parseFloat(formData.advancePaymentPrice) >=
+      Number.parseFloat(formData.servicePrice)
+    ) {
+      setToastMessage("Advance payment price must be less than service price");
       setShowToast(true);
       // setErrorforpricecheck("Advance payment price must be less than service price");
 
       return;
     }
-    
-    
+
     // Get dates from MultiDatePicker using ref
     let datePickerData = [];
     if (datePickerRef.current) {
@@ -431,7 +436,7 @@ const [errorforpricecheck, setErrorforpricecheck] = useState("");
           ? Number.parseInt(formData.depositPercentage)
           : undefined,
       // bufferTime: Number.parseInt(formData.bufferTime),
-      maxParticipants: Number.parseInt(formData.maxParticipants) || 1 ,
+      maxParticipants: Number.parseInt(formData.maxParticipants) || 1,
       advancePaymentPrice: Number.parseFloat(formData.advancePaymentPrice),
       advancePayment: formData.advancePayment,
       allowOverbooking: formData.allowOverbooking || false,
@@ -463,15 +468,15 @@ const [errorforpricecheck, setErrorforpricecheck] = useState("");
       setToastMessage(
         editingService
           ? "Service updated successfully!"
-          : "Service created successfully!"
+          : "Service created successfully!",
       );
 
       setServices((prev) =>
         editingService
           ? prev.map((s) =>
-              s.id === editingService.id ? { ...s, ...result } : s
+              s.id === editingService.id ? { ...s, ...result } : s,
             )
-          : [...prev, result]
+          : [...prev, result],
       );
 
       resetForm();
@@ -488,7 +493,7 @@ const [errorforpricecheck, setErrorforpricecheck] = useState("");
     // console.log("=== EDITING SERVICE ===");
     // console.log("Service selectedDates:", service.selectedDates);
     // console.log("Service bookedDates:", service.bookedDates);
-    
+
     setEditingService(service);
     setFormData({
       serviceName: service.name,
@@ -500,7 +505,7 @@ const [errorforpricecheck, setErrorforpricecheck] = useState("");
       maxParticipants: String(service.maxParticipants) || 1,
       advancePayment: service.advancePayment,
       advancePaymentPrice: String(service.advancePaymentPrice || ""),
-      allowOverbooking: service.allowOverbooking || true ,
+      allowOverbooking: service.allowOverbooking || true,
       serviceStatus: service.status,
     });
 
@@ -515,7 +520,7 @@ const [errorforpricecheck, setErrorforpricecheck] = useState("");
     });
 
     setAvailability(loadedAvailability);
-    
+
     // Set the selectedDates from backend - this will trigger useEffect in MultiDatePicker
     // and because we pass editingService's dates into modal, picker will load them.
     setSelectedDates(service.selectedDates || []);
@@ -557,7 +562,7 @@ const [errorforpricecheck, setErrorforpricecheck] = useState("");
       const updated = prevServices.map((s) =>
         s.id === serviceId
           ? { ...s, status: s.status === "active" ? "inactive" : "active" }
-          : s
+          : s,
       );
 
       const updatedService = updated.find((s) => s.id === serviceId);
@@ -604,28 +609,31 @@ const [errorforpricecheck, setErrorforpricecheck] = useState("");
   ) : null;
 
   // compute modal-level dates (prefer editingService values when editing)
-// if editingService exists -> use its dates; otherwise (create mode) pass empty array
-const modalSelectedDates = editingService ? (editingService.selectedDates ?? []) : [];
-const modalBookedDates = editingService ? (editingService.bookedDates ?? []) : [];
-
+  // if editingService exists -> use its dates; otherwise (create mode) pass empty array
+  const modalSelectedDates = editingService
+    ? (editingService.selectedDates ?? [])
+    : [];
+  const modalBookedDates = editingService
+    ? (editingService.bookedDates ?? [])
+    : [];
 
   return (
     <Frame>
       <Page
-    
         title="Services"
         primaryAction={{
           content: "Create Service",
-          
-          icon: PlusIcon ,
+
+          icon: PlusIcon,
           onAction: () => {
             resetForm();
             setShowServiceModal(true);
           },
           disabled: !storeinfo.storeid || !storeinfo.storename,
-          helpText: !storeinfo.storeid || !storeinfo.storename
-            ? "Please set up your Office Timings first"
-            : undefined,
+          helpText:
+            !storeinfo.storeid || !storeinfo.storename
+              ? "Please set up your Office Timings first"
+              : undefined,
         }}
         secondaryActions={[
           {
@@ -654,22 +662,28 @@ const modalBookedDates = editingService ? (editingService.bookedDates ?? []) : [
                   </Text>
                   <div style={{ marginTop: "16px" }}>
                     <Button
-  variant="primary"
-  onClick={() => {
-    resetForm();
-    setShowServiceModal(true);
-  }}
-  icon={FileIcon}
-  disabled={!storeinfo.storeid || !storeinfo.storename} // ✅ disable logic
->
-  Create Your First Service
-</Button>
+                      variant="primary"
+                      onClick={() => {
+                        resetForm();
+                        setShowServiceModal(true);
+                      }}
+                      icon={FileIcon}
+                      disabled={!storeinfo.storeid || !storeinfo.storename} // ✅ disable logic
+                    >
+                      Create Your First Service
+                    </Button>
 
-{(!storeinfo.storeid || !storeinfo.storename) && (
-  <p style={{ marginTop: "8px", fontSize: "13px", color: "#999" }}>
-    Please set up your Office Timings first
-  </p>
-)}
+                    {(!storeinfo.storeid || !storeinfo.storename) && (
+                      <p
+                        style={{
+                          marginTop: "8px",
+                          fontSize: "13px",
+                          color: "#999",
+                        }}
+                      >
+                        Please set up your Office Timings first
+                      </p>
+                    )}
                   </div>
                 </div>
               </LegacyCard>
@@ -693,7 +707,7 @@ const modalBookedDates = editingService ? (editingService.bookedDates ?? []) : [
                     onViewPendingBookings={handleViewPendingBookings}
                     onViewBookings={handleViewBookings}
                     getStatusBadge={getStatusBadge}
-                    onViewRevenue={handleViewRevenue} 
+                    onViewRevenue={handleViewRevenue}
                     currentcurrencySymbol={currencySymbol}
                   />
                 ))}
@@ -717,8 +731,8 @@ const modalBookedDates = editingService ? (editingService.bookedDates ?? []) : [
           onDateSelection={handleDateSelection}
           datePickerRef={datePickerRef}
           editingService={editingService}
-          selectedDates={modalSelectedDates}         // pass per-service selectedDates
-          bookedDates={modalBookedDates || []}       // pass per-service bookedDates
+          selectedDates={modalSelectedDates} // pass per-service selectedDates
+          bookedDates={modalBookedDates || []} // pass per-service bookedDates
         />
 
         {/* Delete Confirmation Modal */}
@@ -755,7 +769,7 @@ const modalBookedDates = editingService ? (editingService.bookedDates ?? []) : [
               open={showSlotsModal}
               onClose={() => setShowSlotsModal(false)}
               title={`Available Slots for ${new Date(
-                selectedDaySlots.date
+                selectedDaySlots.date,
               ).toLocaleDateString("en-US", {
                 weekday: "long",
                 year: "numeric",
@@ -865,10 +879,10 @@ const modalBookedDates = editingService ? (editingService.bookedDates ?? []) : [
         onRejectBooking={handleRejectBooking}
       />
       <RevenueDetailsModal
-  show={showRevenueModal}
-  onClose={() => setShowRevenueModal(false)}
-  service={selectedService}
-/>
+        show={showRevenueModal}
+        onClose={() => setShowRevenueModal(false)}
+        service={selectedService}
+      />
     </Frame>
   );
 }

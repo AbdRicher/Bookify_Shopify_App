@@ -9,7 +9,7 @@ import {
   Slot,
   Store,
   Booking,
-  User
+  User,
 } from "../models/index.js";
 import generateSlotsForDay from "../helperfunctions/servicesHF.js";
 import shopify from "../shopify.js";
@@ -18,11 +18,10 @@ import { calculateRevenueByStatus } from "../helperfunctions/servicesHF.js";
 
 const router = express.Router();
 
-router.get("/",  async (req, res) => {
+router.get("/", async (req, res) => {
   // console.log("/api/Services request received");
   try {
     const session = res.locals.shopify.session;
-    
 
     const client = new shopify.api.clients.Rest({ session });
 
@@ -35,16 +34,14 @@ router.get("/",  async (req, res) => {
     const shopData = response.body.shop;
 
     const moneyFormat = shopData.money_format; // e.g. "Rs.{{amount}}"
-const currencySymbol = moneyFormat.split("{{")[0].trim();
+    const currencySymbol = moneyFormat.split("{{")[0].trim();
 
-console.log("Currency symbol:", currencySymbol);
-// Extract everything before the first {{
-
-
+    console.log("Currency symbol:", currencySymbol);
+    // Extract everything before the first {{
 
     // console.log("Shopify Store Currency:", shopData.currency);
     // console.log("Shopify Store Currency:", shopData.money_format);
-    
+
     if (!session?.shop) {
       return res
         .status(401)
@@ -76,7 +73,13 @@ console.log("Currency symbol:", currencySymbol);
                 {
                   model: Booking,
                   required: false,
-                  attributes: ["id", "userId", "bookingDate", "status","price"],
+                  attributes: [
+                    "id",
+                    "userId",
+                    "bookingDate",
+                    "status",
+                    "price",
+                  ],
                   include: [
                     {
                       model: User,
@@ -159,9 +162,9 @@ console.log("Currency symbol:", currencySymbol);
         phone: u.phone || "N/A",
         age: u.age || "N/A",
         gender: u.gender || "N/A",
-        address: [u.street, u.apartment, u.city, u.state]
-          .filter(Boolean)
-          .join(", ") || "N/A",
+        address:
+          [u.street, u.apartment, u.city, u.state].filter(Boolean).join(", ") ||
+          "N/A",
         postalCode: u.postalCode || "N/A",
       };
     };
@@ -172,21 +175,20 @@ console.log("Currency symbol:", currencySymbol);
 
         const totalBookings = allBookings.length;
         const pendingBookings = allBookings.filter(
-          (b) => b.status === "pending"
+          (b) => b.status === "pending",
         ).length;
         const confirmedBookings = allBookings.filter(
-          (b) => b.status === "confirmed"
+          (b) => b.status === "confirmed",
         ).length;
         const cancelledBookings = allBookings.filter(
-          (b) => b.status === "cancelled"
+          (b) => b.status === "cancelled",
         ).length;
         const payment_pendings = allBookings.filter(
-          (b) => b.status === "pending_payment"
+          (b) => b.status === "pending_payment",
         ).length;
         const completedBookings = allBookings.filter(
-          (b) => b.status === "completed"
+          (b) => b.status === "completed",
         ).length;
-
 
         const formatDateForFrontend = (dateStr) => {
           const date = new Date(dateStr);
@@ -203,7 +205,7 @@ console.log("Currency symbol:", currencySymbol);
         const bookedDates = [];
         const confirmedBookingDates = allBookings
           .filter(
-            (b) => b.status === "confirmed" || b.status === "pending_payment"
+            (b) => b.status === "confirmed" || b.status === "pending_payment",
           )
           .map((b) => b.Availability?.date)
           .filter((date) => date);
@@ -270,8 +272,8 @@ console.log("Currency symbol:", currencySymbol);
             id: b.id,
             bookingDate: b.bookingDate,
             status: b.status,
-            
-            user: formatUser(b.User), 
+
+            user: formatUser(b.User),
             availability: b.Availability
               ? {
                   id: b.Availability.id,
@@ -306,7 +308,6 @@ console.log("Currency symbol:", currencySymbol);
   }
 });
 
-
 // PUT /api/services/:id
 router.put("/:id", shopify.validateAuthenticatedSession(), async (req, res) => {
   const t = await sequelize.transaction();
@@ -328,12 +329,17 @@ router.put("/:id", shopify.validateAuthenticatedSession(), async (req, res) => {
     const session = res.locals.shopify.session;
     if (!session?.shop) {
       await t.rollback();
-      return res.status(401).json({ error: "Unauthorized: missing shop session" });
+      return res
+        .status(401)
+        .json({ error: "Unauthorized: missing shop session" });
     }
     const shopId = session.shop;
 
     // 1) find store
-    const store = await Store.findOne({ where: { storeName: shopId }, transaction: t });
+    const store = await Store.findOne({
+      where: { storeName: shopId },
+      transaction: t,
+    });
     if (!store) {
       await t.rollback();
       return res.status(404).json({ error: "Store not found" });
@@ -360,7 +366,7 @@ router.put("/:id", shopify.validateAuthenticatedSession(), async (req, res) => {
         allowOverbooking,
         status,
       },
-      { transaction: t }
+      { transaction: t },
     );
 
     // 4) fetch existing availabilities with slots (no locks)
@@ -377,7 +383,9 @@ router.put("/:id", shopify.validateAuthenticatedSession(), async (req, res) => {
       const slotIds = (avail.slots || []).map((s) => s.id);
 
       // build booking-count where clause (cover slot bookings, availabilityId, or service+date)
-      const slotClause = slotIds.length ? { slotId: { [Op.in]: slotIds } } : { slotId: { [Op.in]: [-1] } };
+      const slotClause = slotIds.length
+        ? { slotId: { [Op.in]: slotIds } }
+        : { slotId: { [Op.in]: [-1] } };
 
       const bookingCount = await Booking.count({
         where: {
@@ -385,7 +393,12 @@ router.put("/:id", shopify.validateAuthenticatedSession(), async (req, res) => {
             slotClause,
             { availabilityId: avail.id },
             // fallback: if booking stores serviceId + bookingDate
-            { [Op.and]: [{ serviceId: id }, { bookingDate: String(avail.date) }] },
+            {
+              [Op.and]: [
+                { serviceId: id },
+                { bookingDate: String(avail.date) },
+              ],
+            },
           ],
         },
         transaction: t,
@@ -414,7 +427,10 @@ router.put("/:id", shopify.validateAuthenticatedSession(), async (req, res) => {
     }
 
     // 7) fetch office timings (same as before)
-    const officeTimings = await Officetiming.findAll({ where: { storeId }, transaction: t });
+    const officeTimings = await Officetiming.findAll({
+      where: { storeId },
+      transaction: t,
+    });
     if (!officeTimings || officeTimings.length === 0) {
       await t.rollback();
       return res.status(404).json({ error: "Office timings not found" });
@@ -439,7 +455,9 @@ router.put("/:id", shopify.validateAuthenticatedSession(), async (req, res) => {
     });
 
     // 8) create availabilities & slots for selectedDates, skipping preserved dates
-    const preservedDateSet = new Set(preservedAvailabilities.map((a) => String(a.date)));
+    const preservedDateSet = new Set(
+      preservedAvailabilities.map((a) => String(a.date)),
+    );
     const availabilityRows = [];
     const slotRows = [];
 
@@ -463,7 +481,7 @@ router.put("/:id", shopify.validateAuthenticatedSession(), async (req, res) => {
             enabled: !!schedule,
             date,
           },
-          { transaction: t }
+          { transaction: t },
         );
 
         // generate slots if schedule exists
@@ -503,20 +521,24 @@ router.put("/:id", shopify.validateAuthenticatedSession(), async (req, res) => {
       ],
     });
 
-    
-
     return res.json({
       message: "Service updated successfully",
       service: updatedService,
       preservedDates: Array.from(preservedDateSet),
       deletedAvailabilities: toDeleteAvailIds,
-      availabilitiesCreated: availabilityRows.map((a) => ({ id: a.id, day: a.day, date: a.date })),
+      availabilitiesCreated: availabilityRows.map((a) => ({
+        id: a.id,
+        day: a.day,
+        date: a.date,
+      })),
       slotsCreated: slotRows.length,
     });
   } catch (error) {
     await t.rollback();
     console.error("Error updating service:", error);
-    return res.status(500).json({ error: "Failed to update service", details: error.message });
+    return res
+      .status(500)
+      .json({ error: "Failed to update service", details: error.message });
   }
 });
 
@@ -571,7 +593,7 @@ router.post(
         advancePaymentPrice,
         allowOverbooking,
         status,
-        selectedDates = [], 
+        selectedDates = [],
       } = req.body;
 
       const session = res.locals.shopify.session;
@@ -582,7 +604,6 @@ router.post(
       }
       // const client = new shopify.api.clients.Rest({ session: res.locals.shopify.session });
 
-
       const shopname = session.shop;
       // console.log("Store name (shopId):", shopname);
 
@@ -592,6 +613,25 @@ router.post(
         return res.status(404).json({ error: "Store not found" });
       }
       const storeId = store.id;
+
+      // --- NEW RESTRICTION LOGIC START ---
+      // Check if the plan is Free, and if so, count their services
+      if (store.plan !== "Pro") {
+        const serviceCount = await Service.count({
+          where: { storeid: storeId },
+        });
+
+        if (serviceCount >= 3) {
+          // Send a specific 403 response so the frontend knows to show the Upgrade Modal
+          return res.status(403).json({
+            error: "Plan Limit Reached",
+            code: "UPGRADE_REQUIRED",
+            message:
+              "You have reached the limit of 3 services on the Free plan. Please upgrade to Pro to create unlimited services.",
+          });
+        }
+      }
+      // --- NEW RESTRICTION LOGIC END ---
 
       if (!Array.isArray(selectedDates) || selectedDates.length === 0) {
         return res
@@ -639,7 +679,7 @@ router.post(
           allowOverbooking,
           status,
         },
-        { transaction: t }
+        { transaction: t },
       );
 
       const availabilityRows = [];
@@ -658,7 +698,7 @@ router.post(
             enabled: !!schedule,
             date,
           },
-          { transaction: t }
+          { transaction: t },
         );
 
         // generate slots if not holiday
@@ -701,11 +741,10 @@ router.post(
         .status(500)
         .json({ error: "Internal Server Error", details: error.message });
     }
-  }
+  },
 );
 
 router.post("/booking/confirm", async (req, res) => {
-      
   try {
     const { serviceId, bookingId } = req.body;
 
@@ -718,7 +757,7 @@ router.post("/booking/confirm", async (req, res) => {
 
     const [updatedCount] = await Booking.update(
       { status: "confirmed" },
-      { where: { id: bookingId, serviceId } }
+      { where: { id: bookingId, serviceId } },
     );
 
     if (updatedCount === 0) {
@@ -776,7 +815,7 @@ router.post("/booking/reject", async (req, res) => {
     if (booking.Slot) {
       await Slot.update(
         { isAvailable: true },
-        { where: { id: booking.Slot.id } }
+        { where: { id: booking.Slot.id } },
       );
     }
 
@@ -785,7 +824,8 @@ router.post("/booking/reject", async (req, res) => {
 
     return res.status(200).json({
       success: true,
-      message: "Booking rejected, slot released, and booking deleted successfully",
+      message:
+        "Booking rejected, slot released, and booking deleted successfully",
       bookingId,
       serviceId,
     });
@@ -799,7 +839,6 @@ router.post("/booking/reject", async (req, res) => {
 });
 
 router.post("/booking/complete", async (req, res) => {
-      
   try {
     const { serviceId, bookingId } = req.body;
 
@@ -812,7 +851,7 @@ router.post("/booking/complete", async (req, res) => {
 
     const [updatedCount] = await Booking.update(
       { status: "completed" },
-      { where: { id: bookingId, serviceId } }
+      { where: { id: bookingId, serviceId } },
     );
 
     if (updatedCount === 0) {
@@ -836,8 +875,5 @@ router.post("/booking/complete", async (req, res) => {
     });
   }
 });
-
-
-
 
 export default router;
