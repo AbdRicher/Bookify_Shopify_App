@@ -16,6 +16,6 @@
     "@shopify/cli": "^3.85.0",
     "cookie-parser": "^1.4.7",
     "cors": "^2.8.5",
-    "express-session": "^1.18.2"
+    "express-session": "^1.19.0"
   }
 }
