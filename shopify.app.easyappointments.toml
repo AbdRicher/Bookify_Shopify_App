@@ -2,7 +2,7 @@
 
 client_id = "9cd385c0a090a91c7ca7059b3098b99a"
 name = "easyAppointments"
-application_url = "https://bookify-booking-app.onrender.com"
+application_url = "https://drum-questions-flags-then.trycloudflare.com"
 embedded = true
 
 [build]
@@ -11,20 +11,24 @@ automatically_update_urls_on_dev = true
 [webhooks]
 api_version = "2025-07"
 
+[[webhooks.subscriptions]]
+topics = [ "orders/create", "products/delete" ]
+uri = "/api/webhooks"
+
 [access_scopes]
 # Learn more at https://shopify.dev/docs/apps/tools/cli/configuration#access_scopes
-scopes = "read_orders,write_products"
+scopes = "read_draft_orders,read_orders,read_products,write_draft_orders,write_orders,write_products"
 optional_scopes = [ ]
-use_legacy_install_flow = true
+
 
 [auth]
 redirect_urls = [
-  "https://bookify-booking-app.onrender.com/auth/callback",
-  "https://bookify-booking-app.onrender.com/auth/shopify/callback",
-  "https://bookify-booking-app.onrender.com/api/auth/callback"
+  "https://drum-questions-flags-then.trycloudflare.com/auth/callback",
+  "https://drum-questions-flags-then.trycloudflare.com/auth/shopify/callback",
+  "https://drum-questions-flags-then.trycloudflare.com/api/auth/callback"
 ]
 
 [app_proxy]
-url = "https://bookify-booking-app.onrender.com/apps/customBookify"
+url = "https://borderless-matthew-nondivergent.ngrok-free.dev/apps/customBookify"
 subpath = "customBookify"
 prefix = "apps"

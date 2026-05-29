@@ -9,6 +9,7 @@ import {
   Select,
   Box,
   Checkbox,
+  Banner,
 } from "@shopify/polaris";
 const daysOfWeek = [
   { label: "Monday", value: "Monday" },
@@ -20,7 +21,7 @@ const daysOfWeek = [
   { label: "Sunday", value: "Sunday" },
 ];
 
-export default function OfficeHoursManager() {
+export default function OfficeHoursManager({ onSaved }) {
   const [isSaving, setIsSaving] = useState(false);
 
   // default settings per day
@@ -35,7 +36,7 @@ export default function OfficeHoursManager() {
         breakEndTime: "13:00",
       };
       return acc;
-    }, {})
+    }, {}),
   );
 
   const [selectedDay, setSelectedDay] = useState("Monday");
@@ -84,9 +85,13 @@ export default function OfficeHoursManager() {
         body: JSON.stringify({ data: finalData }),
       });
 
-      if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
+      if (!response.ok)
+        throw new Error(`HTTP error! status: ${response.status}`);
       const responseData = await response.json();
       // console.log("Server response:", responseData);
+      if (typeof onSaved === "function") {
+        onSaved();
+      }
     } catch (error) {
       console.error("Error sending data:", error);
     } finally {
@@ -97,14 +102,21 @@ export default function OfficeHoursManager() {
     <Page title="Weekly Office Hours Manager">
       <Layout>
         <Layout.Section>
-             
+          <Banner
+            status="warning"
+            title="Required setup before creating services"
+          >
+            Please set the office timings before making services.
+          </Banner>
+
           <LegacyCard>
             <Box
-              gap="6"        
+              gap="6"
               style={{
+                marginTop: "16px",
                 padding: "32px",
-                display: "flex",           
-                flexDirection: "column",           
+                display: "flex",
+                flexDirection: "column",
                 alignItems: "center",
               }}
             >
@@ -168,9 +180,7 @@ export default function OfficeHoursManager() {
                           label="Office End"
                           type="time"
                           value={weekSettings[selectedDay].officeEndTime}
-                          onChange={(val) =>
-                            handleChange("officeEndTime", val)
-                          }
+                          onChange={(val) => handleChange("officeEndTime", val)}
                         />
                       </FormLayout.Group>
 
@@ -209,8 +219,12 @@ export default function OfficeHoursManager() {
 
               {/* Save button */}
               <div style={{ marginTop: "20px", textAlign: "center" }}>
-                <Button size="large" 
-          variant="primary" onClick={handleSaveAll}  loading={isSaving}>
+                <Button
+                  size="large"
+                  variant="primary"
+                  onClick={handleSaveAll}
+                  loading={isSaving}
+                >
                   Save Weekly Office Hours
                 </Button>
               </div>

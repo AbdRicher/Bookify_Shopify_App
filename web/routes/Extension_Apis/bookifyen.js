@@ -78,14 +78,11 @@ router.get("/:id", async (req, res) => {
 
 router.post("/names", async (req, res) => {
   try {
-
-    
-
-    let shopname = res.req.headers.origin
+    let shopname = res.req.headers.origin;
     // console.log("response:",res)
     // console.log("request:",req)
 
-    shopname = shopname.replace("https://", "")
+    shopname = shopname.replace("https://", "");
     // console.log("Store name from headers:", shopname);
 
     // 1) find store
@@ -94,13 +91,13 @@ router.post("/names", async (req, res) => {
       return res.status(404).json({ error: "Store not found" });
     }
     const storeId = store.id;
-    const storekaname = store.storeName
+    const storekaname = store.storeName;
     // console.log("Store ID:", storeId);
     // console.log("Store name from DB:", storekaname);
 
     // 2) fetch services for this store
     let services = await Service.findAll({
-      where: { storeid:storeId },
+      where: { storeid: storeId },
       attributes: [
         "id",
         "name",
@@ -114,9 +111,8 @@ router.post("/names", async (req, res) => {
       raw: true,
     });
 
-    services = services.filter(s => s.status === 'active');
+    services = services.filter((s) => s.status === "active");
 
- 
     return res.json(services);
   } catch (err) {
     console.log("Failed to fetch service names:", err);
@@ -126,8 +122,8 @@ router.post("/names", async (req, res) => {
 
 router.post("/booking", async (req, res) => {
   try {
-    // console.log("Booking request body:", req.body);
-
+    console.log("Received booking request with body:", req.body);
+    console.log("confirming the slot");
     let {
       firstName,
       lastName,
@@ -148,80 +144,40 @@ router.post("/booking", async (req, res) => {
       paymentType,
     } = req.body;
 
-    // 🛠 Fix: map frontend "postal" → "postalCode"
     const { street, apartment, city, state, postal } = address || {};
     const postalCode = postal;
+    if (paymentType == null) paymentType = "full";
 
-    // console.log(
-      // "Services Details: ",
-      // firstName,
-      // lastName,
-      // age,
-      // email,
-      // phone,
-      // service_id,
-      // day,
-      // date,
-      // slot_start,
-      // slot_end,
-      // gender,
-      // street,
-      // apartment,
-      // city,
-      // state,
-      // postalCode,
-      // servicePrice,
-      // serviceName,
-      // advancePayment,
-      // advancePaymentPrice,
-      // paymentType
-    // );
-
-    if(paymentType == null){
-      paymentType = "full";
+    // Format Price
+    let finalPrice = "0.00";
+    if (advancePayment && paymentType === "advance") {
+      finalPrice =
+        parseFloat(advancePaymentPrice) > 0
+          ? parseFloat(advancePaymentPrice).toFixed(2)
+          : "0.00";
+    } else {
+      finalPrice =
+        parseFloat(servicePrice) > 0
+          ? parseFloat(servicePrice).toFixed(2)
+          : "0.00";
     }
 
-    let shopname = res.req.headers.origin;
+    let shopname = res.req.headers.origin || "";
     shopname = shopname.replace("https://", "");
-    // console.log("Store name from headers:", shopname);
 
     const store = await Store.findOne({ where: { storeName: shopname } });
-    if (!store) {
-      return res.status(404).json({ message: "Store not found" });
-    }
+    if (!store) return res.status(404).json({ message: "Store not found" });
 
-    // basic validation
-    if (
-      !firstName ||
-      !lastName ||
-      !email ||
-      !phone ||
-      !service_id ||
-      !day ||
-      !date ||
-      !slot_start ||
-      !slot_end ||
-      !gender ||
-      !street ||
-      !city ||
-      !postalCode
-    ) {
-      return res.status(400).json({ message: "Missing required fields" });
-    }
+    const session = await getOfflineSessionByShop(store.storeName);
+    if (!session)
+      return res
+        .status(500)
+        .json({ message: "Failed to obtain Shopify session" });
 
-    // Combine first and last name for backward compatibility
-    const name = `${firstName} ${lastName}`;
-
-    // 1) Find availability
+    // Database entries
     const availability = await Availability.findOne({
       where: { serviceId: service_id, day },
     });
-    if (!availability)
-      return res
-        .status(404)
-        .json({ message: "Availability not found for this service/day" });
-
-    // 2) Find slot
     const slot = await Slot.findOne({
       where: {
         availabilityId: availability.id,
@@ -230,16 +186,16 @@ router.post("/booking", async (req, res) => {
         isAvailable: true,
       },
     });
-    if (!slot)
+    if (!availability || !slot)
       return res.status(404).json({ message: "Slot not available" });
 
-    // 3) Find or create user
     let user = await User.findOne({ where: { email } });
+    const name = `${firstName} ${lastName}`;
     if (!user) {
       user = await User.create({
         firstName,
         lastName,
-        name, // keep for compatibility
+        name,
         age,
         email,
         phone,
@@ -266,8 +222,6 @@ router.post("/booking", async (req, res) => {
       });
     }
 
-
-    // 4) Create booking
     const booking = await Booking.create({
       userId: user.id,
       serviceId: service_id,
@@ -277,77 +231,214 @@ router.post("/booking", async (req, res) => {
       shopid: store.id,
       status: "pending_payment",
       paymentType: paymentType,
+      price: finalPrice,
+      isAdvancePayment: advancePayment,
     });
 
-    if (!store || !store.productId || !store.storeName) {
-      return res.status(500).json({ message: "No Shopify product linked for this store" });
+    // Create the Variant via GraphQL
+    const graphqlClient = new shopify.api.clients.Graphql({ session });
+    const variantName = `${serviceName.substring(0, 30)} - ${slot_start} (ID:${
+      booking.id
+    })`;
+
+    // Ensure we have the right Product ID format
+    let formattedProductId = store.productId;
+    if (!formattedProductId.includes("gid://")) {
+      formattedProductId = `gid://shopify/Product/${formattedProductId}`;
     }
 
-    // get an offline session for admin REST calls
-    const session = await getOfflineSessionByShop(store.storeName);
-    if (!session) return res.status(500).json({ message: "Failed to obtain Shopify session for shop" });
+    // =========================================================================
+    // 🧹 VARIANT CLEANUP: Remove old variants using modern Bulk Delete
+    // =========================================================================
+    try {
+      const fetchVariantsQuery = `
+        query {
+          product(id: "${formattedProductId}") {
+            variants(first: 100) {
+              edges {
+                node {
+                  id
+                  title
+                  createdAt
+                }
+              }
+            }
+          }
+        }
+      `;
+      const variantsRes = await graphqlClient.request(fetchVariantsQuery);
+      const existingVariants = variantsRes.data?.product?.variants?.edges || [];
 
-    // 5) Ensure product is published to the Online Store
-    const product = await shopify.api.rest.Product.find({ session, id: store.productId });
-    if (!product) {
-      throw new Error("Shopify product not found");
+      const variantsToDelete = [];
+      const fifteenMinsAgo = new Date(Date.now() - 15 * 60 * 1000);
+
+      for (const edge of existingVariants) {
+        const variant = edge.node;
+        const createdAt = new Date(variant.createdAt);
+
+        // Target ONLY custom variants that are older than 15 minutes
+        if (variant.title !== "Default Title" && createdAt < fifteenMinsAgo) {
+          variantsToDelete.push(variant.id);
+        }
+      }
+
+      if (variantsToDelete.length > 0) {
+        const deleteMut = `
+          mutation productVariantsBulkDelete($productId: ID!, $variantsIds: [ID!]!) {
+            productVariantsBulkDelete(productId: $productId, variantsIds: $variantsIds) {
+              userErrors { message }
+            }
+          }
+        `;
+        const deleteRes = await graphqlClient.request(deleteMut, {
+          variables: {
+            productId: formattedProductId,
+            variantsIds: variantsToDelete,
+          },
+        });
+
+        const deleteErrors =
+          deleteRes.data?.productVariantsBulkDelete?.userErrors;
+        if (deleteErrors && deleteErrors.length > 0) {
+          console.log("⚠️ Bulk delete minor error:", deleteErrors[0].message);
+        } else {
+          console.log(
+            `🧹 Successfully deleted ${variantsToDelete.length} abandoned variant(s).`,
+          );
+        }
+      } else {
+        console.log("✅ No abandoned variants to clean up right now.");
+      }
+    } catch (cleanupErr) {
+      console.log(
+        "⚠️ Cleanup encountered a non-critical error:",
+        cleanupErr.message,
+      );
+    }
+    // =========================================================================
+
+    const variantMutation = `
+      mutation productVariantsBulkCreate($productId: ID!, $variants: [ProductVariantsBulkInput!]!) {
+        productVariantsBulkCreate(productId: $productId, variants: $variants) {
+          productVariants { id }
+          userErrors { field message }
+        }
+      }
+    `;
+
+    const variantVariables = {
+      productId: formattedProductId,
+      variants: [
+        {
+          price: finalPrice,
+          optionValues: [{ optionName: "Title", name: variantName }],
+          inventoryPolicy: "CONTINUE", // Explicitly allow selling below 0
+          inventoryItem: {
+            tracked: true, // MUST be true for 'CONTINUE' to work reliably in checkout
+            requiresShipping: false, // Ensures it's treated as a digital/service product
+          },
+        },
+      ],
+    };
+
+    const variantResponse = await graphqlClient.request(variantMutation, {
+      variables: variantVariables,
+    });
+    const errors = variantResponse.data?.productVariantsBulkCreate?.userErrors;
+    if (errors && errors.length > 0) {
+      throw new Error(`Shopify blocked variant: ${errors[0].message}`);
     }
 
-    // If product is draft / unpublished, publish it to the Online Store
-    if (product.status === "draft" || !product.published_at) {
-      product.status = "active";
-      product.published_at = new Date().toISOString();
-      product.published_scope = product.published_scope || "web";
-      await product.save({ update: true });
-      // console.log("Published product:", product.id);
-    }
+    // Get new variant ID
+    const newVariantGid =
+      variantResponse.data.productVariantsBulkCreate.productVariants[0].id;
+    const newVariantId = newVariantGid.replace(
+      "gid://shopify/ProductVariant/",
+      "",
+    );
 
-    // Set Payment type to advancePaymentPrice if payment type is advance
-    if (advancePayment && paymentType === "advance") {
-      servicePrice = advancePaymentPrice;
-    }
-  
-
-    // 6) Create a NEW variant
-    const variant = new shopify.api.rest.Variant({ session });
-    variant.product_id = product.id;
-    variant.option1 = `BOOK-${booking.id}-${Date.now()}`;
-    variant.title = `${serviceName} — ${date} ${slot_start}`;
-    variant.sku = `BOOK-${booking.id}`;
-    variant.price = String(servicePrice ?? 0);
-    variant.inventory_management = null;
-    variant.inventory_quantity = 1;
-    variant.requires_shipping = false;
-
-    await variant.save({ update: true });
-    // console.log("Variant created:", variant.id);
-
-    // 7) persist variant info in booking
-    booking.variantId = variant.id;
-    booking.price = servicePrice;
-    booking.isAdvancePayment = advancePayment;
-    await booking.save();
-
-    // 8) mark slot unavailable locally
+    await booking.update({ variantId: newVariantId });
     await slot.update({ isAvailable: false });
 
-    // 9) build checkout URL and return it
-    const checkoutUrl = `https://${session.shop}/cart/${variant.id}:1`;
-    // console.log("Checkout URL:", checkoutUrl);
+    // ==========================================
+    // THE SIMPLE DELAY: Wait 4 seconds for Shopify
+    // ==========================================
+    await new Promise((resolve) => setTimeout(resolve, 8000));
+
+    // Generate Cart Permalink to bypass the cart and go straight to checkout
+    const checkoutUrl = `https://${session.shop}/cart/${newVariantId}:1?attributes[bookingId]=${booking.id}&return_to=/checkout`;
 
     return res.json({
-      message: "Booking created, redirect user to checkout",
-      booking,
-      variantId: variant.id,
-      checkoutUrl,
+      message: "Booking variant created",
+      checkoutUrl: checkoutUrl,
     });
-
   } catch (err) {
     console.error("Booking error:", err);
-    return res.status(500).json({ message: "Failed to create booking", error: err.message });
+    return res
+      .status(500)
+      .json({ message: "Failed to create booking", error: err.message });
   }
 });
+router.get("/fix-product-link", async (req, res) => {
+  try {
+    let shopname = res.req.headers.origin || req.query.shop;
+    if (shopname) shopname = shopname.replace("https://", "");
 
+    if (!shopname) {
+      return res.status(400).json({
+        message: "Please provide ?shop=yourstore.myshopify.com in the URL",
+      });
+    }
 
+    const store = await Store.findOne({ where: { storeName: shopname } });
+    if (!store)
+      return res.status(404).json({ message: "Store not found in database" });
+
+    const session = await getOfflineSessionByShop(shopname);
+    if (!session)
+      return res.status(500).json({ message: "No offline session found" });
+
+    const client = new shopify.api.clients.Rest({ session });
+
+    // 1) Search Shopify for the active easyappointment product
+    const response = await client.get({
+      path: "products",
+      query: { title: "easyappointment product" },
+    });
+
+    const products = response.body.products;
+
+    if (products.length === 0) {
+      return res.status(404).json({
+        message:
+          "Could not find 'easyappointment product' on the Shopify store.",
+      });
+    }
+
+    const correctProduct = products[0];
+
+    // 2) Check if it is active
+    if (correctProduct.status !== "active") {
+      console.log(
+        "⚠️ The product was found but is set to Draft. Please make it Active in Shopify Admin.",
+      );
+    }
+
+    // 3) Update your database
+    await store.update({ productId: String(correctProduct.id) });
+
+    return res.json({
+      message: "✅ Successfully updated database with the correct Product ID!",
+      newProductId: correctProduct.id,
+      productTitle: correctProduct.title,
+      status: correctProduct.status,
+    });
+  } catch (err) {
+    console.error("Fixer error:", err);
+    return res
+      .status(500)
+      .json({ message: "Failed to fix product link", error: err.message });
+  }
+});
 
 export default router;

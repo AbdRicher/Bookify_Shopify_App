@@ -21,6 +21,7 @@ const router = express.Router();
 router.get("/", async (req, res) => {
   // console.log("/api/Services request received");
   try {
+    console.log("trying to get the services with bookings");
     const session = res.locals.shopify.session;
 
     const client = new shopify.api.clients.Rest({ session });
@@ -36,7 +37,7 @@ router.get("/", async (req, res) => {
     const moneyFormat = shopData.money_format; // e.g. "Rs.{{amount}}"
     const currencySymbol = moneyFormat.split("{{")[0].trim();
 
-    console.log("Currency symbol:", currencySymbol);
+    // console.log("Currency symbol:", currencySymbol);
     // Extract everything before the first {{
 
     // console.log("Shopify Store Currency:", shopData.currency);
@@ -51,13 +52,17 @@ router.get("/", async (req, res) => {
     const shopId = session.shop;
     // console.log("Store name (shopId):", shopId);
 
-    // 1) find store
-    const store = await Store.findOne({ where: { storeName: shopId } });
-    if (!store) {
-      return res.status(404).json({ error: "Store not found" });
-    }
+    // 1) find or create store so the page can load before office timings exist
+    const [store] = await Store.findOrCreate({
+      where: { storeName: shopId },
+      defaults: {
+        storeName: shopId,
+        productCreated: false,
+      },
+    });
     const storeId = store.id;
     const storename = store.storeName;
+    const officeTimingsCount = await Officetiming.count({ where: { storeId } });
 
     const services = await Service.findAll({
       where: { storeid: storeId },
@@ -120,6 +125,7 @@ router.get("/", async (req, res) => {
             "availabilityId",
             "slotId",
             "price",
+            "createdAt"
           ],
           include: [
             {
@@ -272,23 +278,23 @@ router.get("/", async (req, res) => {
             id: b.id,
             bookingDate: b.bookingDate,
             status: b.status,
-
+            createdAt: b.createdAt,
             user: formatUser(b.User),
             availability: b.Availability
               ? {
-                  id: b.Availability.id,
-                  day: b.Availability.day,
-                  date: b.Availability.date,
-                  enabled: b.Availability.enabled,
-                }
+                id: b.Availability.id,
+                day: b.Availability.day,
+                date: b.Availability.date,
+                enabled: b.Availability.enabled,
+              }
               : null,
             slot: b.Slot
               ? {
-                  id: b.Slot.id,
-                  startTime: b.Slot.startTime,
-                  endTime: b.Slot.endTime,
-                  isAvailable: b.Slot.isAvailable,
-                }
+                id: b.Slot.id,
+                startTime: b.Slot.startTime,
+                endTime: b.Slot.endTime,
+                isAvailable: b.Slot.isAvailable,
+              }
               : null,
           })),
         };
@@ -299,7 +305,12 @@ router.get("/", async (req, res) => {
       storeCurrencySymbol: currencySymbol || "$",
     };
 
-    return res.json(formatted);
+    return res.json({
+      ...formatted,
+      prerequisites: {
+        officeTimingsConfigured: officeTimingsCount > 0,
+      },
+    });
   } catch (err) {
     console.log("Error fetching services with bookings:", err);
     return res
@@ -634,6 +645,7 @@ router.post(
       // --- NEW RESTRICTION LOGIC END ---
 
       if (!Array.isArray(selectedDates) || selectedDates.length === 0) {
+        await t.rollback();
         return res
           .status(400)
           .json({ error: "selectedDates array is required" });
@@ -642,7 +654,11 @@ router.post(
       // 2) fetch office timings
       const officeTimings = await Officetiming.findAll({ where: { storeId } });
       if (!officeTimings || officeTimings.length === 0) {
-        return res.status(404).json({ error: "Office timings not found" });
+        await t.rollback();
+        return res.status(412).json({
+          error: "Office timings not found",
+          message: "Please set office timings before creating services.",
+        });
       }
 
       // normalize office schedule

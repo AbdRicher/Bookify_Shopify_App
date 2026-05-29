@@ -25,6 +25,26 @@ export default function Planning() {
   const [isUpgrading, setIsUpgrading] = useState(false);
   const [loadError, setLoadError] = useState(null);
 
+  const fetchLatestPlanInfo = async () => {
+    const res = await fetch("/api/plans");
+
+    const contentType = res.headers.get("content-type");
+    if (!contentType || !contentType.includes("application/json")) {
+      throw new Error("Backend is offline or restarting. Please wait...");
+    }
+
+    const data = await res.json();
+
+    if (!res.ok) {
+      throw new Error(data?.error || "Failed to load plan details");
+    }
+
+    return {
+      plan: data.currentPlan || "Free",
+      serviceCount: data.serviceCount || 0,
+    };
+  };
+
   useEffect(() => {
     let isMounted = true;
 
@@ -33,25 +53,10 @@ export default function Planning() {
       setLoadError(null);
 
       try {
-        const res = await fetch("/api/plans");
-
-        // Safety check to prevent JSON parsing errors if backend is down/restarting
-        const contentType = res.headers.get("content-type");
-        if (!contentType || !contentType.includes("application/json")) {
-          throw new Error("Backend is offline or restarting. Please wait...");
-        }
-
-        const data = await res.json();
-
-        if (!res.ok) {
-          throw new Error(data?.error || "Failed to load plan details");
-        }
+        const planState = await fetchLatestPlanInfo();
 
         if (isMounted) {
-          setPlanInfo({
-            plan: data.currentPlan || "Free",
-            serviceCount: data.serviceCount || 0,
-          });
+          setPlanInfo(planState);
         }
       } catch (e) {
         if (isMounted) setLoadError(e.message || "Failed to load plans");
@@ -69,14 +74,24 @@ export default function Planning() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const handleCreateService = () => {
-    // Block creation only if they are on Free plan AND have 3 or more services
-    if (planInfo.plan === "Free" && planInfo.serviceCount >= 3) {
-      setIsUpgradeModalOpen(true);
-      return;
-    }
+  const handleCreateService = async () => {
+    try {
+      setLoadError(null);
 
-    navigate("/services");
+      const latestPlanInfo = await fetchLatestPlanInfo();
+      setPlanInfo(latestPlanInfo);
+
+      if (latestPlanInfo.plan === "Free" && latestPlanInfo.serviceCount >= 3) {
+        setIsUpgradeModalOpen(true);
+        return;
+      }
+
+      navigate("/services");
+    } catch (e) {
+      setLoadError(
+        e.message || "Failed to verify your plan before creating a service.",
+      );
+    }
   };
 
   const handleUpgradeClick = async () => {

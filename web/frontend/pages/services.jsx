@@ -85,6 +85,8 @@ export default function HomePage() {
   const [bookings, setBookings] = useState([]);
   const [showServiceModal, setShowServiceModal] = useState(false);
   const [showSlotsModal, setShowSlotsModal] = useState(false);
+  const [showUpgradeRequiredModal, setShowUpgradeRequiredModal] =
+    useState(false);
   const [selectedDaySlots, setSelectedDaySlots] = useState(null);
   const [editingService, setEditingService] = useState(null);
   const [showToast, setShowToast] = useState(false);
@@ -130,6 +132,73 @@ export default function HomePage() {
 
   const [availability, setAvailability] = useState(getDefaultAvailability());
   const [currencySymbol, setcurrencySymbol] = useState("$");
+
+  const fetchLatestPlanInfo = async () => {
+    const res = await fetch("/api/plans");
+
+    const contentType = res.headers.get("content-type");
+    if (!contentType || !contentType.includes("application/json")) {
+      throw new Error("Backend is offline or restarting. Please wait...");
+    }
+
+    const data = await res.json();
+
+    if (!res.ok) {
+      throw new Error(data?.error || "Failed to load plan details");
+    }
+
+    return {
+      plan: data.currentPlan || "Free",
+      serviceCount: data.serviceCount || 0,
+    };
+  };
+
+  const handleUpgradeClick = async () => {
+    try {
+      const res = await fetch("/api/plans/upgrade", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+      });
+
+      const data = await res.json();
+
+      if (!res.ok) {
+        throw new Error(data?.error || "Failed to initiate billing");
+      }
+
+      if (data.confirmationUrl) {
+        window.top.location.href = data.confirmationUrl;
+      }
+    } catch (e) {
+      console.error("Upgrade error:", e);
+      setToastMessage(
+        e.message || "Something went wrong while trying to upgrade.",
+      );
+      setShowToast(true);
+    } finally {
+      setShowUpgradeRequiredModal(false);
+    }
+  };
+
+  const handleOpenServiceModal = async () => {
+    try {
+      const latestPlanInfo = await fetchLatestPlanInfo();
+
+      if (latestPlanInfo.plan === "Free" && latestPlanInfo.serviceCount >= 3) {
+        setShowUpgradeRequiredModal(true);
+        return;
+      }
+
+      resetForm();
+      setShowServiceModal(true);
+    } catch (e) {
+      console.error("Plan check error:", e);
+      setToastMessage(
+        e.message || "Failed to verify your plan before creating a service.",
+      );
+      setShowToast(true);
+    }
+  };
 
   const fetchServices = async () => {
     setIsRefreshing(true);
@@ -377,74 +446,81 @@ export default function HomePage() {
   };
 
   const handleServiceSubmit = async () => {
-    console.log(
-      "Check the price here: ",
-      Number.parseFloat(formData.advancePaymentPrice),
-      Number.parseFloat(formData.servicePrice),
-    );
-    if (
-      !Number.parseFloat(formData.advancePaymentPrice) <= 0 ||
-      Number.parseFloat(formData.servicePrice) <= 0
-    ) {
-      setToastMessage("Please enter valid price details");
-      setShowToast(true);
-      // setErrorforpricecheck("Please enter valid price details");
+    try {
+      if (!editingService) {
+        const latestPlanInfo = await fetchLatestPlanInfo();
 
-      return;
-    } else if (
-      !Number.parseFloat(formData.advancePaymentPrice) >=
-      Number.parseFloat(formData.servicePrice)
-    ) {
-      setToastMessage("Advance payment price must be less than service price");
-      setShowToast(true);
-      // setErrorforpricecheck("Advance payment price must be less than service price");
+        if (
+          latestPlanInfo.plan === "Free" &&
+          latestPlanInfo.serviceCount >= 3
+        ) {
+          setShowServiceModal(false);
+          setShowUpgradeRequiredModal(true);
+          return;
+        }
+      }
 
-      return;
-    }
+      console.log(
+        "Check the price here: ",
+        Number.parseFloat(formData.advancePaymentPrice),
+        Number.parseFloat(formData.servicePrice),
+      );
+      if (
+        !Number.parseFloat(formData.advancePaymentPrice) <= 0 ||
+        Number.parseFloat(formData.servicePrice) <= 0
+      ) {
+        setToastMessage("Please enter valid price details");
+        setShowToast(true);
 
-    // Get dates from MultiDatePicker using ref
-    let datePickerData = [];
-    if (datePickerRef.current) {
-      try {
-        // Get formatted dates from the picker
-        datePickerData = datePickerRef.current.getFormattedDates();
+        return;
+      } else if (
+        !Number.parseFloat(formData.advancePaymentPrice) >=
+        Number.parseFloat(formData.servicePrice)
+      ) {
+        setToastMessage(
+          "Advance payment price must be less than service price",
+        );
+        setShowToast(true);
 
-        // console.log(datePickerData)
+        return;
+      }
 
-        // Validate that dates are selected
-        if (!datePickerRef.current.hasDates()) {
-          setToastMessage("Please select at least one date for the service");
+      let datePickerData = [];
+      if (datePickerRef.current) {
+        try {
+          datePickerData = datePickerRef.current.getFormattedDates();
+
+          if (!datePickerRef.current.hasDates()) {
+            setToastMessage("Please select at least one date for the service");
+            setShowToast(true);
+            return;
+          }
+        } catch (error) {
+          console.error("Error getting dates from picker:", error);
+          setToastMessage("Error retrieving selected dates");
           setShowToast(true);
           return;
         }
-      } catch (error) {
-        console.error("Error getting dates from picker:", error);
-        setToastMessage("Error retrieving selected dates");
-        setShowToast(true);
-        return;
       }
-    }
 
-    const serviceData = {
-      name: formData.serviceName,
-      description: formData.serviceDescription,
-      duration: Number.parseInt(formData.serviceDuration),
-      price: Number.parseFloat(formData.servicePrice),
-      paymentType: formData.paymentType || "full payment",
-      depositPercentage:
-        formData.paymentType === "deposit"
-          ? Number.parseInt(formData.depositPercentage)
-          : undefined,
-      // bufferTime: Number.parseInt(formData.bufferTime),
-      maxParticipants: Number.parseInt(formData.maxParticipants) || 1,
-      advancePaymentPrice: Number.parseFloat(formData.advancePaymentPrice),
-      advancePayment: formData.advancePayment,
-      allowOverbooking: formData.allowOverbooking || false,
-      status: formData.serviceStatus,
-      selectedDates: datePickerData, // Use data from ref
-    };
+      const serviceData = {
+        name: formData.serviceName,
+        description: formData.serviceDescription,
+        duration: Number.parseInt(formData.serviceDuration),
+        price: Number.parseFloat(formData.servicePrice),
+        paymentType: formData.paymentType || "full payment",
+        depositPercentage:
+          formData.paymentType === "deposit"
+            ? Number.parseInt(formData.depositPercentage)
+            : undefined,
+        maxParticipants: Number.parseInt(formData.maxParticipants) || 1,
+        advancePaymentPrice: Number.parseFloat(formData.advancePaymentPrice),
+        advancePayment: formData.advancePayment,
+        allowOverbooking: formData.allowOverbooking || false,
+        status: formData.serviceStatus,
+        selectedDates: datePickerData,
+      };
 
-    try {
       let response;
 
       if (editingService) {
@@ -462,7 +538,12 @@ export default function HomePage() {
         });
       }
 
-      if (!response.ok) throw new Error("Failed to save service");
+      if (!response.ok) {
+        const errorResult = await response.json().catch(() => ({}));
+        throw new Error(
+          errorResult.message || errorResult.error || "Failed to save service",
+        );
+      }
 
       const result = await response.json();
       setToastMessage(
@@ -484,7 +565,7 @@ export default function HomePage() {
       setShowToast(true);
     } catch (err) {
       console.log("Error saving service:", err);
-      setToastMessage("Failed to save service");
+      setToastMessage(err.message || "Failed to save service");
       setShowToast(true);
     }
   };
@@ -625,10 +706,7 @@ export default function HomePage() {
           content: "Create Service",
 
           icon: PlusIcon,
-          onAction: () => {
-            resetForm();
-            setShowServiceModal(true);
-          },
+          onAction: handleOpenServiceModal,
           disabled: !storeinfo.storeid || !storeinfo.storename,
           helpText:
             !storeinfo.storeid || !storeinfo.storename
@@ -663,10 +741,7 @@ export default function HomePage() {
                   <div style={{ marginTop: "16px" }}>
                     <Button
                       variant="primary"
-                      onClick={() => {
-                        resetForm();
-                        setShowServiceModal(true);
-                      }}
+                      onClick={handleOpenServiceModal}
                       icon={FileIcon}
                       disabled={!storeinfo.storeid || !storeinfo.storename} // ✅ disable logic
                     >
@@ -734,6 +809,30 @@ export default function HomePage() {
           selectedDates={modalSelectedDates} // pass per-service selectedDates
           bookedDates={modalBookedDates || []} // pass per-service bookedDates
         />
+
+        <Modal
+          open={showUpgradeRequiredModal}
+          onClose={() => setShowUpgradeRequiredModal(false)}
+          title="Upgrade Required"
+          primaryAction={{
+            content: "Upgrade to Pro for $5",
+            onAction: handleUpgradeClick,
+          }}
+          secondaryActions={[
+            {
+              content: "Cancel",
+              onAction: () => setShowUpgradeRequiredModal(false),
+            },
+          ]}
+        >
+          <Modal.Section>
+            <Text variant="bodyMd" as="p">
+              You have reached the limit of 3 services on the Free plan. To
+              create more services and unlock premium features, please upgrade
+              to the Pro plan.
+            </Text>
+          </Modal.Section>
+        </Modal>
 
         {/* Delete Confirmation Modal */}
         <Modal

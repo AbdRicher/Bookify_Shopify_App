@@ -1,11 +1,4 @@
-import {
-  Card,
-  Button,
-  Badge,
-  Text,
-  Divider,
-  Icon,
-} from "@shopify/polaris";
+import { Card, Button, Badge, Text, Divider, Icon } from "@shopify/polaris";
 import {
   EditIcon,
   ChevronRightIcon,
@@ -160,138 +153,181 @@ const ServiceCard = ({
           }}
         >
           {/* Revenue Card */}
-<div
-  style={{
-    padding: "24px",
-    backgroundColor: "#ffffff",
-    borderRadius: "12px",
-    border: "2px solid #e1e3e5",
-    minHeight: "120px",
-    display: "flex",
-    flexDirection: "column",
-    justifyContent: "center",
-    alignItems: "center",
-    transition: "all 0.2s ease",
-    cursor: "pointer",
-  }}
-  onClick={() =>
-    onViewRevenue(service)
-  }
-  onMouseEnter={(e) => {
-    e.currentTarget.style.borderColor = "#303030";
-    e.currentTarget.style.transform = "translateY(-2px)";
-    e.currentTarget.style.boxShadow = "0 8px 16px rgba(0,0,0,0.08)";
-  }}
-  onMouseLeave={(e) => {
-    e.currentTarget.style.borderColor = "#e1e3e5";
-    e.currentTarget.style.transform = "translateY(0)";
-    e.currentTarget.style.boxShadow = "none";
-  }}
->
-  <Text variant="heading2xl" as="h3" fontWeight="bold" style={{ marginBottom: "8px" }}>
-    {currentcurrencySymbol}{service.totalRevenue?.totalRevenue || 0}
-  </Text>
-  <Text variant="bodyMd" as="p" tone="subdued" alignment="center" fontWeight="medium">
-    Total Revenue
-  </Text>
-  {(
-    <Text variant="bodySm" as="p" tone="subdued" alignment="center" style={{ marginTop: "4px" }}>
-      Click to view details
-    </Text>
-  )}
-</div>
+          <div
+            style={{
+              padding: "24px",
+              backgroundColor: "#ffffff",
+              borderRadius: "12px",
+              border: "2px solid #e1e3e5",
+              minHeight: "120px",
+              display: "flex",
+              flexDirection: "column",
+              justifyContent: "center",
+              alignItems: "center",
+              transition: "all 0.2s ease",
+              cursor: "pointer",
+            }}
+            onClick={() => onViewRevenue(service)}
+            onMouseEnter={(e) => {
+              e.currentTarget.style.borderColor = "#303030";
+              e.currentTarget.style.transform = "translateY(-2px)";
+              e.currentTarget.style.boxShadow = "0 8px 16px rgba(0,0,0,0.08)";
+            }}
+            onMouseLeave={(e) => {
+              e.currentTarget.style.borderColor = "#e1e3e5";
+              e.currentTarget.style.transform = "translateY(0)";
+              e.currentTarget.style.boxShadow = "none";
+            }}
+          >
+            <Text
+              variant="heading2xl"
+              as="h3"
+              fontWeight="bold"
+              style={{ marginBottom: "8px" }}
+            >
+              {currentcurrencySymbol}
+              {service.totalRevenue?.totalRevenue || 0}
+            </Text>
+            <Text
+              variant="bodyMd"
+              as="p"
+              tone="subdued"
+              alignment="center"
+              fontWeight="medium"
+            >
+              Total Revenue
+            </Text>
+            {
+              <Text
+                variant="bodySm"
+                as="p"
+                tone="subdued"
+                alignment="center"
+                style={{ marginTop: "4px" }}
+              >
+                Click to view details
+              </Text>
+            }
+          </div>
 
-        {/* Total Bookings Card */}
-<div
-  style={{
-    padding: "24px",
-    backgroundColor: "#ffffff",
-    borderRadius: "12px",
-    border: "2px solid #e1e3e5",
-    minHeight: "120px",
-    display: "flex",
-    flexDirection: "column",
-    justifyContent: "center",
-    alignItems: "center",
-    transition: "all 0.2s ease",
-    cursor: "pointer",
-  }}
-  onClick={() =>
-    onViewBookings(service)
-  }
-  onMouseEnter={(e) => {
-    e.currentTarget.style.borderColor = "#303030";
-    e.currentTarget.style.transform = "translateY(-2px)";
-    e.currentTarget.style.boxShadow = "0 8px 16px rgba(0,0,0,0.08)";
-  }}
-  onMouseLeave={(e) => {
-    e.currentTarget.style.borderColor = "#e1e3e5";
-    e.currentTarget.style.transform = "translateY(0)";
-    e.currentTarget.style.boxShadow = "none";
-  }}
->
-  <Text variant="heading2xl" as="h3" fontWeight="bold" style={{ marginBottom: "8px" }}>
-    {service.totalBookings||service.totalBookings.length || 0}
-  </Text>
-  <Text variant="bodyMd" as="p" tone="subdued" alignment="center" fontWeight="medium">
-    Total Bookings
-  </Text>
-  {(
-    <Text variant="bodySm" as="p" tone="subdued" alignment="center" style={{ marginTop: "4px" }}>
-      Click to view details
-    </Text>
-  )}
-</div>
+          {/* Total Bookings Card */}
+          <div
+            style={{
+              padding: "24px",
+              backgroundColor: "#ffffff",
+              borderRadius: "12px",
+              border: "2px solid #e1e3e5",
+              minHeight: "120px",
+              display: "flex",
+              flexDirection: "column",
+              justifyContent: "center",
+              alignItems: "center",
+              transition: "all 0.2s ease",
+              cursor: "pointer",
+            }}
+            onClick={() => onViewBookings(service)}
+            onMouseEnter={(e) => {
+              e.currentTarget.style.borderColor = "#303030";
+              e.currentTarget.style.transform = "translateY(-2px)";
+              e.currentTarget.style.boxShadow = "0 8px 16px rgba(0,0,0,0.08)";
+            }}
+            onMouseLeave={(e) => {
+              e.currentTarget.style.borderColor = "#e1e3e5";
+              e.currentTarget.style.transform = "translateY(0)";
+              e.currentTarget.style.boxShadow = "none";
+            }}
+          >
+            <Text
+              variant="heading2xl"
+              as="h3"
+              fontWeight="bold"
+              style={{ marginBottom: "8px" }}
+            >
+              {service.totalBookings || service.totalBookings.length || 0}
+            </Text>
+            <Text
+              variant="bodyMd"
+              as="p"
+              tone="subdued"
+              alignment="center"
+              fontWeight="medium"
+            >
+              Total Bookings
+            </Text>
+            {
+              <Text
+                variant="bodySm"
+                as="p"
+                tone="subdued"
+                alignment="center"
+                style={{ marginTop: "4px" }}
+              >
+                Click to view details
+              </Text>
+            }
+          </div>
 
-
-
-
-       {/* Pending Bookings Card */}
-<div
-  style={{
-    padding: "24px",
-    backgroundColor: "#ffffff",
-    borderRadius: "12px",
-    border: "2px solid #e1e3e5",
-    minHeight: "120px",
-    display: "flex",
-    flexDirection: "column",
-    justifyContent: "center",
-    alignItems: "center",
-    transition: "all 0.2s ease",
-    cursor: "pointer",
-  }}
-  onClick={() =>
-    onViewPendingBookings(service)
-  }
-  onMouseEnter={(e) => {
-    e.currentTarget.style.borderColor = "#303030";
-    e.currentTarget.style.transform = "translateY(-2px)";
-    e.currentTarget.style.boxShadow = "0 8px 16px rgba(0,0,0,0.08)";
-  }}
-  onMouseLeave={(e) => {
-    e.currentTarget.style.borderColor = "#e1e3e5";
-    e.currentTarget.style.transform = "translateY(0)";
-    e.currentTarget.style.boxShadow = "none";
-  }}
->
-  <Text variant="heading2xl" as="h3" fontWeight="bold" style={{ marginBottom: "8px" }}>
-    {service.payment_pendings||service.bookings?.filter((b) => b.status === "Payment Pending").length || 0}
-  </Text>
-  <Text variant="bodyMd" as="p" tone="subdued" alignment="center" fontWeight="medium">
-    Pending Payment Bookings
-  </Text>
-  {(
-    <Text variant="bodySm" as="p" tone="subdued" alignment="center" style={{ marginTop: "4px" }}>
-      Click to view details
-    </Text>
-  )}
-</div>
-
+          {/* Pending Bookings Card */}
+          <div
+            style={{
+              padding: "24px",
+              backgroundColor: "#ffffff",
+              borderRadius: "12px",
+              border: "2px solid #e1e3e5",
+              minHeight: "120px",
+              display: "flex",
+              flexDirection: "column",
+              justifyContent: "center",
+              alignItems: "center",
+              transition: "all 0.2s ease",
+              cursor: "pointer",
+            }}
+            onClick={() => onViewPendingBookings(service)}
+            onMouseEnter={(e) => {
+              e.currentTarget.style.borderColor = "#303030";
+              e.currentTarget.style.transform = "translateY(-2px)";
+              e.currentTarget.style.boxShadow = "0 8px 16px rgba(0,0,0,0.08)";
+            }}
+            onMouseLeave={(e) => {
+              e.currentTarget.style.borderColor = "#e1e3e5";
+              e.currentTarget.style.transform = "translateY(0)";
+              e.currentTarget.style.boxShadow = "none";
+            }}
+          >
+            <Text
+              variant="heading2xl"
+              as="h3"
+              fontWeight="bold"
+              style={{ marginBottom: "8px" }}
+            >
+              {service.payment_pendings ||
+                service.bookings?.filter((b) => b.status === "Payment Pending")
+                  .length ||
+                0}
+            </Text>
+            <Text
+              variant="bodyMd"
+              as="p"
+              tone="subdued"
+              alignment="center"
+              fontWeight="medium"
+            >
+              Pending Payment Bookings
+            </Text>
+            {
+              <Text
+                variant="bodySm"
+                as="p"
+                tone="subdued"
+                alignment="center"
+                style={{ marginTop: "4px" }}
+              >
+                Click to view details
+              </Text>
+            }
+          </div>
         </div>
       </div>
-
-
 
       <Divider />
 
@@ -305,8 +341,8 @@ const ServiceCard = ({
 
         <div
           style={{
-            maxHeight: "240px",
-            overflow: "auto",
+            height: "240px", // CHANGED: Strict height locks the box size
+            overflowY: "auto", // CHANGED: Specific vertical scrolling
             border: "1px solid #e1e3e5",
             borderRadius: "12px",
             padding: "16px",
@@ -323,7 +359,7 @@ const ServiceCard = ({
             {service.availability
               ?.filter(
                 (daySchedule) =>
-                  daySchedule.enabled && daySchedule.slots?.length > 0
+                  daySchedule.enabled && daySchedule.slots?.length > 0,
               )
               .sort((a, b) => new Date(a.date) - new Date(b.date))
               .map((daySchedule) => (
@@ -375,7 +411,7 @@ const ServiceCard = ({
                             month: "short",
                             day: "numeric",
                             year: "numeric",
-                          }
+                          },
                         )}
                       </Text>
                     </div>
@@ -390,7 +426,7 @@ const ServiceCard = ({
                       <Badge tone="success">
                         {
                           daySchedule.slots.filter(
-                            (slot) => slot.isAvailable === true
+                            (slot) => slot.isAvailable === true,
                           ).length
                         }{" "}
                         available
@@ -405,7 +441,7 @@ const ServiceCard = ({
           {(!service.availability ||
             service.availability.filter(
               (daySchedule) =>
-                daySchedule.enabled && daySchedule.slots?.length > 0
+                daySchedule.enabled && daySchedule.slots?.length > 0,
             ).length === 0) && (
             <div
               style={{

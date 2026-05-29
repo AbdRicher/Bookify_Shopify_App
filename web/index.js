@@ -4,7 +4,7 @@ import { readFileSync } from "fs";
 import express from "express";
 import serveStatic from "serve-static";
 import cors from "cors";
-
+import { ensureProxyProductExists } from "./helperfunctions/productcreation.js";
 // Route imports
 import slotsmanager from "./routes/slotsmanager.js";
 import bookifyRouter from "./routes/Extension_Apis/bookifyen.js";
@@ -18,7 +18,7 @@ import bodyParser from "body-parser";
 import productCreator from "./product-creator.js";
 import PrivacyWebhookHandlers from "./privacy.js";
 import db from "./models/index.js";
-
+import "dotenv/config";
 const app = express();
 
 // CORS Configuration - MUST be before routes
@@ -30,7 +30,10 @@ app.use(
 );
 
 // Body parser setup
-app.use("/api/webhooks", bodyParser.raw({ type: "application/json" }));
+app.post(
+  "/api/webhooks",
+  shopify.processWebhooks({ webhookHandlers: PrivacyWebhookHandlers })
+);
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
@@ -50,6 +53,28 @@ app.get(shopify.config.auth.path, shopify.auth.begin());
 app.get(
   shopify.config.auth.callbackPath,
   shopify.auth.callback(),
+  async (req, res, next) => {
+    try {
+      console.log(
+        "OAuth callback received. Setting up post-installation tasks...",
+      );
+      // 2. The session is now available in res.locals
+      const session = res.locals.shopify.session;
+
+      console.log("OAuth complete! Creating product for:", session.shop);
+
+      // 3. Register webhooks explicitly
+      await shopify.api.webhooks.register({ session });
+
+      // 4. Create your proxy product
+      await ensureProxyProductExists(session);
+    } catch (error) {
+      console.error("Error during post-installation setup:", error);
+    }
+
+    // 5. Pass control to the final redirect
+    next();
+  },
   shopify.redirectToShopifyOrAppRoot(),
 );
 

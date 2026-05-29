@@ -22,6 +22,7 @@ export default function App() {
             <Link to="/" rel="home" />
             <Link to="/services">Services</Link>
             <Link to="/planning">Planning</Link>
+            <Link to="/user-manual">User Manual</Link>
           </NavMenu>
 
           <Routes pages={pages} />

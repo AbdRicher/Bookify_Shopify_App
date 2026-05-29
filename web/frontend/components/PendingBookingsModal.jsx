@@ -1,4 +1,16 @@
-import { Button, Badge, Text, Modal } from "@shopify/polaris";
+import React from "react";
+import {
+  Modal,
+  Text,
+  Badge,
+  Button,
+  BlockStack,
+  InlineStack,
+  Box,
+  InlineGrid,
+  Divider,
+  Scrollable
+} from "@shopify/polaris";
 
 const PendingBookingsModal = ({
   show,
@@ -9,24 +21,16 @@ const PendingBookingsModal = ({
 }) => {
   if (!service) return null;
 
-  const getStatusBadge = (status) => {
-   
-    return <Badge status="warning" children="Pending pay" />;
-   
-  };
-
   // Filter to show only pending bookings
   const pendingBookings = service.bookings
     ? service.bookings.filter((booking) => booking.status === "pending_payment")
     : [];
 
-  const hasPendingBookings = pendingBookings.length > 0;
-
   return (
     <Modal
       open={show}
       onClose={onClose}
-      title={`Pending Bookings - ${service.name}`}
+      title={`Pending Bookings: ${service.name}`}
       primaryAction={{
         content: "Close",
         onAction: onClose,
@@ -34,152 +38,123 @@ const PendingBookingsModal = ({
       large
     >
       <Modal.Section>
-       {/* Pending Booking Cards */}
-{hasPendingBookings ? (
-  <div style={{ maxHeight: "400px", overflowY: "auto" }}>
-    {pendingBookings.map((booking) => (
-      <div
-        key={booking.id || `${booking.userId}-${booking.bookingDate}`}
-        style={{
-          border: "1px solid #ffd666",
-          borderRadius: "8px",
-          padding: "16px",
-          marginBottom: "12px",
-          backgroundColor: "#fffbf0",
-        }}
-      >
-        {/* Booking Header */}
-        <div
-          style={{
-            display: "flex",
-            justifyContent: "space-between",
-            alignItems: "flex-start",
-            marginBottom: "12px",
-          }}
-        >
-          <div>
-            <Text variant="bodyMd" as="p" fontWeight="semibold">
-              Booking #{booking.id || "N/A"}
-            </Text>
-            {/* ✅ Show user details instead of just ID */}
-            <div style={{ marginTop: "4px" }}>
-                  <Text variant="bodySm" as="p">
-                    <strong>Name:</strong> {booking.user.name || "N/A"}
-                  </Text>
-                  <Text variant="bodySm" as="p">
-                    <strong>Email:</strong> {booking.user.email || "N/A"}
-                  </Text>
-                  <Text variant="bodySm" as="p">
-                    <strong>Phone:</strong> {booking.user.phone || "N/A"}
-                  </Text>
-                  <Text variant="bodySm" as="p">
-                    <strong>Age:</strong> {booking.user.age || "N/A"}
-                  </Text>
-                  <Text variant="bodySm" as="p">
-                    <strong>Gender:</strong> {booking.user.gender || "N/A"}
-                  </Text>
-                  <Text variant="bodySm" as="p">
-                    <strong>Address:</strong> {booking.user.address || "N/A"}
-                  </Text>
-                  <Text variant="bodySm" as="p">
-                    <strong>Postal Code:</strong> {booking.user.postalCode || "N/A"}
-                  </Text>
-                </div>
-          </div>
-          {getStatusBadge(booking.status)}
-        </div>
+        {pendingBookings.length > 0 ? (
+          <Scrollable style={{ height: "500px" }} focusable>
+            <BlockStack gap="400">
+              {pendingBookings.map((booking) => (
+                <Box
+                  key={booking.id || `${booking.userId}-${booking.bookingDate}`}
+                  padding="400"
+                  borderWidth="025"
+                  borderColor="border-warning"
+                  borderRadius="200"
+                  background="bg-surface-warning"
+                >
+                  <BlockStack gap="400">
 
-        {/* Booking Details Grid */}
-        <div
-          style={{
-            display: "grid",
-            gridTemplateColumns: "repeat(2, 1fr)",
-            gap: "12px",
-            marginTop: "12px",
-            marginBottom: "16px",
-          }}
-        >
-          <div>
-            <Text variant="bodySm" as="p" color="subdued">
-              Booking Date
-            </Text>
-            <Text variant="bodyMd" as="p">
-              {booking.bookingDate
-                ? new Date(booking.bookingDate).toLocaleDateString("en-US", {
-                    weekday: "short",
-                    year: "numeric",
-                    month: "short",
-                    day: "numeric",
-                  })
-                : "N/A"}
-            </Text>
-          </div>
+                    {/* Card Header */}
+                    <InlineStack align="space-between" blockAlign="center">
+                      <Text variant="headingSm" as="h5">
+                        Booking #{booking.id || "N/A"}
+                      </Text>
+                      <Badge tone="warning" progress="incomplete">Pending Pay</Badge>
+                    </InlineStack>
 
-          <div>
-            <Text variant="bodySm" as="p" color="subdued">
-              Available Day
-            </Text>
-            <Text variant="bodyMd" as="p">
-              {booking.availability?.day || "N/A"}
-            </Text>
-          </div>
+                    <Divider borderColor="border-warning" />
 
-          <div>
-            <Text variant="bodySm" as="p" color="subdued">
-              Time Slot
-            </Text>
-            <Text variant="bodyMd" as="p" fontWeight="semibold">
-              {booking.slot?.startTime
-                ? `${booking.slot.startTime.slice(0, 5)} - ${
-                    booking.slot.endTime?.slice(0, 5) || ""
-                  }`
-                : "N/A"}
-            </Text>
-          </div>
-        </div>
+                    <InlineGrid columns={{ xs: 1, md: 2 }} gap="400">
+                      {/* Customer Info Column */}
+                      <BlockStack gap="200">
+                        <Text variant="headingXs" as="h6" tone="subdued">CUSTOMER INFO</Text>
+                        {booking.user ? (
+                          <BlockStack gap="100">
+                            <Text variant="bodyMd" as="p" fontWeight="medium">
+                              {booking.user.name || "N/A"}
+                            </Text>
+                            <Text variant="bodySm" as="p" tone="subdued">
+                              {booking.user.email} • {booking.user.phone}
+                            </Text>
+                            <Text variant="bodySm" as="p" tone="subdued">
+                              {booking.user.gender}, Age {booking.user.age}
+                            </Text>
+                            <Text variant="bodySm" as="p" tone="subdued">
+                              {booking.user.address} {booking.user.postalCode ? `(${booking.user.postalCode})` : ""}
+                            </Text>
+                          </BlockStack>
+                        ) : (
+                          <Text variant="bodySm" as="p" tone="subdued">N/A</Text>
+                        )}
+                      </BlockStack>
 
-        {/* Action Buttons */}
-        <div
-          style={{
-            display: "flex",
-            gap: "12px",
-            justifyContent: "flex-end",
-            marginTop: "16px",
-          }}
-        >
-          <Button
-            onClick={() => onRejectBooking(booking.id, service.id)}
-            tone="critical"
-          >
-            Reject
-          </Button>
-          <Button
-            onClick={() => onConfirmBooking(booking.id, service.id)}
-            variant="primary"
-          >
-            Confirm
-          </Button>
-        </div>
-      </div>
-    ))}
-  </div>
-) : (
-  <div
-    style={{
-      padding: "40px",
-      textAlign: "center",
-      backgroundColor: "#f6f6f7",
-      borderRadius: "8px",
-    }}
-  >
-    <Text variant="bodyMd" as="p" color="subdued">
-      {service.payment_pendings > 0
-        ? `${service.payment_pendings} Payment pending bookings found, but detailed list is not available.`
-        : "No Payment pending bookings found for this service."}
-    </Text>
-  </div>
-)}
+                      {/* Booking Slot Info Column */}
+                      <BlockStack gap="200">
+                        <Text variant="headingXs" as="h6" tone="subdued">SLOT DETAILS</Text>
+                        <BlockStack gap="100">
+                          <Text variant="bodySm" as="p">
+                            <strong>Date:</strong>{" "}
+                            {booking.bookingDate
+                              ? new Date(booking.bookingDate).toLocaleDateString("en-US", {
+                                weekday: "short", year: "numeric", month: "short", day: "numeric",
+                              })
+                              : "N/A"}
+                          </Text>
+                          <Text variant="bodySm" as="p">
+                            <strong>Day:</strong> {booking.availability?.day || "N/A"}
+                          </Text>
+                          <Text variant="bodySm" as="p">
+                            <strong>Time:</strong>{" "}
+                            {booking.slot?.startTime
+                              ? `${booking.slot.startTime.slice(0, 5)} - ${booking.slot.endTime?.slice(0, 5) || ""}`
+                              : "N/A"}
+                          </Text>
+                          <Text variant="bodySm" as="p">
+                            <strong>Booked At:</strong>{" "}
+                            {booking.createdAt
+                              ? `${new Date(booking.createdAt).toLocaleDateString("en-US", {
+                                weekday: "short", year: "numeric", month: "short", day: "numeric",
+                              })} at ${new Date(booking.createdAt).toLocaleTimeString("en-US", {
+                                hour: "numeric", minute: "numeric", second: "numeric", hour12: true,
+                              })}`
+                              : "N/A"}
+                          </Text>
+                        </BlockStack>
+                      </BlockStack>
+                    </InlineGrid>
 
+                    {/* Action Buttons */}
+                    <Box paddingBlockStart="200">
+                      <InlineStack align="end" gap="300">
+                        <Button
+                          tone="critical"
+                          onClick={() => onRejectBooking(booking.id, service.id)}
+                        >
+                          Reject
+                        </Button>
+                        <Button
+                          variant="primary"
+                          onClick={() => onConfirmBooking(booking.id, service.id)}
+                        >
+                          Confirm Payment
+                        </Button>
+                      </InlineStack>
+                    </Box>
+
+                  </BlockStack>
+                </Box>
+              ))}
+            </BlockStack>
+          </Scrollable>
+        ) : (
+          <Box padding="800" background="bg-surface-secondary" borderRadius="200">
+            <BlockStack inlineAlign="center">
+              <Text variant="bodyMd" as="p" tone="subdued">
+                {service.payment_pendings > 0
+                  ? `${service.payment_pendings} Payment pending bookings found, but detailed list is not available.`
+                  : "No Payment pending bookings found for this service."}
+              </Text>
+            </BlockStack>
+          </Box>
+        )}
       </Modal.Section>
     </Modal>
   );
